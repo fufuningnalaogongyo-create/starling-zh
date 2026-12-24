@@ -28,6 +28,11 @@ ORIGINAL_ANDROID = {
     "packaging/android/java/io/github/juanluci/starling/StartupRecovery.java",
     "packaging/android/java/io/github/juanluci/starling/TextMirror.java",
     "packaging/android/java/io/github/juanluci/starling/UpdateProvider.java",
+    # The room screen and the Terracotta API it binds to: our own code, with upstream's (AGPL) API file.
+    "packaging/android/java/io/github/juanluci/starling/TerracottaActivity.java",
+    "packaging/android/java/io/github/juanluci/starling/TerracottaManager.java",
+    "packaging/android/java/io/github/juanluci/starling/TerracottaVpnService.java",
+    "packaging/android/java/net/burningtnt/terracotta/TerracottaAndroidAPI.java",
     "packaging/android/java/io/github/juanluci/starling/NativeMods.java",
     "packaging/android/java/io/github/juanluci/starling/WorkService.java",
     "packaging/android/java/io/github/juanluci/starling/HorizonImport.java",
