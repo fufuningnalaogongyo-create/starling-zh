@@ -107,17 +107,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
-        <!-- Terracotta: its own icon, so the screen is reachable without the game running. -->
+        <!-- Terracotta: reached by long-pressing the icon (res/xml/shortcuts.xml), not by an icon of
+             its own: two launcher activities made the phone open the room screen instead. -->
         <activity
             android:name="io.github.juanluci.starling.TerracottaActivity"
             android:exported="true"
-            android:label="Starling 联机"
-            android:launchMode="singleTask">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:label="@string/terracotta_title"
+            android:launchMode="singleTask" />
         <service
             android:name="io.github.juanluci.starling.TerracottaVpnService"
             android:exported="false"
