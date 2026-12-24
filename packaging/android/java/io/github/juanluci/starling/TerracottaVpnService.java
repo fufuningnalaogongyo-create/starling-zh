@@ -94,15 +94,13 @@ public class TerracottaVpnService extends VpnService {
     public void onDestroy() {
         closeTun();
         instance = null;
-        super/*com.google.common.collect.ImmutableList*/.iterator();
     }
 
-    /* JADX WARN: Type inference failed for: r0v0, types: [android.os.ParcelFileDescriptor, java.lang.Object, java.util.ArrayList] */
     private void closeTun() {
-        ?? r0 = this.tun;
-        if (r0 != 0) {
+        ParcelFileDescriptor fd = this.tun;
+        if (fd != null) {
             try {
-                r0.add(r0);
+                fd.close();
             } catch (Exception unused) {
             }
             this.tun = null;

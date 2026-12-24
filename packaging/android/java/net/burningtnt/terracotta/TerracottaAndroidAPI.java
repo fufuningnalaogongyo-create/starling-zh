@@ -4,6 +4,8 @@ import android.content.Context;
 import android.net.VpnService;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
+
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -14,319 +16,434 @@ import java.io.Reader;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
-/* loaded from: classes.dex */
+/**
+ * <p>An API to handle Terracotta Android.</p>
+ *
+ * <p>Unlike normal JNI bindings, relocating this class to another package is supported.</p>
+ *
+ * <h1>State Definition</h1>
+ *
+ * <p>For Android platform, developers must invoke {@link #initialize} with a {@link VpnServiceCallback} to initialize the rust backend.
+ * Then, {@link #getState()}, {@link #setWaiting()}, {@link #setGuesting}, {@link #setScanning} are available to hook states from Terracotta.</p>
+ *
+ * <p>All methods here are thread-safe and can be invoked concurrently from multiple threads.</p>
+ *
+ * <p>For each state, self-increased {@code index} and {@code state} fields are provided.
+ * A state with a greater {@code index} should be considered as a new state, while {@code state} reveals the type of the specific state.</p>
+ *
+ * <p>For state definitions, view <a href="https://github.com/HMCL-dev/HMCL/blob/main/HMCL/src/main/java/org/jackhuang/hmcl/terracotta/TerracottaState.java#L108-L120">all subclasses of Ready</a></p>
+ *
+ * <h1>VpnService</h1>
+ *
+ * <p>Terracotta will submit VpnService Requests when EasyTier is acquiring one.
+ * To configure the callback for receiving requests, see {@link #initialize}</p>
+ *
+ * <p>When receiving one, {@link #getPendingVpnServiceRequest()} is available to get the pending request.
+ * Developer must make sure either {@link VpnServiceRequest#startVpnService} or {@link VpnServiceRequest#reject()} is invoked,
+ * or Terracotta would stuck and EasyTier cannot submit a new VpnService Request.</p>
+ *
+ * <p>The VpnServiceRequest must be fulfilled in 30 seconds, or it will be considered as timeout.</p>
+ *
+ * <h1>Panic</h1>
+ *
+ * <p>A RuntimeException will be thrown if an error occured in native level.</p>
+ */
 public final class TerracottaAndroidAPI {
-    private static final long FD_PENDING = 2147483648L;
-    private static final long FD_REJECT = 2147483649L;
-    private static volatile VpnServiceRequest pendingRequest;
-    private static volatile RuntimeContext runtimeContext;
-
-    /* loaded from: classes.dex */
-    public enum RoomType {
-        TERRACOTTA_LEGACY,
-        PCL2CE,
-        SCAFFOLDING
-    }
-
-    /* loaded from: classes.dex */
+    /**
+     * <p>Callback for receiving VpnService Requests</p>
+     *
+     * <p>When receiving one, {@link #getPendingVpnServiceRequest()} is available to get the pending request.
+     * Developer must make sure either {@link VpnServiceRequest#startVpnService} or {@link VpnServiceRequest#reject()} is invoked,
+     * or Terracotta would stuck and EasyTier cannot submit a new VpnService Request.</p>
+     *
+     * @implNote The VpnServiceRequest must be fulfilled in 30 seconds, or it will be considered as timeout.
+     */
     public interface VpnServiceCallback {
         void onStartVpnService();
     }
 
-    /* loaded from: classes.dex */
+    /**
+     * <p>A VpnService Request submitted by Terracotta. See {@link VpnServiceCallback}</p>
+     */
     public interface VpnServiceRequest {
-        void reject();
-
+        /**
+         * Create a Vpn Connection and fulfill the VpnService Request.
+         *
+         * @param builder A pre-configured VpnService builder.
+         * @return The established Vpn Connection. Developers must close this file descriptor after EasyTier exits.
+         * @throws RuntimeException if {@link VpnService.Builder#establish()} returns null.
+         * @implNote Developers is able to configure the builder before passing it into Terracotta
+         * to fully-custom the connection.
+         */
         ParcelFileDescriptor startVpnService(VpnService.Builder builder);
+
+        /**
+         * <p>Reject the VpnServiceRequest.</p>
+         */
+        void reject();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public static native void finishExportLogs0(long j);
-
-    private static native String getMetadata0();
-
-    private static native String getState0();
-
-    private static native void panic0();
-
-    private static native long prepareExportLogs0();
-
-    private static native boolean setGuesting0(String str, String str2);
-
-    private static native void setScanning0(String str, String str2);
-
-    private static native void setWaiting0();
-
-    private static native int start0(String str, int i);
-
-    private static native int verifyRoomCode0(String str);
-
-    /* loaded from: classes.dex */
+    /**
+     * <p>Metadata of Terracotta Android</p>
+     */
     public static final class Metadata {
-        private final String easyTierVersion;
-        private final long terracottaCompileTime;
         private final String terracottaVersion;
 
-        private Metadata(String str, long j, String str2) {
-            this.terracottaVersion = str;
-            this.terracottaCompileTime = j;
-            this.easyTierVersion = str2;
+        private final long terracottaCompileTime;
+
+        private final String easyTierVersion;
+
+        private Metadata(String terracottaVersion, long terracottaCompileTime, String easyTierVersion) {
+            this.terracottaVersion = terracottaVersion;
+            this.terracottaCompileTime = terracottaCompileTime;
+            this.easyTierVersion = easyTierVersion;
         }
 
+        /**
+         * @return Terracotta Android version.
+         */
         public String getTerracottaVersion() {
-            return this.terracottaVersion;
+            return terracottaVersion;
         }
 
+        /**
+         * @return Terracotta Android compile timestamp. The format is identical with {@link System#currentTimeMillis()}.
+         */
         public long getTerracottaCompileTime() {
-            return this.terracottaCompileTime;
+            return terracottaCompileTime;
         }
 
+        /**
+         * @return EasyTier version.
+         */
         public String getEasyTierVersion() {
-            return this.easyTierVersion;
+            return easyTierVersion;
         }
     }
 
     static {
         System.setProperty("net.burningtnt.terracotta.native_location", TerracottaAndroidAPI.class.getName().replace('.', '/'));
         System.loadLibrary("terracotta");
-        pendingRequest = null;
-        runtimeContext = null;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    /* loaded from: classes.dex */
-    public static final class RuntimeContext {
-        private final RandomAccessFile logging;
+    private static volatile VpnServiceRequest pendingRequest = null;
+
+    private static final class RuntimeContext {
         private final VpnServiceCallback vpnServiceCallback;
 
-        public RuntimeContext(VpnServiceCallback vpnServiceCallback, RandomAccessFile randomAccessFile) {
+        private final RandomAccessFile logging;
+
+        public RuntimeContext(VpnServiceCallback vpnServiceCallback, RandomAccessFile logging) {
             this.vpnServiceCallback = vpnServiceCallback;
-            this.logging = randomAccessFile;
+            this.logging = logging;
         }
     }
 
+    private static volatile RuntimeContext runtimeContext = null;
+
+    /**
+     * <p>Get current pending VpnService Request.</p>
+     *
+     * @return The pending VpnService Request.
+     * @throws IllegalStateException if no pending VpnService Request exists.
+     */
     public static VpnServiceRequest getPendingVpnServiceRequest() {
-        VpnServiceRequest vpnServiceRequest = pendingRequest;
-        if (vpnServiceRequest != null) {
-            return vpnServiceRequest;
+        VpnServiceRequest handle = pendingRequest;
+        if (handle == null) {
+            throw new IllegalStateException("There's no pending VpnService request.");
         }
-        throw new IllegalStateException("There's no pending VpnService request.");
+        return handle;
     }
 
-    /* JADX WARN: Type inference failed for: r2v7, types: [java.lang.String, int] */
-    public static synchronized Metadata initialize(Context context, VpnServiceCallback vpnServiceCallback) {
-        Metadata metadata;
-        synchronized (TerracottaAndroidAPI.class) {
-            Objects.requireNonNull(context, "context");
-            Objects.requireNonNull(vpnServiceCallback, "callback");
-            if (runtimeContext != null) {
-                throw new IllegalStateException("Terracotta Android has already started.");
-            }
-            File file = new File(context.getFilesDir(), "net.burningtnt.terracotta");
-            File file2 = new File(file, "rs");
-            file2.mkdirs();
-            if (!file2.isDirectory()) {
-                throw new RuntimeException("Cannot create net.burningtnt.terracotta/rs directory.");
-            }
-            try {
-                RandomAccessFile randomAccessFile = new RandomAccessFile(new File(file, "application.log"), "rw");
-                int start0 = start0(file2.getAbsolutePath(), ParcelFileDescriptor.dup(randomAccessFile.getFD()).toString());
-                if (start0 != 0) {
-                    throw new RuntimeException("Cannot start Terracotta Android: " + start0);
-                }
-                runtimeContext = new RuntimeContext(vpnServiceCallback, randomAccessFile);
-                String[] split = getMetadata0().split("\u0000", 4);
-                if (split.length != 3) {
-                    throw new AssertionError("Should NOT be here.");
-                }
-                metadata = new Metadata(split[0], Long.parseLong(split[1]), split[2]);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+    /**
+     * <p>Initialize the Terracotta Android.</p>
+     *
+     * @param context  An Android context object.
+     * @param callback A callback to handle VpnService for EasyTier. See {@link VpnServiceCallback} for more information.
+     */
+    public static synchronized Metadata initialize(Context context, VpnServiceCallback callback) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(callback, "callback");
+
+        if (runtimeContext != null) {
+            throw new IllegalStateException("Terracotta Android has already started.");
         }
-        return metadata;
+
+        File root = new File(context.getFilesDir(), "net.burningtnt.terracotta");
+
+        File base = new File(root, "rs");
+        base.mkdirs();
+        if (!base.isDirectory()) {
+            throw new RuntimeException("Cannot create net.burningtnt.terracotta/rs directory.");
+        }
+
+        RandomAccessFile logging;
+        int fd;
+        try {
+            logging = new RandomAccessFile(new File(root, "application.log"), "rw");
+            fd = ParcelFileDescriptor.dup(logging.getFD()).detachFd();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        int code = start0(base.getAbsolutePath(), fd);
+        if (code != 0) {
+            throw new RuntimeException("Cannot start Terracotta Android: " + code);
+        }
+
+        runtimeContext = new RuntimeContext(callback, logging);
+
+        String[] parts = getMetadata0().split("\0", 4);
+        if (parts.length != 3) {
+            throw new AssertionError("Should NOT be here.");
+        }
+        return new Metadata(parts[0], Long.parseLong(parts[1]), parts[2]);
     }
 
+    /**
+     * <p>Fetch current state from Terracotta Android.</p>
+     *
+     * @return A json representing the current state. See {@link TerracottaAndroidAPI} for state definitions.
+     * @throws IllegalStateException if Terracotta Android hasn't been initialized.
+     * @implNote Usually, this method doesn't take a long time to fetch states.
+     * However, when initializing the EasyTier, state fetching may block for ~1 seconds.
+     */
     public static String getState() {
         assertStarted();
         return getState0();
     }
 
+    /**
+     * <p>Set Terracotta Android into 'waiting' state.</p>
+     *
+     * @throws IllegalStateException if Terracotta Android hasn't been initialized.
+     * @implNote Usually, this method doesn't take a long time to fetch states.
+     * However, when initializing the EasyTier, state fetching may block for ~1 seconds.
+     */
     public static void setWaiting() {
         assertStarted();
         setWaiting0();
     }
 
-    public static void setScanning(String str, String str2) {
+    /**
+     * <p>Set Terracotta Android into 'host-scanning' state.</p>
+     *
+     * @param player the player's name. A default value will be taken if it's null.
+     * @throws IllegalStateException if Terracotta Android hasn't been initialized.
+     * @implNote Usually, this method doesn't take a long time to fetch states.
+     * However, when initializing the EasyTier, state fetching may block for ~1 seconds.
+     */
+    public static void setScanning(String room, String player) {
         assertStarted();
-        setScanning0(str, str2);
+        setScanning0(room, player);
     }
 
-    public static boolean setGuesting(String str, String str2) {
-        Objects.requireNonNull(str, "room");
+    /**
+     * <p>Set Terracotta Android into 'guest-connecting' state.</p>
+     *
+     * @param room   the room code. False will be returned if it's invalid.
+     * @param player the player's name. A default value will be taken if it's null.
+     * @return True if room code is valid, false otherwise.
+     * @throws IllegalStateException if Terracotta Android hasn't been initialized.
+     * @throws NullPointerException  if room is null.
+     * @implNote Usually, this method doesn't take a long time to fetch states.
+     * However, when initializing the EasyTier, state fetching may block for ~1 seconds.
+     */
+    public static boolean setGuesting(String room, String player) {
+        Objects.requireNonNull(room, "room");
+
         assertStarted();
-        return setGuesting0(str, str2);
+        return setGuesting0(room, player);
     }
 
-    public static RoomType parseRoomCode(String str) {
-        Objects.requireNonNull(str, "room");
-        assertStarted();
-        int verifyRoomCode0 = verifyRoomCode0(str);
-        if (verifyRoomCode0 == -1) {
-            return null;
-        }
-        if (verifyRoomCode0 == 1) {
-            return RoomType.TERRACOTTA_LEGACY;
-        }
-        if (verifyRoomCode0 == 2) {
-            return RoomType.PCL2CE;
-        }
-        if (verifyRoomCode0 == 3) {
-            return RoomType.SCAFFOLDING;
-        }
-        throw new AssertionError("Should NOT be here.");
+    /**
+     * Room types supported by Terracotta Android
+     */
+    public enum RoomType {
+        TERRACOTTA_LEGACY, PCL2CE, SCAFFOLDING
     }
 
+    /**
+     * <p>Parse the given room code.</p>
+     *
+     * @param room A room code.
+     * @return The type of the room, or null if invalid.
+     * @throws NullPointerException if room is null
+     * @implNote Though this method is fast enough to be invoked in UI thread,
+     * dispatch all invocation to a separated worker is better in order to
+     * prevent potential UI freezing issues.
+     */
+    public static RoomType parseRoomCode(String room) {
+        Objects.requireNonNull(room, "room");
+
+        assertStarted();
+        switch (verifyRoomCode0(room)) {
+            case -1:
+                return null;
+            case 1:
+                return RoomType.TERRACOTTA_LEGACY;
+            case 2:
+                return RoomType.PCL2CE;
+            case 3:
+                return RoomType.SCAFFOLDING;
+            default:
+                throw new AssertionError("Should NOT be here.");
+        }
+    }
+
+    /**
+     * <p>Collect logs of Terracotta Android.</p>
+     *
+     * <p>Developers must immediately copy all data out of the returned reader and close it.
+     * Otherwise all methods, except 'parseRoomCode', will be blocked.</p>
+     *
+     * @return A reader containing logs.
+     * @throws RuntimeException if logging export is unsupported.
+     */
     public static Reader collectLogs() throws IOException {
         assertStarted();
-        final long prepareExportLogs0 = prepareExportLogs0();
-        if (prepareExportLogs0 != 0) {
-            final RandomAccessFile randomAccessFile = runtimeContext.logging;
-            randomAccessFile.seek(0L);
-            return new BufferedReader(new InputStreamReader(new InputStream() {                 private final AtomicBoolean closed = new AtomicBoolean(false);
 
-                @Override // java.io.InputStream
-                public int read() throws IOException {
-                    assertOpen();
-                    return randomAccessFile.read();
-                }
-
-                @Override // java.io.InputStream
-                public int read(byte[] bArr) throws IOException {
-                    assertOpen();
-                    return randomAccessFile.read(bArr);
-                }
-
-                @Override // java.io.InputStream
-                public int read(byte[] bArr, int i, int i2) throws IOException {
-                    assertOpen();
-                    return randomAccessFile.read(bArr, i, i2);
-                }
-
-                @Override // java.io.InputStream
-                public int available() throws IOException {
-                    assertOpen();
-                    return Math.toIntExact(randomAccessFile.length() - randomAccessFile.getFilePointer());
-                }
-
-                @Override // java.io.InputStream, java.io.Closeable, java.lang.AutoCloseable
-                public void close() throws IOException {
-                    super.close();
-                    cleanup();
-                }
-
-                protected void finalize() throws Throwable {
-                    super.finalize();
-                    cleanup();
-                }
-
-                private void assertOpen() throws IOException {
-                    if (this.closed.get()) {
-                        throw new IOException("Stream has already been closed");
-                    }
-                }
-
-                private void cleanup() {
-                    if (this.closed.compareAndSet(false, true)) {
-                        TerracottaAndroidAPI.finishExportLogs0(prepareExportLogs0);
-                    }
-                }
-            }, StandardCharsets.UTF_8));
+        long ptr = prepareExportLogs0();
+        if (ptr == 0) {
+            throw new RuntimeException("Cannot export logs from Terracotta Android.");
         }
-        throw new RuntimeException("Cannot export logs from Terracotta Android.");
+
+        RandomAccessFile file = runtimeContext.logging;
+        file.seek(0);
+
+        return new BufferedReader(new InputStreamReader(new InputStream() {
+            private final AtomicBoolean closed = new AtomicBoolean(false);
+
+            @Override
+            public int read() throws IOException {
+                assertOpen();
+                return file.read();
+            }
+
+            @Override
+            public int read(byte[] b) throws IOException {
+                assertOpen();
+                return file.read(b);
+            }
+
+            @Override
+            public int read(byte[] b, int off, int len) throws IOException {
+                assertOpen();
+                return file.read(b, off, len);
+            }
+
+            @Override
+            public int available() throws IOException {
+                assertOpen();
+                return Math.toIntExact(file.length() - file.getFilePointer());
+            }
+
+            @Override
+            public void close() throws IOException {
+                super.close();
+                cleanup();
+            }
+
+            @Override
+            protected void finalize() throws Throwable {
+                super.finalize();
+                cleanup();
+            }
+
+            private void assertOpen() throws IOException {
+                if (closed.get()) {
+                    throw new IOException("Stream has already been closed");
+                }
+            }
+
+            private void cleanup() {
+                if (closed.compareAndSet(false, true)) {
+                    finishExportLogs0(ptr);
+                }
+            }
+        }, StandardCharsets.UTF_8));
     }
 
+    /**
+     * @deprecated This API is exposed for debug purpose.
+     */
     @Deprecated
     public static void panic() {
         panic0();
         throw new AssertionError("Should NOT be here: A RuntimeException should be thrown in panic0");
     }
 
-    private static int onVpnServiceStateChanged(byte b, byte b2, byte b3, byte b4, final short s, final String str) throws UnknownHostException {
+    private static final long FD_PENDING = ((long) Integer.MAX_VALUE) + 1;
+    private static final long FD_REJECT = FD_PENDING + 1;
+;
+    @SuppressWarnings("unused") // Native callback
+    private static int onVpnServiceStateChanged(byte ip1, byte ip2, byte ip3, byte ip4, short network_length, String cidr) throws UnknownHostException {
         if (pendingRequest != null) {
             throw new AssertionError("Should NOT be here.");
         }
-        final AtomicLong atomicLong = new AtomicLong(FD_PENDING);
-        final InetAddress byAddress = InetAddress.getByAddress(new byte[]{b, b2, b3, b4});
-        pendingRequest = new VpnServiceRequest() {             /*  JADX ERROR: JadxRuntimeException in pass: ConstructorVisitor
-                jadx.core.utils.exceptions.JadxRuntimeException: Can't remove SSA var: r0v2 ??, still in use, count: 1, list:
-                  (r0v2 ?? I:java.util.ArrayList) from 0x0010: INVOKE (r0v2 ?? I:java.util.ArrayList) VIRTUAL call: java.util.ArrayList.<init>():void A[MD:():void (c)] (LINE:399)
-                	at jadx.core.utils.InsnRemover.removeSsaVar(InsnRemover.java:151)
-                	at jadx.core.utils.InsnRemover.unbindResult(InsnRemover.java:116)
-                	at jadx.core.utils.InsnRemover.unbindInsn(InsnRemover.java:80)
-                	at jadx.core.utils.BlockUtils.replaceInsn(BlockUtils.java:1107)
-                	at jadx.core.dex.visitors.ConstructorVisitor.processInvoke(ConstructorVisitor.java:97)
-                	at jadx.core.dex.visitors.ConstructorVisitor.replaceInvoke(ConstructorVisitor.java:51)
-                	at jadx.core.dex.visitors.ConstructorVisitor.visit(ConstructorVisitor.java:34)
-                */
-            @Override // net.burningtnt.terracotta.TerracottaAndroidAPI.VpnServiceRequest
-            public android.os.ParcelFileDescriptor startVpnService(
-            /*  JADX ERROR: JadxRuntimeException in pass: ConstructorVisitor
-                jadx.core.utils.exceptions.JadxRuntimeException: Can't remove SSA var: r0v2 ??, still in use, count: 1, list:
-                  (r0v2 ?? I:java.util.ArrayList) from 0x0010: INVOKE (r0v2 ?? I:java.util.ArrayList) VIRTUAL call: java.util.ArrayList.<init>():void A[MD:():void (c)] (LINE:399)
-                	at jadx.core.utils.InsnRemover.removeSsaVar(InsnRemover.java:151)
-                	at jadx.core.utils.InsnRemover.unbindResult(InsnRemover.java:116)
-                	at jadx.core.utils.InsnRemover.unbindInsn(InsnRemover.java:80)
-                	at jadx.core.utils.BlockUtils.replaceInsn(BlockUtils.java:1107)
-                	at jadx.core.dex.visitors.ConstructorVisitor.processInvoke(ConstructorVisitor.java:97)
-                	at jadx.core.dex.visitors.ConstructorVisitor.replaceInvoke(ConstructorVisitor.java:51)
-                */
-            /*  JADX ERROR: Method generation error
-                jadx.core.utils.exceptions.JadxRuntimeException: Code variable not set in r8v0 ??
-                	at jadx.core.dex.instructions.args.SSAVar.getCodeVar(SSAVar.java:237)
-                	at jadx.core.codegen.MethodGen.addMethodArguments(MethodGen.java:223)
-                	at jadx.core.codegen.MethodGen.addDefinition(MethodGen.java:168)
-                	at jadx.core.codegen.ClassGen.addMethodCode(ClassGen.java:401)
-                	at jadx.core.codegen.ClassGen.addMethod(ClassGen.java:335)
-                	at jadx.core.codegen.ClassGen.lambda$addInnerClsAndMethods$3(ClassGen.java:301)
-                	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
-                	at java.base/java.util.ArrayList.forEach(ArrayList.java:1541)
-                	at java.base/java.util.stream.SortedOps$RefSortingSink.end(SortedOps.java:395)
-                	at java.base/java.util.stream.Sink$ChainedReference.end(Sink.java:258)
-                */
 
-            @Override // net.burningtnt.terracotta.TerracottaAndroidAPI.VpnServiceRequest
+        AtomicLong fd = new AtomicLong(FD_PENDING);
+        InetAddress address = InetAddress.getByAddress(new byte[]{ip1, ip2, ip3, ip4});
+
+        pendingRequest = new VpnServiceRequest() {
+            @Override
+            public ParcelFileDescriptor startVpnService(VpnService.Builder builder) {
+                builder.addAddress(address, network_length)
+                        .addDnsServer("223.5.5.5")
+                        .addDnsServer("114.114.114.114");
+
+                if (!cidr.isEmpty()) {
+                    for (String part : cidr.split("\0")) {
+                        String[] parts = part.split("/", 3);
+                        if (parts.length != 2) {
+                            throw new IllegalArgumentException("Illegal CIDR: " + Arrays.toString(parts));
+                        }
+                        builder.addRoute(parts[0], Integer.parseInt(parts[1]));
+                    }
+                }
+
+                ParcelFileDescriptor connection = builder.establish();
+                if (connection == null) {
+                    throw new RuntimeException("Cannot establish a VPN connection.");
+                }
+
+                fd.set(connection.getFd());
+                return connection;
+            }
+
+            @Override
             public void reject() {
-                atomicLong.set(TerracottaAndroidAPI.FD_REJECT);
+                fd.set(FD_REJECT);
             }
         };
-        runtimeContext.vpnServiceCallback.onStartVpnService();
-        long currentTimeMillis = System.currentTimeMillis();
+
+        TerracottaAndroidAPI.runtimeContext.vpnServiceCallback.onStartVpnService();
+
+        long timestamp = System.currentTimeMillis();
         while (true) {
-            long j = atomicLong.get();
-            if (j != FD_PENDING) {
-                if (j == FD_REJECT) {
-                    pendingRequest = null;
-                    Log.w("TerracottaAndroidAPI", "VpnService Request rejected; returning -1.");
-                    return -1;
+            long value = fd.get();
+            if (value == FD_PENDING) {
+                if (System.currentTimeMillis() - timestamp >= 30000) {
+                    Log.wtf("TerracottaAndroidAPI", "VpnService Request hasn't been fulfilled in 30s.");
+                    throw new IllegalStateException();
                 }
+                Thread.yield();
+            } else if (value == FD_REJECT) {
                 pendingRequest = null;
-                int i = (int) j;
-                if (i == j) {
-                    return i;
+                throw new IllegalStateException();
+            } else {
+                pendingRequest = null;
+
+                if ((int) value != value) {
+                    throw new AssertionError("Should NOT be here.");
                 }
-                throw new AssertionError("Should NOT be here.");
+                return (int) value;
             }
-            if (System.currentTimeMillis() - currentTimeMillis >= 30000) {
-                Log.w("TerracottaAndroidAPI", "VpnService Request not fulfilled in 30s; returning -1.");
-                pendingRequest = null;
-                return -1;
-            }
-            Thread.yield();
         }
     }
 
@@ -335,4 +452,24 @@ public final class TerracottaAndroidAPI {
             throw new IllegalStateException("Terracotta Android hasn't started yet.");
         }
     }
+
+    private static native int start0(String baseDir, int loggingFD);
+
+    private static native String getState0();
+
+    private static native void setWaiting0();
+
+    private static native void setScanning0(String room, String player);
+
+    private static native boolean setGuesting0(String room, String player);
+
+    private static native int verifyRoomCode0(String room);
+
+    private static native String getMetadata0();
+
+    private static native long prepareExportLogs0();
+
+    private static native void finishExportLogs0(long pointer);
+
+    private static native void panic0();
 }
