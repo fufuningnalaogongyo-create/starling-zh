@@ -1306,7 +1306,7 @@ impl Launcher {
         // ---- Terracotta: the room screen, under the pages ----
         let tc_y = nav_start_y + Page::ALL.len() as f32 * nav_step;
         button(
-            ui,
+            &mut ui,
             &mut self.targets,
             [10.0, tc_y, sidebar_w - 20.0, nav_h],
             "联机",
