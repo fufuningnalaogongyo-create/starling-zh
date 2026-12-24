@@ -107,13 +107,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
-        <!-- Terracotta: reached by long-pressing the icon (res/xml/shortcuts.xml), not by an icon of
-             its own: two launcher activities made the phone open the room screen instead. -->
+        <!-- Terracotta: an icon of its own, blue so the launcher's stays recognisable; the long-press
+             shortcut opens the same screen. -->
         <activity
             android:name="io.github.juanluci.starling.TerracottaActivity"
             android:exported="true"
+            android:icon="@drawable/ic_terracotta"
             android:label="@string/terracotta_title"
-            android:launchMode="singleTask" />
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <service
             android:name="io.github.juanluci.starling.TerracottaVpnService"
             android:exported="false"
