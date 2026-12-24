@@ -107,19 +107,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
-        <!-- Terracotta: an icon of its own, blue so the launcher's stays recognisable; the long-press
-             shortcut opens the same screen. -->
+        <!-- Terracotta: no icon of its own and no launcher filter. The room screen is opened from
+             the in-game control hub's 联机 button (and the icon's long-press shortcut), so the
+             desktop keeps exactly one Starling icon. -->
         <activity
             android:name="io.github.juanluci.starling.TerracottaActivity"
             android:exported="true"
-            android:icon="@drawable/ic_terracotta"
             android:label="@string/terracotta_title"
-            android:launchMode="singleTask">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:launchMode="singleTask" />
         <service
             android:name="io.github.juanluci.starling.TerracottaVpnService"
             android:exported="false"
