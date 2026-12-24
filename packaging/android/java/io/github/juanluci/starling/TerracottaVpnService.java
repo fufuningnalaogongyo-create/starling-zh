@@ -45,7 +45,7 @@ public class TerracottaVpnService extends VpnService {
             stopSelf();
             return 2;
         }
-        VpnService.Builder session = new VpnService.Builder(this).setSession("Starling 联机");
+        VpnService.Builder session = new Builder().setSession("Starling 联机");
         try {
             session.addDisallowedApplication(getPackageName());
         } catch (PackageManager.NameNotFoundException unused) {
