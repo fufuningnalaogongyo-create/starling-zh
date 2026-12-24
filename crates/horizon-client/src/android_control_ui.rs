@@ -208,6 +208,8 @@ pub enum InGameMenuAction {
     OpenLogs,
     /// Back to Horizon Android's launcher (`ha_launcher`), a world saved first.
     OpenLauncher,
+    /// The Terracotta room screen (Starling's own activity): host or join a LAN game.
+    OpenTerracotta,
     /// The naming field of a preset dialog was tapped: show the system keyboard.
     EditPresetField(bool),
     /// Adjust real-time 3D world resolution scale percentage (25%..=100%) without recreating UI surface.
@@ -1096,6 +1098,12 @@ const HUB_LINE_END: f32 = 292.0;
 /// for it beside the title, there is none (the pause menu still has Launcher).
 fn hub_launcher_button(dx: f32, dy: f32, dw: f32) -> Option<[f32; 4]> {
     let r = [dx + dw - 272.0, dy + 10.0, 76.0, 28.0];
+    (r[0] >= dx + HUB_TITLE_END).then_some(r)
+}
+
+/// The hub's 联机 button, left of the Launcher button: Terracotta, host or join.
+fn hub_terracotta_button(dx: f32, dy: f32, dw: f32) -> Option<[f32; 4]> {
+    let r = [dx + dw - 344.0, dy + 10.0, 62.0, 28.0];
     (r[0] >= dx + HUB_TITLE_END).then_some(r)
 }
 
@@ -2335,6 +2343,9 @@ impl TouchUi {
                 self.floating_menu = false;
                 return Some(InGameMenuAction::OpenLauncher);
             }
+            if hub_terracotta_button(dx, dy, dw).is_some_and(inside) {
+                return Some(InGameMenuAction::OpenTerracotta);
+            }
             if !inside([dx, dy, dw, dh]) || inside([dx + dw - 76.0, dy + 10.0, 64.0, 30.0]) {
                 self.floating_menu = false;
                 self.resolution_scale_dragging = false;
@@ -2941,6 +2952,13 @@ impl TouchUi {
             );
             ui.border(badge_r[0], badge_r[1], badge_r[2], badge_r[3], 8.0, accent);
             ui.centered_fit(Face::SemiBold, 9.5, badge_r, accent_hi, mode_badge_txt);
+        }
+
+        // Terracotta: host or join a LAN game, beside the Launcher button.
+        if let Some(r) = hub_terracotta_button(dx, dy, dw) {
+            ui.rounded(r[0], r[1], r[2], r[3], 9.0, card_bg);
+            ui.border(r[0], r[1], r[2], r[3], 9.0, border_c);
+            ui.centered_fit(Face::SemiBold, 10.5, r, text_c, "联机");
         }
 
         // Starling: the way back to Horizon Android's launcher, from any screen, in the header

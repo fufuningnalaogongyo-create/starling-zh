@@ -543,13 +543,15 @@ pub fn open_login_url(url: &str) -> Result<(), String> {
             && u.password().is_none()
             && u.port_or_known_default() == Some(443)
             && u.fragment().is_none()
-            && pairs.len() == 1
-            && pairs[0].0 == "otc"
-            && pairs[0].1.len() <= 32
-            && pairs[0]
-                .1
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || c == '-')
+            && pairs.len() <= 2
+            && pairs.iter().all(|(k, v)| {
+                (k == "otc" && v.len() <= 32
+                    && v.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
+                    || (k == "client_id"
+                        && v.len() <= 64
+                        && v.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
+            })
+            && pairs.iter().any(|(k, _)| k == "otc")
     });
     let authorize = url::Url::parse(url).is_ok_and(|u| {
         u.scheme() == "https"
@@ -623,6 +625,61 @@ pub fn open_login_url(url: &str) -> Result<(), String> {
             let _ = env.exception_clear();
             e.to_string()
         })
+    })
+}
+
+/// Opens the app's Terracotta room screen (TerracottaActivity): hosting or joining a LAN game from
+/// the in-game control hub. An activity of our own, so there is no URL to vouch for.
+#[cfg(not(target_os = "android"))]
+pub fn open_terracotta() -> bool {
+    false
+}
+
+#[cfg(target_os = "android")]
+pub fn open_terracotta() -> bool {
+    crate::ha_launcher::APP.with(|slot| {
+        let app = slot.borrow();
+        let Some(app) = app.as_ref() else {
+            return false;
+        };
+        let Ok(vm) = (unsafe { JavaVM::from_raw(app.vm_as_ptr().cast()) }) else {
+            return false;
+        };
+        let Ok(mut env) = vm.attach_current_thread() else {
+            return false;
+        };
+        let opened = env
+            .with_local_frame(8, |env| -> jni::errors::Result<()> {
+                let activity = unsafe { JObject::from_raw(app.activity_as_ptr().cast()) };
+                let name = JObject::from(
+                    env.new_string("io.github.juanluci.starling.TerracottaActivity")?,
+                );
+                let class = env
+                    .call_static_method(
+                        "java/lang/Class",
+                        "forName",
+                        "(Ljava/lang/String;)Ljava/lang/Class;",
+                        &[JValue::Object(&name)],
+                    )?
+                    .l()?;
+                let intent = env.new_object(
+                    "android/content/Intent",
+                    "(Landroid/content/Context;Ljava/lang/Class;)V",
+                    &[JValue::Object(&activity), JValue::Object(&class)],
+                )?;
+                env.call_method(
+                    &activity,
+                    "startActivity",
+                    "(Landroid/content/Intent;)V",
+                    &[JValue::Object(&intent)],
+                )?;
+                Ok(())
+            })
+            .is_ok();
+        if !opened {
+            let _ = env.exception_clear();
+        }
+        opened
     })
 }
 

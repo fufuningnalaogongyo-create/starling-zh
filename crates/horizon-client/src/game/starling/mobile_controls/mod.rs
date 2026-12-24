@@ -1687,6 +1687,13 @@ impl Game<'_> {
                         self.begin_closing_save(true)?;
                     }
                 }
+                InGameMenuAction::OpenTerracotta => {
+                    if !crate::ha_launcher::platform::open_terracotta() {
+                        self.system_message(horizon_client::text::Text::literal(
+                            "Could not open the room screen.",
+                        ));
+                    }
+                }
                 InGameMenuAction::OpenLogs => {
                     // Logs are private to the app; the SAF provider shares the Reports
                     // folder the diagnostics exporter writes into.

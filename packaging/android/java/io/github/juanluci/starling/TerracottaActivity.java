@@ -78,7 +78,7 @@ public final class TerracottaActivity extends Activity {
         root.setPadding(pad, pad, pad, pad);
 
         TextView title = new TextView(this);
-        title.setText("Starling 联机（陶瓦）");
+        title.setText("联机（陶瓦）");
         title.setTextColor(Color.WHITE);
         title.setTextSize(21f);
         title.setGravity(Gravity.START);
@@ -127,7 +127,7 @@ public final class TerracottaActivity extends Activity {
             manager.setPrimaryClip(ClipData.newPlainText("room", code));
             Toast.makeText(this, "已复制：" + code, Toast.LENGTH_SHORT).show();
         }));
-        root.addView(button("断开", view -> TerracottaManager.stop()));
+        root.addView(button("停止联机", view -> TerracottaManager.stop()));
 
         status = new TextView(this);
         status.setTextColor(Color.rgb(140, 220, 160));

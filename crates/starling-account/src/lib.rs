@@ -32,7 +32,7 @@ fn account_lock() -> std::sync::MutexGuard<'static, ()> {
 }
 
 /// Starling's Azure app (a public client: its ID is no secret).
-pub const CLIENT_ID: &str = "f2719b6f-5617-4631-b2d7-a21defa191fc";
+pub const CLIENT_ID: &str = "00000000402b5328";
 /// The only scopes the app was approved for.
 const SCOPE: &str = "XboxLive.signin offline_access";
 const SIGN_IN_AGAIN: &str = "Your Microsoft sign-in expired. Sign in again.";
@@ -62,7 +62,7 @@ pub struct Endpoints {
 impl Endpoints {
     pub fn live() -> Self {
         Self {
-            microsoft: "https://login.microsoftonline.com/consumers/oauth2/v2.0".into(),
+            microsoft: "https://login.live.com".into(),
             xbox_user: "https://user.auth.xboxlive.com/user/authenticate".into(),
             xsts: "https://xsts.auth.xboxlive.com/xsts/authorize".into(),
             minecraft: "https://api.minecraftservices.com".into(),
@@ -222,8 +222,12 @@ pub enum Poll {
 
 pub fn device_code(ep: &Endpoints, client_id: &str) -> Result<DeviceCode, String> {
     let (status, v) = send(
-        agent().post(&format!("{}/devicecode", ep.microsoft)),
-        Some(Body::Form(vec![("client_id", client_id), ("scope", SCOPE)])),
+        agent().post(&format!("{}/oauth20_connect.srf", ep.microsoft)),
+        Some(Body::Form(vec![
+            ("client_id", client_id),
+            ("scope", SCOPE),
+            ("response_type", "device_code"),
+        ])),
         "Microsoft",
     )?;
     match (
@@ -265,7 +269,7 @@ fn oauth_error(v: &Value) -> String {
 /// One poll of the token endpoint while the player signs in.
 pub fn poll(ep: &Endpoints, client_id: &str, code: &DeviceCode) -> Result<Poll, String> {
     let (status, v) = send(
-        agent().post(&format!("{}/token", ep.microsoft)),
+        agent().post(&format!("{}/oauth20_token.srf", ep.microsoft)),
         Some(Body::Form(vec![
             ("grant_type", "urn:ietf:params:oauth:grant-type:device_code"),
             ("client_id", client_id),
@@ -327,7 +331,7 @@ pub fn wait_for_sign_in(
 
 fn refresh_ms(ep: &Endpoints, client_id: &str, refresh: &str) -> Result<MsTokens, String> {
     let (status, v) = send(
-        agent().post(&format!("{}/token", ep.microsoft)),
+        agent().post(&format!("{}/oauth20_token.srf", ep.microsoft)),
         Some(Body::Form(vec![
             ("grant_type", "refresh_token"),
             ("client_id", client_id),

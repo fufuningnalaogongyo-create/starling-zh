@@ -245,6 +245,11 @@ impl Login {
             let mut url = url::Url::parse(&code.verification_uri).ok();
             if let Some(uri) = &mut url {
                 uri.query_pairs_mut().append_pair("otc", &code.user_code);
+                // Microsoft's device-code page wants the app's ID beside the code: without it the
+                // page finishes with invalid_request and no account signs in.
+                if let Some(id) = crate::ha_launcher::account::client_id() {
+                    uri.query_pairs_mut().append_pair("client_id", &id);
+                }
             }
             let url = url
                 .map(String::from)
