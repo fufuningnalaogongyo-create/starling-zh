@@ -583,6 +583,10 @@ def main():
     libraries.update(build_adrenotools(ndk, out, args.abi))
     libraries[library.name] = library
     libraries.update(rust_dylibs(ndk, built, out))
+    # Terracotta (a prebuilt arm64-only library): the Chinese build's room screen links to it.
+    terracotta = HERE / "prebuilt" / "libterracotta.so"
+    if terracotta.exists() and args.abi == "arm64-v8a":
+        libraries["libterracotta.so"] = terracotta
     if rust_dylib_build():
         if "libemutls.so" not in libraries:
             sys.exit("build_apk: no library of the game needs libemutls.so: its thread locals would have no runtime")

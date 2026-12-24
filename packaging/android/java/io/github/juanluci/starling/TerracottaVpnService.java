@@ -1,0 +1,111 @@
+package io.github.juanluci.starling;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.VpnService;
+import android.os.ParcelFileDescriptor;
+import android.util.Log;
+import net.burningtnt.terracotta.TerracottaAndroidAPI;
+
+/* loaded from: classes.dex */
+public class TerracottaVpnService extends VpnService {
+    public static final String ACTION_PREPARE = "io.github.juanluci.starling.TERRACOTTA_PREPARE";
+    public static final String ACTION_START = "io.github.juanluci.starling.TERRACOTTA_START";
+    private static final String CHANNEL = "terracotta";
+    private static final int NOTIFICATION_ID = 7101;
+    private static volatile TerracottaVpnService instance;
+    private ParcelFileDescriptor tun;
+
+    public static int tunFd() {
+        ParcelFileDescriptor parcelFileDescriptor;
+        TerracottaVpnService terracottaVpnService = instance;
+        if (terracottaVpnService == null || (parcelFileDescriptor = terracottaVpnService.tun) == null) {
+            return -1;
+        }
+        return parcelFileDescriptor.getFd();
+    }
+
+    @Override // android.app.Service
+    public int onStartCommand(Intent intent, int i, int i2) {
+        instance = this;
+        startInForeground();
+        if (intent != null && ACTION_PREPARE.equals(intent.getAction())) {
+            new Thread(new Runnable() {                 @Override // java.lang.Runnable
+                public final void run() {
+                    TerracottaVpnService.this.m21xa9bc14bb();
+                }
+            }, "starling-terracotta-prepare-timeout").start();
+            return 1;
+        }
+        if (intent == null || !ACTION_START.equals(intent.getAction())) {
+            stopSelf();
+            return 2;
+        }
+        VpnService.Builder session = new VpnService.Builder(this).setSession("Starling 联机");
+        try {
+            session.addDisallowedApplication(getPackageName());
+        } catch (PackageManager.NameNotFoundException unused) {
+        }
+        try {
+            try {
+                this.tun = TerracottaAndroidAPI.getPendingVpnServiceRequest().startVpnService(session);
+                Log.i("StarlingTC", "vpn established fd=" + tunFd());
+                return 1;
+            } catch (Throwable th) {
+                stopSelf();
+                return 2;
+            }
+        } catch (IllegalStateException unused2) {
+            stopSelf();
+            return 2;
+        }
+    }
+    /* renamed from: lambda$onStartCommand$0$io-github-juanluci-starling-TerracottaVpnService, reason: not valid java name */
+    public /* synthetic */ void m21xa9bc14bb() {
+        try {
+            Thread.sleep(90000L);
+            if (tunFd() < 0) {
+                stopSelf();
+            }
+        } catch (InterruptedException unused) {
+        }
+    }
+
+    private void startInForeground() {
+        NotificationManager notificationManager = (NotificationManager) getSystemService(NotificationManager.class);
+        if (notificationManager != null) {
+            notificationManager.createNotificationChannel(new NotificationChannel(CHANNEL, "联机", 2));
+        }
+        startForeground(NOTIFICATION_ID, new Notification.Builder(this, CHANNEL).setContentTitle("Starling 联机").setContentText("正在通过陶瓦联机连接").setSmallIcon(android.R.drawable.stat_sys_warning).setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, (Class<?>) GameActivity.class), 67108864)).build());
+    }
+
+    @Override // android.net.VpnService
+    public void onRevoke() {
+        closeTun();
+        stopSelf();
+        super.onRevoke();
+    }
+
+    @Override // android.app.Service
+    public void onDestroy() {
+        closeTun();
+        instance = null;
+        super/*com.google.common.collect.ImmutableList*/.iterator();
+    }
+
+    /* JADX WARN: Type inference failed for: r0v0, types: [android.os.ParcelFileDescriptor, java.lang.Object, java.util.ArrayList] */
+    private void closeTun() {
+        ?? r0 = this.tun;
+        if (r0 != 0) {
+            try {
+                r0.add(r0);
+            } catch (Exception unused) {
+            }
+            this.tun = null;
+        }
+    }
+}

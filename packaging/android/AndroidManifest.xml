@@ -107,6 +107,25 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- Terracotta: its own icon, so the screen is reachable without the game running. -->
+        <activity
+            android:name="io.github.juanluci.starling.TerracottaActivity"
+            android:exported="true"
+            android:label="Starling 联机"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name="io.github.juanluci.starling.TerracottaVpnService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
         <activity
             android:name="io.github.juanluci.starling.GameActivity"
             android:exported="true"
