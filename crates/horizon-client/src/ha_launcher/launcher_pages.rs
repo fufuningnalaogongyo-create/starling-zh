@@ -263,6 +263,7 @@ pub(super) enum Action {
     Previous,
     Profile,
     Logs,
+    OpenTerracotta,
     RecordPerformance,
     ExportPerformance,
     ExportDiagnostics,
@@ -1243,8 +1244,10 @@ impl Launcher {
             my3_border(),
         );
         let nav_start_y = 62.0;
-        let nav_step = ((h - nav_start_y - 14.0) / 6.0).clamp(36.0, 48.0);
-        let nav_h = (nav_step - 5.0).clamp(32.0, 41.0);
+        // Seven pages plus the room screen at the foot: eight rows share the rail.
+        let nav_rows = Page::ALL.len() as f32 + 1.0;
+        let nav_step = ((h - nav_start_y - 14.0) / nav_rows).clamp(34.0, 48.0);
+        let nav_h = (nav_step - 5.0).clamp(30.0, 41.0);
         let selected_idx = Page::ALL
             .iter()
             .position(|p| *p == self.catalog.page)
@@ -1299,6 +1302,17 @@ impl Launcher {
             self.targets
                 .push(([nx, ny, nw, nav_h], Action::Page(*page)));
         }
+
+        // ---- Terracotta: the room screen, under the pages ----
+        let tc_y = nav_start_y + Page::ALL.len() as f32 * nav_step;
+        button(
+            ui,
+            &mut self.targets,
+            [10.0, tc_y, sidebar_w - 20.0, nav_h],
+            "联机",
+            Action::OpenTerracotta,
+            false,
+        );
 
         // ---- Main Content Area (with smooth slide transition offset) ----
         let content_x = sidebar_w + 22.0;
@@ -6181,6 +6195,13 @@ impl Launcher {
                 self.refresh_wardrobe_account();
             }
             Some(Action::LoginLink) => self.login.open_link(),
+            Some(Action::OpenTerracotta) => {
+                if crate::ha_launcher::platform::active() {
+                    crate::ha_launcher::platform::hide();
+                }
+                #[cfg(target_os = "android")]
+                crate::android::open_terracotta();
+            }
             Some(Action::Page(page)) => {
                 if page == Page::Skins {
                     self.wardrobe.open(

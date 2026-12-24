@@ -32,7 +32,7 @@ fn account_lock() -> std::sync::MutexGuard<'static, ()> {
 }
 
 /// Starling's Azure app (a public client: its ID is no secret).
-pub const CLIENT_ID: &str = "00000000402b5328";
+pub const CLIENT_ID: &str = "00000000441cc96b";
 /// The only scopes the app was approved for.
 const SCOPE: &str = "XboxLive.signin offline_access";
 const SIGN_IN_AGAIN: &str = "Your Microsoft sign-in expired. Sign in again.";

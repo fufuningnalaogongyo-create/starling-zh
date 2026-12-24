@@ -128,6 +128,7 @@ public final class TerracottaActivity extends Activity {
             Toast.makeText(this, "已复制：" + code, Toast.LENGTH_SHORT).show();
         }));
         root.addView(button("停止联机", view -> TerracottaManager.stop()));
+        root.addView(button("返回启动器", view -> finish()));
 
         status = new TextView(this);
         status.setTextColor(Color.rgb(140, 220, 160));

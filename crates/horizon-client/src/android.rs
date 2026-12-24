@@ -1753,6 +1753,15 @@ pub fn recovery_report(
     }
 }
 
+/// The Terracotta room screen (packaging/android/java/.../TerracottaActivity), from the launcher's
+/// sidebar: hosting and joining stay in the app, not on an icon of their own.
+pub fn open_terracotta() {
+    with_activity(|env, activity| {
+        env.call_method(activity, "openTerracotta", "()V", &[])
+            .map(drop)
+    });
+}
+
 pub fn open_recovery() {
     with_activity(|env, activity| {
         env.call_method(activity, "openDiagnostics", "()V", &[])

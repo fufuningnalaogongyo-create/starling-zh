@@ -181,6 +181,15 @@ public class StarlingActivity extends NativeActivity {
         });
     }
 
+    /** The Terracotta room screen: hosting and joining, from the launcher's sidebar. */
+    public void openTerracotta() {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                startActivity(new Intent(StarlingActivity.this, TerracottaActivity.class));
+            }
+        });
+    }
+
     /** Only the explicitly exported diagnostic ZIP is shared; no app data directory grant. */
     public void shareDiagnostic(final String name) {
         if (!name.matches("starling-diagnostics-[0-9]+\\.zip")) return;
