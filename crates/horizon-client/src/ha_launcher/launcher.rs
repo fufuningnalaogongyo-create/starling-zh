@@ -93,7 +93,7 @@ impl Launcher {
                     }
                 }
                 Output::Backspace => self.tc.backspace(),
-                Output::Enter | Output::Done | Output::Close => {
+                Output::Enter | Output::Close => {
                     self.catalog.editing = None;
                     crate::ha_launcher::platform::hide();
                     // "填好后回车": the code typed, Enter joins the room it names.
