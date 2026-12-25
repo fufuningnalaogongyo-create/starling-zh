@@ -642,16 +642,15 @@ public class StarlingActivity extends NativeActivity {
             return;
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("A native mod needs a permission")
-                .setMessage(said + "\n\nAndroid asks you next. You can change it later in the "
-                        + "app's settings.")
-                .setPositiveButton("Continue", new DialogInterface.OnClickListener() {
+                .setTitle("某个原生模组需要权限")
+                .setMessage(said + "\n\n接下来 Android 会来问你，之后也可以在应用设置里改。"
+                .setPositiveButton("继续", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         requestPermissions(missing.toArray(new String[0]), MOD_PERMISSIONS);
                     }
                 })
-                .setNegativeButton("Not now", new DialogInterface.OnClickListener() {
+                .setNegativeButton("以后再说", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         NativeMods.declinePermissions(modBuild);
@@ -697,7 +696,7 @@ public class StarlingActivity extends NativeActivity {
         frame.setPadding(side, 0, side, 0);
         frame.addView(address);
 
-        String warning = "WE TAKE NO RESPONSIBILITY FOR OTHER BUILD SERVERS";
+        String warning = "其他构建服务器造成的后果我们不负责";
         SpannableStringBuilder message = new SpannableStringBuilder(warning);
         message.setSpan(new ForegroundColorSpan(0xFFFF5252), 0, warning.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -705,15 +704,15 @@ public class StarlingActivity extends NativeActivity {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), 0, warning.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        message.append("\n\nThe game another server sends back runs inside Starling with full "
-                + "access, including your worlds and your signed-in account. Only use a server you "
-                + "run yourself or fully trust. Your native mods are the only files sent to it.");
+        message.append("\n\n别的服务器发回来的游戏，会在 Starling 里以完整权限运行，"
+                + "连你的存档和已登录账号也包括在内。只用在你自己搭的、"
+                + "或者你完全信任的服务器上。发过去的只有你的原生模组文件。");
 
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Build server")
+                .setTitle("构建服务器")
                 .setMessage(message)
                 .setView(frame)
-                .setPositiveButton("Use this server", new DialogInterface.OnClickListener() {
+                .setPositiveButton("用这个服务器", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         String typed = address.getText().toString();
@@ -721,18 +720,18 @@ public class StarlingActivity extends NativeActivity {
                             NativeMods.chooseBuildServer(StarlingActivity.this, typed);
                         } else {
                             Toast.makeText(StarlingActivity.this,
-                                    "That is not an https:// address. Nothing changed.",
+                                    "这不是 https:// 地址，没有改动。",
                                     Toast.LENGTH_LONG).show();
                         }
                     }
                 })
-                .setNeutralButton("Use Starling's", new DialogInterface.OnClickListener() {
+                .setNeutralButton("用 Starling 自己的", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         NativeMods.chooseBuildServer(StarlingActivity.this, null);
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("取消", null)
                 .show();
     }
 

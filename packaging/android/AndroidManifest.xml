@@ -22,6 +22,9 @@
          or the game files download, which many phones would otherwise cut off the internet. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- 陶瓦联机's VPN service runs in the foreground while a room is up (Android 14+ refuses a
+         foreground service without its type). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- A controller's motors (StarlingActivity.vibratePad): hits, explosions, a totem. -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -118,7 +121,11 @@
         <service
             android:name="io.github.juanluci.starling.TerracottaVpnService"
             android:exported="false"
+            android:foregroundServiceType="specialUse"
             android:permission="android.permission.BIND_VPN_SERVICE">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="terracotta-lan-room" />
             <intent-filter>
                 <action android:name="android.net.VpnService" />
             </intent-filter>

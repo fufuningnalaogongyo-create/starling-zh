@@ -32,7 +32,22 @@ public class TerracottaVpnService extends VpnService {
     @Override // android.app.Service
     public int onStartCommand(Intent intent, int i, int i2) {
         instance = this;
-        startInForeground();
+        // A foreground service the system refuses ends here instead of taking the process down:
+        // the room still runs, only the notification is missing.
+        if (!startInForeground()) {
+            stopSelf();
+            return 2;
+        }
+        try {
+            return onCommand(intent);
+        } catch (Throwable th) {
+            Log.w("StarlingTC", "vpn start failed", th);
+            stopSelf();
+            return 2;
+        }
+    }
+
+    private int onCommand(Intent intent) {
         if (intent != null && ACTION_PREPARE.equals(intent.getAction())) {
             new Thread(new Runnable() {                 @Override // java.lang.Runnable
                 public final void run() {
@@ -75,12 +90,18 @@ public class TerracottaVpnService extends VpnService {
         }
     }
 
-    private void startInForeground() {
-        NotificationManager notificationManager = (NotificationManager) getSystemService(NotificationManager.class);
-        if (notificationManager != null) {
-            notificationManager.createNotificationChannel(new NotificationChannel(CHANNEL, "联机", 2));
+    private boolean startInForeground() {
+        try {
+            NotificationManager notificationManager = (NotificationManager) getSystemService(NotificationManager.class);
+            if (notificationManager != null) {
+                notificationManager.createNotificationChannel(new NotificationChannel(CHANNEL, "联机", 2));
+            }
+            startForeground(NOTIFICATION_ID, new Notification.Builder(this, CHANNEL).setContentTitle("Starling 联机").setContentText("正在通过陶瓦联机连接").setSmallIcon(android.R.drawable.stat_sys_warning).setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, (Class<?>) GameActivity.class), 67108864)).build());
+            return true;
+        } catch (Throwable th) {
+            Log.w("StarlingTC", "foreground refused", th);
+            return false;
         }
-        startForeground(NOTIFICATION_ID, new Notification.Builder(this, CHANNEL).setContentTitle("Starling 联机").setContentText("正在通过陶瓦联机连接").setSmallIcon(android.R.drawable.stat_sys_warning).setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, (Class<?>) GameActivity.class), 67108864)).build());
     }
 
     @Override // android.net.VpnService
