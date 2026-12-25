@@ -4,9 +4,4 @@
         <intent android:action="android.intent.action.VIEW" android:targetPackage="@APPLICATION_ID@"
             android:targetClass="io.github.juanluci.starling.DiagnosticsActivity" />
     </shortcut>
-    <shortcut android:shortcutId="terracotta" android:enabled="true"
-        android:shortcutShortLabel="@string/terracotta_title" android:icon="@android:drawable/ic_menu_share">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="@APPLICATION_ID@"
-            android:targetClass="io.github.juanluci.starling.TerracottaActivity" />
-    </shortcut>
 </shortcuts>
