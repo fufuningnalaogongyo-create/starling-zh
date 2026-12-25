@@ -31,8 +31,10 @@ fn account_lock() -> std::sync::MutexGuard<'static, ()> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-/// Starling's Azure app (a public client: its ID is no secret).
-pub const CLIENT_ID: &str = "00000000441cc96b";
+/// Starling's Azure app (a public client: its ID is no secret). The Chinese build's
+/// docs/LOGIN.md notes the value its sign-in was verified with: the legacy MSA app, as
+/// `oauth20_connect.srf` here expects.
+pub const CLIENT_ID: &str = "00000000402b5328";
 /// The only scopes the app was approved for.
 const SCOPE: &str = "XboxLive.signin offline_access";
 const SIGN_IN_AGAIN: &str = "Your Microsoft sign-in expired. Sign in again.";
