@@ -643,7 +643,7 @@ public class StarlingActivity extends NativeActivity {
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("某个原生模组需要权限")
-                .setMessage(said + "\n\n接下来 Android 会来问你，之后也可以在应用设置里改。"
+                .setMessage(said + "\n\n接下来 Android 会来问你，之后也可以在应用设置里改。")
                 .setPositiveButton("继续", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
