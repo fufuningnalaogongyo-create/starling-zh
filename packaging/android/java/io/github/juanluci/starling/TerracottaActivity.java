@@ -35,7 +35,7 @@ public final class TerracottaActivity extends Activity {
             lastState = TerracottaManager.state();
             String code = code(lastState);
             StringBuilder text = new StringBuilder();
-            text.append(code == null ? "" : "房间号：" + code + "\n\n");
+            text.append("陶瓦联机 · 当前：" + (code == null ? "" : code) + "\n\n");
             text.append(lastState);
             status.setText(text);
             handler.postDelayed(this, 1500L);
@@ -78,21 +78,21 @@ public final class TerracottaActivity extends Activity {
         root.setPadding(pad, pad, pad, pad);
 
         TextView title = new TextView(this);
-        title.setText("联机（陶瓦）");
+        title.setText("陶瓦联机");
         title.setTextColor(Color.WHITE);
         title.setTextSize(21f);
         title.setGravity(Gravity.START);
         root.addView(title);
 
         TextView hint = new TextView(this);
-        hint.setText("房主：先在游戏里「对局域网开放」，再点创建房间，把房间号发给对方。\n加入：粘贴对方的房间号后点加入。");
+        hint.setText("房间号形如 U/XXXX-XXXX-XXXX-XXXX");
         hint.setTextColor(Color.LTGRAY);
         hint.setTextSize(13f);
         hint.setPadding(0, 10, 0, 4);
         root.addView(hint);
 
         EditText room = new EditText(this);
-        room.setHint("房间号");
+        room.setHint("点这里输入房间号");
         room.setHintTextColor(Color.GRAY);
         room.setTextColor(Color.WHITE);
         room.setInputType(InputType.TYPE_CLASS_TEXT);
@@ -105,13 +105,13 @@ public final class TerracottaActivity extends Activity {
         name.setInputType(InputType.TYPE_CLASS_TEXT);
         root.addView(name);
 
-        root.addView(button("创建房间（我是房主）", view -> {
+        root.addView(button("创建房间（需先在游戏里对局域网开放）", view -> {
             String error = TerracottaManager.startHosting(TerracottaActivity.this);
             if (error != null) {
                 Toast.makeText(this, error, Toast.LENGTH_LONG).show();
             }
         }));
-        root.addView(button("加入房间", view -> {
+        root.addView(button("加入这个房间", view -> {
             String error = TerracottaManager.join(TerracottaActivity.this, room.getText().toString().trim(), name.getText().toString().trim());
             if (error != null) {
                 Toast.makeText(this, error, Toast.LENGTH_LONG).show();
