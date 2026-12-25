@@ -28,7 +28,7 @@ pub(crate) mod platform;
 pub(crate) mod search_queue;
 pub(crate) mod shader_catalog;
 /// Terracotta: a LAN room over the relay, drawn by the settings page and the in-game hub.
-pub(crate) mod terracotta;
+pub use crate::android_terracotta as terracotta;
 // Horizon's desktop launcher's catalog search, downloads and skins, as Horizon Android shared them
 // (launcher/src at v0.7.8).
 pub(crate) mod browser;

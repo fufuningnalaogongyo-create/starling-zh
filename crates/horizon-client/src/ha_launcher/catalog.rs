@@ -419,16 +419,19 @@ pub enum Page {
     Shaders,
     Installed,
     Settings,
+    /// 联机: Terracotta's room, its own rail row under Settings.
+    Terracotta,
     Skins,
 }
 impl Page {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::Play,
         Self::Mods,
         Self::Packs,
         Self::Shaders,
         Self::Installed,
         Self::Settings,
+        Self::Terracotta,
         Self::Skins,
     ];
     pub fn name(self) -> &'static str {
@@ -439,6 +442,7 @@ impl Page {
             Self::Shaders => "Shaders",
             Self::Installed => "Installed",
             Self::Settings => "Settings",
+            Self::Terracotta => "联机",
             Self::Skins => "Skins",
         }
     }

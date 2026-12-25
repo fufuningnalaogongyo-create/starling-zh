@@ -34,7 +34,7 @@ pub struct TouchUi {
     pub floating_drag: Option<(u64, [f32; 2], bool)>,
     pub hub_tab: u8,
     /// Terracotta's tab: the code typed, the relay's state and the keypad.
-    pub tc: crate::ha_launcher::terracotta::Terracotta,
+    pub tc: crate::android_terracotta::Terracotta,
     pub hub_scroll: f32,
     pub hub_max_scroll: Cell<f32>,
     pub hub_scroll_drag: Option<(u64, f32, f32, bool)>,
@@ -2740,6 +2740,7 @@ impl TouchUi {
             }
             5 => {
                 // Tab 5: 陶瓦联机 — the relay's room. The keypad types the room code.
+                self.tc.tick();
                 if self.tc.keypad {
                     let (keys, back, done) = tc_keypad(cx, cw, body_y);
                     for (i, key) in TC_KEYS.iter().enumerate() {

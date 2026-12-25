@@ -10,6 +10,28 @@ use std::sync::{Mutex, OnceLock};
 /// The shape of a room code, as the relay writes it.
 pub const CODE_HINT: &str = "U/XXXX-XXXX-XXXX-XXXX";
 
+/// The relay, as the activity lends it: `TerracottaManager` reached over JNI by the app's own
+/// crate (the library builds and runs without Android). Installed once at startup, before a page
+/// is drawn; absent, the pages still draw and the buttons refuse with nothing to say.
+pub struct Api {
+    pub state: fn() -> Option<String>,
+    pub host: fn() -> Option<String>,
+    pub join: fn(&str, &str) -> Option<String>,
+    pub stop: fn(),
+    pub clipboard: fn(&str),
+}
+
+static API: OnceLock<Api> = OnceLock::new();
+
+/// Hands the pages the activity's relay. The first install wins; a later one is ignored.
+pub fn install(api: Api) {
+    let _ = API.set(api);
+}
+
+fn api() -> Option<&'static Api> {
+    API.get()
+}
+
 /// The last state the relay reported, as the JSON `TerracottaManager.state()` returns. Polled off
 /// the UI thread: the first fetch can block for a second while EasyTier starts.
 static LATEST: Mutex<String> = Mutex::new(String::new());
@@ -22,7 +44,7 @@ fn start_worker() {
         #[cfg(target_os = "android")]
         std::thread::spawn(|| {
             loop {
-                if let Some(json) = crate::ha_launcher::platform::terracotta_state() {
+                if let Some(json) = api().and_then(|relay| (relay.state)()) {
                     *LATEST
                         .lock()
                         .unwrap_or_else(std::sync::PoisonError::into_inner) = json;
@@ -142,7 +164,7 @@ impl Terracotta {
         self.notice = None;
         #[cfg(target_os = "android")]
         std::thread::spawn(|| {
-            if let Some(error) = crate::ha_launcher::platform::terracotta_host() {
+            if let Some(error) = api().and_then(|relay| (relay.host)()) {
                 *NOTICE
                     .lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(error);
@@ -161,7 +183,7 @@ impl Terracotta {
         let player = player.to_owned();
         #[cfg(target_os = "android")]
         std::thread::spawn(move || {
-            if let Some(error) = crate::ha_launcher::platform::terracotta_join(&room, &player) {
+            if let Some(error) = api().and_then(|relay| (relay.join)(&room, &player)) {
                 *NOTICE
                     .lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(error);
@@ -173,7 +195,11 @@ impl Terracotta {
     pub fn stop(&mut self) {
         self.notice = None;
         #[cfg(target_os = "android")]
-        std::thread::spawn(crate::ha_launcher::platform::terracotta_stop);
+        std::thread::spawn(|| {
+            if let Some(relay) = api() {
+                (relay.stop)();
+            }
+        });
     }
 
     /// Copies the room code to the clipboard, so it can be sent to the friend.
@@ -181,7 +207,9 @@ impl Terracotta {
         match &relay().room {
             Some(room) => {
                 let room = room.clone();
-                crate::ha_launcher::platform::clipboard_set(&room);
+                if let Some(relay) = api() {
+                    (relay.clipboard)(&room);
+                }
                 self.notice = Some(format!("已复制：{room}"));
             }
             None => self.notice = Some("还没有房间号".to_owned()),

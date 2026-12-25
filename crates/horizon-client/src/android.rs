@@ -1543,6 +1543,8 @@ pub fn main(
         unsafe { _exit(0) }
     }
     crate::telemetry::mark_start();
+    // The pages' relay: the launcher's settings card and the in-game hub both call it.
+    crate::android_terracotta_bridge::install();
     // The app's own files: resources, caches, the import inbox, test arguments.
     let private: PathBuf = app
         .internal_data_path()

@@ -809,6 +809,7 @@ fn page_icon(page: Page) -> Icon {
         Page::Shaders => Icon::Shaders,
         Page::Installed => Icon::Installed,
         Page::Settings => Icon::Settings,
+        Page::Terracotta => Icon::Share,
         Page::Skins => Icon::Installed,
     }
 }
@@ -1943,6 +1944,8 @@ impl Launcher {
             );
         } else if page == Page::Installed {
             self.draw_installed(&mut ui, content_x, content_w, h, compact, slide_y);
+        } else if page == Page::Terracotta {
+            self.draw_terracotta_page(&mut ui, content_x, content_w, h, slide_y, ime_top_dp);
         } else {
             self.draw_settings_page(
                 &mut ui, content_x, content_w, h, compact, slide_y, ime_top_dp,
@@ -3789,6 +3792,119 @@ impl Launcher {
     /// Revamped Settings tab matching `45062.jpg` with 2-column MY3 category cards
     /// and dedicated sub-pages for Video, Launcher, Controls, Experimental, and Diagnostics.
     #[allow(clippy::too_many_arguments)]
+    /// 联机: the room's own page — the same cards, type and rows Settings draws, so the rail's
+    /// entry under Settings and the settings card read as one page.
+    fn draw_terracotta_page(
+        &mut self,
+        ui: &mut Ui,
+        content_x: f32,
+        content_w: f32,
+        h: f32,
+        slide_y: f32,
+        ime_top_dp: Option<f32>,
+    ) {
+        ui.text(
+            Face::SemiBold,
+            20.0,
+            content_x,
+            62.0 + slide_y,
+            my3_text(),
+            "联机",
+        );
+        let list_top = 102.0 + slide_y;
+        let list_bottom = h - 42.0;
+        let card_h = 58.0;
+        let step_y = 66.0;
+        let count = 6;
+        let extra_ime = if ime_top_dp.is_some() { 180.0 } else { 0.0 };
+        let max_scroll = (count as f32 * step_y + extra_ime - (list_bottom - list_top)).max(0.0);
+        if self.catalog.editing == Some("tc_room")
+            && let Some(ime_y) = ime_top_dp
+        {
+            let room_y = list_top + 2.0 * step_y - self.catalog.scroll;
+            if room_y + card_h > ime_y - 12.0 {
+                self.catalog.scroll =
+                    (list_top + 2.0 * step_y + card_h - (ime_y - 16.0)).clamp(0.0, max_scroll);
+            }
+        }
+        self.catalog.scroll = self.catalog.scroll.clamp(0.0, max_scroll);
+        self.list_view = Some([list_top, list_bottom, max_scroll]);
+
+        let tc_status = self.tc.status();
+        let tc_notice = self
+            .tc
+            .notice
+            .clone()
+            .unwrap_or_else(|| "房间号形如 U/XXXX-XXXX-XXXX-XXXX，填好后回车".to_owned());
+        let tc_field = self.tc.field_text();
+        let tc_badge = self.tc.badge();
+
+        let rows: [(&str, &str, SettingControl<'_>); 6] = [
+            (
+                "陶瓦联机",
+                &tc_status,
+                SettingControl::SectionHeader(tc_badge, Icon::Share),
+            ),
+            (
+                "作为房主等待",
+                "点一下开始等待，朋友用房间号加入",
+                SettingControl::Button("开始等待", Action::TcHost, true),
+            ),
+            (
+                "房间号",
+                "朋友开房后把房间号发给你，填在这里",
+                SettingControl::TextField {
+                    label: "房间号",
+                    value: &tc_field,
+                    hint: "U/XXXX-XXXX-XXXX-XXXX",
+                    active: self.catalog.editing == Some("tc_room"),
+                    action: Action::Field("tc_room"),
+                },
+            ),
+            (
+                "加入朋友的房间",
+                &tc_notice,
+                SettingControl::Button("加入", Action::TcJoin, true),
+            ),
+            (
+                "复制房间号",
+                "把房间号发给朋友，他填在加入里",
+                SettingControl::Button("复制", Action::TcCopy, false),
+            ),
+            (
+                "停止联机",
+                "停止联机回到等待状态",
+                SettingControl::Button("停止", Action::TcStop, false),
+            ),
+        ];
+
+        ui.set_clip(Some([
+            content_x - 2.0,
+            list_top,
+            content_w + 4.0,
+            (list_bottom - list_top).max(1.0),
+        ]));
+        for (i, (title, sub, ctrl)) in rows.into_iter().enumerate() {
+            let y = list_top + i as f32 * step_y - self.catalog.scroll;
+            if y + card_h < list_top || y > list_bottom {
+                continue;
+            }
+            draw_setting_card(
+                ui,
+                &mut self.targets,
+                &mut self.list_targets,
+                content_x,
+                y,
+                content_w,
+                card_h,
+                title,
+                sub,
+                ctrl,
+            );
+        }
+        ui.set_clip(None);
+    }
+
     fn draw_settings_page(
         &mut self,
         ui: &mut Ui,

@@ -12,6 +12,8 @@ pub mod android;
 #[doc(hidden)]
 pub mod entry;
 #[cfg(target_os = "android")]
+pub mod android_terracotta_bridge;
+#[cfg(target_os = "android")]
 pub mod ha_launcher;
 
 // The game's allocator lives in the library, not the executable: the prebuilt game (#589) is this crate as a

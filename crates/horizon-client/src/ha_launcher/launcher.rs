@@ -415,6 +415,11 @@ impl Launcher {
             };
             self.catalog.scroll = 0.0;
             self.anim.trigger_page_transition();
+        } else if self.catalog.page == Page::Terracotta {
+            // 联机 backs out to Play, as a page reached from the rail does.
+            self.catalog.page = Page::Play;
+            self.catalog.scroll = 0.0;
+            self.anim.trigger_page_transition();
         } else if self.catalog.editing.take().is_none() {
             self.exit_confirmation = true;
         }
