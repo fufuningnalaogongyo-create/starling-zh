@@ -1119,11 +1119,12 @@ fn tc_rows(cx: f32, cw: f32, body_y: f32) -> [[f32; 4]; 6] {
 }
 
 /// The keypad's keys and its two wide keys, laid out over the content pane.
-fn tc_keypad(cx: f32, cw: f32, body_y: f32) -> ([[f32; 4]; 36], [f32; 4], [f32; 4]) {
+fn tc_keypad(cx: f32, cw: f32, body_y: f32) -> ([[f32; 4]; 42], [f32; 4], [f32; 4]) {
     let gap = 6.0;
     let key_w = (cw - gap * 5.0) / 6.0;
     let key_h = 34.0;
-    let mut keys = [[0.0f32; 4]; 36];
+    let rows = TC_KEYS.len().div_ceil(6);
+    let mut keys = [[0.0f32; 4]; 42];
     for (i, _) in TC_KEYS.iter().enumerate() {
         let col = i % 6;
         let row = i / 6;
@@ -1134,7 +1135,7 @@ fn tc_keypad(cx: f32, cw: f32, body_y: f32) -> ([[f32; 4]; 36], [f32; 4], [f32; 
             key_h,
         ];
     }
-    let last = body_y + 34.0 + 5.0 * (key_h + gap) + key_h + gap;
+    let last = body_y + 34.0 + (rows as f32 - 1.0) * (key_h + gap) + key_h + gap;
     let half = (cw - gap) * 0.5;
     (
         keys,
