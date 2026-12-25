@@ -545,7 +545,8 @@ pub fn open_login_url(url: &str) -> Result<(), String> {
             && u.fragment().is_none()
             && pairs.len() <= 2
             && pairs.iter().all(|(k, v)| {
-                (k == "otc" && v.len() <= 32
+                (k == "otc"
+                    && v.len() <= 32
                     && v.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
                     || (k == "client_id"
                         && v.len() <= 64
@@ -681,6 +682,66 @@ pub fn open_terracotta() -> bool {
         }
         opened
     })
+}
+
+/// The relay's state, as its JSON: `{"state":"host-ok","room":"U/…","server_port":…}`.
+pub fn terracotta_state() -> Option<String> {
+    with_context(|env, activity| {
+        let value = env
+            .call_method(activity, "terracottaState", "()Ljava/lang/String;", &[])?
+            .l()?;
+        if value.is_null() {
+            return Ok(None);
+        }
+        let text: String = env.get_string(&jni::objects::JString::from(value))?.into();
+        Ok(Some(text))
+    })
+    .flatten()
+}
+
+/// Waits as host: the relay opens a room. `Some(reason)` when it was refused.
+pub fn terracotta_host() -> Option<String> {
+    with_context(|env, activity| {
+        let value = env
+            .call_method(activity, "terracottaHost", "()Ljava/lang/String;", &[])?
+            .l()?;
+        if value.is_null() {
+            return Ok(None);
+        }
+        let text: String = env.get_string(&jni::objects::JString::from(value))?.into();
+        Ok(Some(text))
+    })
+    .flatten()
+}
+
+/// Joins `room` as `player`. `Some(reason)` when it was refused.
+pub fn terracotta_join(room: &str, player: &str) -> Option<String> {
+    with_context(|env, activity| {
+        let room = jni::objects::JObject::from(env.new_string(room)?);
+        let player = jni::objects::JObject::from(env.new_string(player)?);
+        let value = env
+            .call_method(
+                activity,
+                "terracottaJoin",
+                "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+                &[JValue::Object(&room), JValue::Object(&player)],
+            )?
+            .l()?;
+        if value.is_null() {
+            return Ok(None);
+        }
+        let text: String = env.get_string(&jni::objects::JString::from(value))?.into();
+        Ok(Some(text))
+    })
+    .flatten()
+}
+
+/// Stops hosting or joining: back to waiting, the VPN service closed.
+pub fn terracotta_stop() {
+    let _ = with_context(|env, activity| {
+        env.call_method(activity, "terracottaStop", "()V", &[])
+            .map(drop)
+    });
 }
 
 /// Poll only at a low rate; Android sends no NativeActivity disconnect callback.

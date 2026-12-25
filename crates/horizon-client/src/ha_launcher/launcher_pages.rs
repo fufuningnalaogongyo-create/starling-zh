@@ -263,7 +263,10 @@ pub(super) enum Action {
     Previous,
     Profile,
     Logs,
-    OpenTerracotta,
+    TcHost,
+    TcJoin,
+    TcStop,
+    TcCopy,
     RecordPerformance,
     ExportPerformance,
     ExportDiagnostics,
@@ -1244,8 +1247,8 @@ impl Launcher {
             my3_border(),
         );
         let nav_start_y = 62.0;
-        // Seven pages plus the room screen at the foot: eight rows share the rail.
-        let nav_rows = Page::ALL.len() as f32 + 1.0;
+        // Seven pages share the rail; Terracotta's entry is a card in Settings.
+        let nav_rows = Page::ALL.len() as f32;
         let nav_step = ((h - nav_start_y - 14.0) / nav_rows).clamp(34.0, 48.0);
         let nav_h = (nav_step - 5.0).clamp(30.0, 41.0);
         let selected_idx = Page::ALL
@@ -1302,17 +1305,6 @@ impl Launcher {
             self.targets
                 .push(([nx, ny, nw, nav_h], Action::Page(*page)));
         }
-
-        // ---- Terracotta: the room screen, under the pages ----
-        let tc_y = nav_start_y + Page::ALL.len() as f32 * nav_step;
-        button(
-            &mut ui,
-            &mut self.targets,
-            [10.0, tc_y, sidebar_w - 20.0, nav_h],
-            "联机",
-            Action::OpenTerracotta,
-            false,
-        );
 
         // ---- Main Content Area (with smooth slide transition offset) ----
         let content_x = sidebar_w + 22.0;
@@ -4136,7 +4128,7 @@ impl Launcher {
             }
             SettingsCategory::Launcher => {
                 let c = &self.catalog.config;
-                let count = 13;
+                let count = 19;
                 let extra_ime = if ime_top_dp.is_some() { 180.0 } else { 0.0 };
                 let max_scroll =
                     (count as f32 * step_y + extra_ime - (list_bottom - list_top)).max(0.0);
@@ -4146,6 +4138,15 @@ impl Launcher {
                     let server_y = list_top + 11.0 * step_y - self.catalog.scroll;
                     if server_y + card_h > ime_y - 12.0 {
                         self.catalog.scroll = (list_top + 11.0 * step_y + card_h - (ime_y - 16.0))
+                            .clamp(0.0, max_scroll);
+                    }
+                }
+                if self.catalog.editing == Some("tc_room")
+                    && let Some(ime_y) = ime_top_dp
+                {
+                    let room_y = list_top + 15.0 * step_y - self.catalog.scroll;
+                    if room_y + card_h > ime_y - 12.0 {
+                        self.catalog.scroll = (list_top + 15.0 * step_y + card_h - (ime_y - 16.0))
                             .clamp(0.0, max_scroll);
                     }
                 }
@@ -4172,8 +4173,15 @@ impl Launcher {
                     c.server.clone()
                 };
                 let game_anim_off = c.disable_game_animations || touch_cfg.disable_game_animations;
+                let tc_status = self.tc.status();
+                let tc_notice =
+                    self.tc.notice.clone().unwrap_or_else(|| {
+                        "房间号形如 U/XXXX-XXXX-XXXX-XXXX，填好后回车".to_owned()
+                    });
+                let tc_field = self.tc.field_text();
+                let tc_badge = self.tc.badge();
 
-                let rows: [(&str, &str, SettingControl<'_>); 13] = [
+                let rows: [(&str, &str, SettingControl<'_>); 19] = [
                     (
                         "APPEARANCE, DPI SCALING & MOTION",
                         "Material 3 Expressive theme studio, adaptive phone DPI scaling & animation toggles",
@@ -4251,6 +4259,42 @@ impl Launcher {
                         "Open game & world folders",
                         "Manage saves, resource packs and mods in Android Files",
                         SettingControl::Button("Open Files", Action::GameFiles, false),
+                    ),
+                    (
+                        "陶瓦联机（测试）",
+                        &tc_status,
+                        SettingControl::SectionHeader(tc_badge, Icon::Share),
+                    ),
+                    (
+                        "作为房主等待",
+                        "点一下开始等待，朋友用房间号加入",
+                        SettingControl::Button("开始等待", Action::TcHost, true),
+                    ),
+                    (
+                        "房间号",
+                        "朋友开房后把房间号发给你，填在这里",
+                        SettingControl::TextField {
+                            label: "房间号",
+                            value: &tc_field,
+                            hint: "U/XXXX-XXXX-XXXX-XXXX",
+                            active: self.catalog.editing == Some("tc_room"),
+                            action: Action::Field("tc_room"),
+                        },
+                    ),
+                    (
+                        "加入朋友的房间",
+                        &tc_notice,
+                        SettingControl::Button("加入", Action::TcJoin, true),
+                    ),
+                    (
+                        "复制房间号",
+                        "把房间号发给朋友，他填在加入里",
+                        SettingControl::Button("复制", Action::TcCopy, false),
+                    ),
+                    (
+                        "停止联机",
+                        "停止联机回到等待状态",
+                        SettingControl::Button("停止", Action::TcStop, false),
                     ),
                 ];
 
@@ -6195,13 +6239,27 @@ impl Launcher {
                 self.refresh_wardrobe_account();
             }
             Some(Action::LoginLink) => self.login.open_link(),
-            Some(Action::OpenTerracotta) => {
+            Some(Action::TcHost) => {
                 if crate::ha_launcher::platform::active() {
                     crate::ha_launcher::platform::hide();
                 }
-                #[cfg(target_os = "android")]
-                crate::android::open_terracotta();
+                self.tc.host();
             }
+            Some(Action::TcJoin) => {
+                if crate::ha_launcher::platform::active() {
+                    crate::ha_launcher::platform::hide();
+                }
+                self.catalog.editing = None;
+                let player = self.catalog.config.name.clone();
+                self.tc.join(&player);
+            }
+            Some(Action::TcStop) => {
+                if crate::ha_launcher::platform::active() {
+                    crate::ha_launcher::platform::hide();
+                }
+                self.tc.stop();
+            }
+            Some(Action::TcCopy) => self.tc.copy(),
             Some(Action::Page(page)) => {
                 if page == Page::Skins {
                     self.wardrobe.open(
@@ -6296,11 +6354,13 @@ impl Launcher {
                     self.chooser = None;
                 }
                 self.catalog.editing = Some(name);
+                let tc_text = self.tc.field_text();
                 let initial = match name {
                     "name" => &self.catalog.config.name,
                     "profile_name" => &self.catalog.config.custom_profile_name,
                     "profile_desc" => &self.catalog.config.custom_profile_desc,
                     "server" => &self.catalog.config.server,
+                    "tc_room" => &tc_text,
                     "render_scale" => &self.catalog.render_scale_text,
                     "client_id" => &self.catalog.config.microsoft_client_id,
                     "theme_bg" => &self.catalog.config.theme.custom_bg_hex,

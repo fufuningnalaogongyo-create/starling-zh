@@ -33,6 +33,8 @@ pub struct TouchUi {
     pub floating_menu: bool,
     pub floating_drag: Option<(u64, [f32; 2], bool)>,
     pub hub_tab: u8,
+    /// Terracotta's tab: the code typed, the relay's state and the keypad.
+    pub tc: crate::ha_launcher::terracotta::Terracotta,
     pub hub_scroll: f32,
     pub hub_max_scroll: Cell<f32>,
     pub hub_scroll_drag: Option<(u64, f32, f32, bool)>,
@@ -106,6 +108,7 @@ impl Default for TouchUi {
             floating_menu: false,
             floating_drag: None,
             hub_tab: 0,
+            tc: Default::default(),
             hub_scroll: 0.0,
             hub_max_scroll: Cell::new(0.0),
             hub_scroll_drag: None,
@@ -1101,11 +1104,47 @@ fn hub_launcher_button(dx: f32, dy: f32, dw: f32) -> Option<[f32; 4]> {
     (r[0] >= dx + HUB_TITLE_END).then_some(r)
 }
 
-/// The hub's 联机 button, left of the Launcher button: Terracotta, host or join.
-fn hub_terracotta_button(dx: f32, dy: f32, dw: f32) -> Option<[f32; 4]> {
-    let r = [dx + dw - 344.0, dy + 10.0, 62.0, 28.0];
-    (r[0] >= dx + HUB_TITLE_END).then_some(r)
+/// The 联机 tab's rows: the relay's state, the room code's field, and the buttons under them.
+/// Drawing and taps read the same rows, so they cannot drift apart.
+fn tc_rows(cx: f32, cw: f32, body_y: f32) -> [[f32; 4]; 6] {
+    let half = (cw - 8.0) * 0.5;
+    [
+        [cx, body_y + 18.0, cw, 46.0],
+        [cx, body_y + 70.0, cw, 46.0],
+        [cx, body_y + 124.0, cw, 44.0],
+        [cx, body_y + 174.0, cw, 44.0],
+        [cx, body_y + 224.0, half, 44.0],
+        [cx + half + 8.0, body_y + 224.0, half, 44.0],
+    ]
 }
+
+/// The keypad's keys and its two wide keys, laid out over the content pane.
+fn tc_keypad(cx: f32, cw: f32, body_y: f32) -> ([[f32; 4]; 36], [f32; 4], [f32; 4]) {
+    let gap = 6.0;
+    let key_w = (cw - gap * 5.0) / 6.0;
+    let key_h = 34.0;
+    let mut keys = [[0.0f32; 4]; 36];
+    for (i, _) in TC_KEYS.iter().enumerate() {
+        let col = i % 6;
+        let row = i / 6;
+        keys[i] = [
+            cx + col as f32 * (key_w + gap),
+            body_y + 34.0 + row as f32 * (key_h + gap),
+            key_w,
+            key_h,
+        ];
+    }
+    let last = body_y + 34.0 + 5.0 * (key_h + gap) + key_h + gap;
+    let half = (cw - gap) * 0.5;
+    (
+        keys,
+        [cx, last, half, 38.0],
+        [cx + half + gap, last, half, 38.0],
+    )
+}
+
+/// The keys of the 联机 tab's keypad, six to a row.
+const TC_KEYS: &[u8] = b"1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ-";
 
 fn button(b: &mut HudBatch, a: &HudAtlas, label: &str, x: f32, y: f32, w: f32) {
     if !crate::android_controls::theme_button(
@@ -2343,9 +2382,6 @@ impl TouchUi {
                 self.floating_menu = false;
                 return Some(InGameMenuAction::OpenLauncher);
             }
-            if hub_terracotta_button(dx, dy, dw).is_some_and(inside) {
-                return Some(InGameMenuAction::OpenTerracotta);
-            }
             if !inside([dx, dy, dw, dh]) || inside([dx + dw - 76.0, dy + 10.0, 64.0, 30.0]) {
                 self.floating_menu = false;
                 self.resolution_scale_dragging = false;
@@ -2362,7 +2398,7 @@ impl TouchUi {
 
             // Left Sidebar Category Tabs (Recommended, Controls, Aiming, Buttons, Advanced)
             let tab_start_y = dy + 54.0;
-            for ti in 0..5u8 {
+            for ti in 0..6u8 {
                 let ty = tab_start_y + ti as f32 * 39.0;
                 if inside([dx + 10.0, ty, side_w - 16.0, 35.0]) {
                     if self.hub_tab != ti {
@@ -2701,6 +2737,38 @@ impl TouchUi {
                     return Some(InGameMenuAction::ToggleInventoryControls);
                 }
             }
+            5 => {
+                // Tab 5: 陶瓦联机 — the relay's room. The keypad types the room code.
+                if self.tc.keypad {
+                    let (keys, back, done) = tc_keypad(cx, cw, body_y);
+                    for (i, key) in TC_KEYS.iter().enumerate() {
+                        if inside(keys[i]) {
+                            self.tc.type_char(*key as char);
+                            return Some(InGameMenuAction::Close);
+                        }
+                    }
+                    if inside(back) {
+                        self.tc.backspace();
+                    } else if inside(done) {
+                        self.tc.keypad = false;
+                    }
+                    return Some(InGameMenuAction::Close);
+                }
+                let rows = tc_rows(cx, cw, body_y);
+                if inside(rows[1]) {
+                    self.tc.keypad = true;
+                } else if inside(rows[2]) {
+                    self.tc.keypad = false;
+                    self.tc.join("Starling");
+                } else if inside(rows[3]) {
+                    self.tc.host();
+                } else if inside(rows[4]) {
+                    self.tc.copy();
+                } else if inside(rows[5]) {
+                    self.tc.stop();
+                }
+                return Some(InGameMenuAction::Close);
+            }
             _ => {
                 // Tab 3: Advanced & Quick Actions
                 let row_h = 46.0;
@@ -2954,13 +3022,6 @@ impl TouchUi {
             ui.centered_fit(Face::SemiBold, 9.5, badge_r, accent_hi, mode_badge_txt);
         }
 
-        // Terracotta: host or join a LAN game, beside the Launcher button.
-        if let Some(r) = hub_terracotta_button(dx, dy, dw) {
-            ui.rounded(r[0], r[1], r[2], r[3], 9.0, card_bg);
-            ui.border(r[0], r[1], r[2], r[3], 9.0, border_c);
-            ui.centered_fit(Face::SemiBold, 10.5, r, text_c, "联机");
-        }
-
         // Starling: the way back to Horizon Android's launcher, from any screen, in the header
         // beside the controls' badge.
         if let Some(r) = hub_launcher_button(dx, dy, dw) {
@@ -2976,12 +3037,13 @@ impl TouchUi {
         ui.centered_fit(Face::SemiBold, 11.0, done_r, text_c, "Done");
 
         // Left Sidebar Navigation Tabs (Recommended, Controls, Aiming, Buttons, Advanced)
-        let tabs: [(Icon, &str); 5] = [
+        let tabs: [(Icon, &str); 6] = [
             (Icon::HorizonLogo, "Recommended"),
             (Icon::Gamepad, "Controls"),
             (Icon::Crosshair, "Aiming"),
             (Icon::MicrosoftGrid, "Buttons"),
             (Icon::Flask, "Advanced"),
+            (Icon::Share, "联机"),
         ];
         let tab_start_y = dy + 54.0;
         for (ti, (ic, lbl)) in tabs.into_iter().enumerate() {
@@ -3011,6 +3073,7 @@ impl TouchUi {
             1 => 430.0,
             2 => 470.0,
             3 => 350.0,
+            5 => 430.0,
             _ => 340.0,
         };
         let max_scroll = (content_height - body_h).max(0.0);
@@ -3837,6 +3900,118 @@ impl TouchUi {
                     Some(settings.inventory_controls),
                     None,
                 );
+            }
+            5 => {
+                // Tab 5: 陶瓦联机 — a LAN room over the relay, in the hub's own cards and type.
+                if self.tc.keypad {
+                    let typed = format!("房间号  U/{}", self.tc.code);
+                    ui.text(Face::SemiBold, 10.6, cx, body_y + 6.0, text_c, &typed);
+                    let (keys, back, done) = tc_keypad(cx, cw, body_y);
+                    for (i, key) in TC_KEYS.iter().enumerate() {
+                        let r = keys[i];
+                        ui.rounded(r[0], r[1], r[2], r[3], 8.0, card_bg);
+                        ui.border(r[0], r[1], r[2], r[3], 8.0, border_c);
+                        ui.centered_fit(
+                            Face::SemiBold,
+                            11.5,
+                            r,
+                            text_c,
+                            &(*key as char).to_string(),
+                        );
+                    }
+                    ui.rounded(back[0], back[1], back[2], back[3], 8.0, card_bg);
+                    ui.border(back[0], back[1], back[2], back[3], 8.0, border_c);
+                    ui.centered_fit(Face::SemiBold, 11.0, back, text_c, "删除");
+                    ui.rounded(done[0], done[1], done[2], done[3], 8.0, accent);
+                    ui.centered_fit(Face::SemiBold, 11.0, done, accent_hi, "完成");
+                } else {
+                    let rows = tc_rows(cx, cw, body_y);
+                    let status = self.tc.status();
+                    ui.rounded(
+                        rows[0][0], rows[0][1], rows[0][2], rows[0][3], 11.0, card_bg,
+                    );
+                    ui.border(
+                        rows[0][0], rows[0][1], rows[0][2], rows[0][3], 11.0, border_c,
+                    );
+                    ui.text(
+                        Face::Regular,
+                        9.2,
+                        cx + 14.0,
+                        rows[0][1] + 6.0,
+                        muted_c,
+                        "当前状态",
+                    );
+                    let fitted = ui.fit_text(Face::SemiBold, 11.0, &status, (cw - 28.0).max(80.0));
+                    ui.text(
+                        Face::SemiBold,
+                        11.0,
+                        cx + 14.0,
+                        rows[0][1] + 22.0,
+                        accent_hi,
+                        &fitted,
+                    );
+
+                    ui.rounded(
+                        rows[1][0], rows[1][1], rows[1][2], rows[1][3], 11.0, card_sel,
+                    );
+                    ui.border(rows[1][0], rows[1][1], rows[1][2], rows[1][3], 11.0, accent);
+                    let empty = self.tc.code.is_empty();
+                    let code = if empty {
+                        "点这里输入房间号".to_owned()
+                    } else {
+                        format!("U/{}", self.tc.code)
+                    };
+                    ui.text(
+                        Face::SemiBold,
+                        11.5,
+                        cx + 14.0,
+                        rows[1][1] + 13.0,
+                        if empty { muted_c } else { text_c },
+                        &code,
+                    );
+                    ui.centered_fit(
+                        Face::SemiBold,
+                        10.0,
+                        [
+                            rows[1][0] + rows[1][2] - 58.0,
+                            rows[1][1] + 12.0,
+                            44.0,
+                            22.0,
+                        ],
+                        accent_hi,
+                        "输入",
+                    );
+
+                    for (row, label) in [
+                        (rows[2], "加入这个房间"),
+                        (rows[3], "创建房间（需先在游戏里对局域网开放）"),
+                    ] {
+                        ui.rounded(row[0], row[1], row[2], row[3], 11.0, card_bg);
+                        ui.border(row[0], row[1], row[2], row[3], 11.0, border_c);
+                        ui.centered_fit(Face::SemiBold, 10.8, row, text_c, label);
+                    }
+                    for (row, label) in [(rows[4], "复制房间号"), (rows[5], "停止联机")] {
+                        ui.rounded(row[0], row[1], row[2], row[3], 11.0, card_bg);
+                        ui.border(row[0], row[1], row[2], row[3], 11.0, border_c);
+                        ui.centered_fit(Face::SemiBold, 10.4, row, text_c, label);
+                    }
+
+                    ui.text(
+                        Face::Regular,
+                        9.0,
+                        cx,
+                        body_y + 278.0,
+                        muted_c,
+                        "房间号形如 U/XXXX-XXXX-XXXX-XXXX：",
+                    );
+                    let hint = self
+                        .tc
+                        .notice
+                        .clone()
+                        .unwrap_or_else(|| "朋友开房后把它发给你，填在这里加入。".to_owned());
+                    let fitted = ui.fit_text(Face::Regular, 9.0, &hint, cw.max(80.0));
+                    ui.text(Face::Regular, 9.0, cx, body_y + 294.0, muted_c, &fitted);
+                }
             }
             _ => {
                 // Tab 3: Advanced & Quick Actions

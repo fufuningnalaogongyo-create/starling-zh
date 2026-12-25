@@ -190,6 +190,23 @@ public class StarlingActivity extends NativeActivity {
         });
     }
 
+    /** Terracotta, driven by the launcher's settings card and the in-game hub's 联机 tab. */
+    public String terracottaState() {
+        return TerracottaManager.state();
+    }
+
+    public String terracottaHost() {
+        return TerracottaManager.startHosting(this);
+    }
+
+    public String terracottaJoin(String room, String player) {
+        return TerracottaManager.join(this, room, player);
+    }
+
+    public void terracottaStop() {
+        TerracottaManager.stop();
+    }
+
     /** Only the explicitly exported diagnostic ZIP is shared; no app data directory grant. */
     public void shareDiagnostic(final String name) {
         if (!name.matches("starling-diagnostics-[0-9]+\\.zip")) return;

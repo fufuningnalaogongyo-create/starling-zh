@@ -61,6 +61,8 @@ pub(super) struct Launcher {
     setup_destination_open: bool,
     login: login::Login,
     wardrobe: wardrobe::Wardrobe,
+    /// Terracotta's room: the code typed, the relay's state and the refusal to show.
+    pub(super) tc: crate::ha_launcher::terracotta::Terracotta,
     pub(super) launching: bool,
     pub(super) launch_pending_tick: bool,
     pub(super) diagnostics_modal_open: bool,
@@ -81,6 +83,29 @@ impl Launcher {
     }
 
     fn edit_text(&mut self, output: crate::ha_launcher::client::osk::Output) {
+        // Terracotta's room code: the settings card's field, typed into the app's own screen.
+        if self.catalog.editing == Some("tc_room") {
+            use crate::ha_launcher::client::osk::Output;
+            match &output {
+                Output::Text(text) => {
+                    for ch in text.chars() {
+                        self.tc.type_char(ch);
+                    }
+                }
+                Output::Backspace => self.tc.backspace(),
+                Output::Enter | Output::Done | Output::Close => {
+                    self.catalog.editing = None;
+                    crate::ha_launcher::platform::hide();
+                    // "填好后回车": the code typed, Enter joins the room it names.
+                    if matches!(output, Output::Enter) {
+                        let player = self.catalog.config.name.clone();
+                        self.tc.join(&player);
+                    }
+                }
+                _ => {}
+            }
+            return;
+        }
         if let Some(tc) = &mut self.control_editor
             && crate::ha_launcher::client::touch_ui::apply_editor_or_preset_output(
                 tc.editor.as_mut(),
@@ -210,6 +235,7 @@ impl Launcher {
             exit_confirmation: false,
             setup_destination_open: false,
             login: login::Login::new(),
+            tc: Default::default(),
             launching: false,
             launch_pending_tick: false,
             diagnostics_modal_open: false,
@@ -667,6 +693,7 @@ impl ApplicationHandler for Launcher {
             audio.tick(false, &Default::default());
         }
         self.catalog.poll(&self.home);
+        self.tc.tick();
         self.wardrobe.poll();
         if let Some(notice) = crate::ha_launcher::documents::poll() {
             self.wardrobe.reload();
