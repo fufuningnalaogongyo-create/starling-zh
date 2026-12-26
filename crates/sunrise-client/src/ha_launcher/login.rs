@@ -383,7 +383,7 @@ impl Login {
             )
         } else if self.offline {
             (
-                "Offline profile",
+                "离线档案",
                 "A local name for single-player and LAN".into(),
             )
         } else {
@@ -465,20 +465,20 @@ impl Login {
             for (i, (label, note, action, mark)) in [
                 (
                     "Microsoft",
-                    "Xbox and Minecraft",
+                    "Xbox 与 Minecraft",
                     Action::MicrosoftAccount,
                     "M",
                 ),
                 ("Ely.by", "Alternative auth", Action::ElySignIn, "E"),
                 (
-                    "Offline",
-                    "Play without signing in",
+                    "离线",
+                    "不登录直接游玩",
                     Action::OfflineAccount,
                     "O",
                 ),
                 (
-                    "Saved accounts",
-                    "Switch account",
+                    "已保存账户",
+                    "切换账户",
                     Action::SavedAccounts,
                     "S",
                 ),
@@ -538,7 +538,7 @@ impl Login {
             let row_h = ((footer_y - content_y - 26.0) / 4.0).clamp(36.0, 56.0);
             let offline_current = self.profile.is_none();
             let offline_label = if offline_name.trim().is_empty() {
-                "Offline player"
+                "离线玩家"
             } else {
                 offline_name
             };
@@ -547,7 +547,7 @@ impl Login {
                 targets,
                 [x + 20.0, content_y, w - 40.0, row_h],
                 offline_label,
-                "Offline profile",
+                "离线档案",
                 offline_current,
                 Action::SelectOffline,
             );
@@ -600,7 +600,7 @@ impl Login {
                 ui,
                 targets,
                 [after, footer_y, add_w, 38.0],
-                "Add account",
+                "添加账户",
                 Action::AddAccount,
                 false,
             );
@@ -619,24 +619,24 @@ impl Login {
             for (i, (name, label, value, secret, placeholder)) in [
                 (
                     "ely_username",
-                    "Username or email",
+                    "用户名或邮箱",
                     self.username.as_str(),
                     false,
-                    "Username or email",
+                    "用户名或邮箱",
                 ),
                 (
                     "ely_password",
-                    "Password",
+                    "密码",
                     self.password.as_str(),
                     true,
-                    "Password",
+                    "密码",
                 ),
                 (
                     "ely_otp",
-                    "Two-factor code",
+                    "双重验证码",
                     self.otp.as_str(),
                     true,
-                    "Optional",
+                    "可选",
                 ),
             ]
             .into_iter()
@@ -666,7 +666,7 @@ impl Login {
                     ui,
                     targets,
                     [x + 20.0, footer_y, w - 40.0, 42.0],
-                    "Done editing",
+                    "编辑完成",
                     Action::FinishNameEdit,
                     true,
                 );
@@ -700,7 +700,7 @@ impl Login {
                 ui,
                 targets,
                 [x + 20.0, footer_y - 48.0, w - 40.0, 36.0],
-                "Back to accounts",
+                "返回账户",
                 Action::Account,
                 false,
             );
@@ -714,9 +714,9 @@ impl Login {
                 content_y,
                 w - 40.0,
                 58.0,
-                "Player name",
+                "玩家名",
                 offline_name,
-                "Enter a name",
+                "输入名称",
                 focused,
             );
             targets.push(([x + 20.0, content_y, w - 40.0, 58.0], Action::Field("name")));
@@ -741,7 +741,7 @@ impl Login {
                     ui,
                     targets,
                     [x + 20.0, footer_y, w - 40.0, 42.0],
-                    "Done editing",
+                    "编辑完成",
                     Action::FinishNameEdit,
                     true,
                 );
@@ -751,7 +751,7 @@ impl Login {
                 ui,
                 targets,
                 [x + 20.0, footer_y, w - 40.0, 42.0],
-                "Use offline account",
+                "使用离线账户",
                 Action::SelectOffline,
                 true,
             );
@@ -759,7 +759,7 @@ impl Login {
                 ui,
                 targets,
                 [x + 20.0, footer_y - 48.0, w - 40.0, 36.0],
-                "Back to accounts",
+                "返回账户",
                 Action::Account,
                 false,
             );
@@ -804,9 +804,9 @@ impl Login {
             card[1] + 60.0,
             login_muted(),
             if self.signed_in {
-                "Microsoft · Connected"
+                "微软 · 已连接"
             } else {
-                "Microsoft · Not connected"
+                "微软 · 未连接"
             },
         );
 
@@ -828,7 +828,7 @@ impl Login {
                 x + 34.0,
                 row_y + 12.0,
                 login_muted(),
-                "SIGN-IN CODE",
+                "登录码",
             );
             ui.text(
                 Face::SemiBold,
@@ -844,7 +844,7 @@ impl Login {
                 ui,
                 targets,
                 [x + 20.0, row_y, half, 38.0],
-                "Copy code",
+                "复制代码",
                 Action::CopyLoginCode,
                 false,
             );
@@ -852,7 +852,7 @@ impl Login {
                 ui,
                 targets,
                 [x + 32.0 + half, row_y, half, 38.0],
-                "Open browser",
+                "打开浏览器",
                 Action::LoginLink,
                 false,
             );
@@ -878,7 +878,7 @@ impl Login {
                 ui,
                 targets,
                 [x + 20.0, row_y, w - 40.0, 30.0],
-                "Request Minecraft API approval",
+                "申请 Minecraft API 授权",
                 Action::ReviewApp,
                 false,
             );
@@ -905,7 +905,7 @@ impl Login {
             ui,
             targets,
             [x + 20.0, footer_y - 48.0, half, 38.0],
-            "Device code",
+            "设备代码",
             Action::DeviceSignIn,
             false,
         );

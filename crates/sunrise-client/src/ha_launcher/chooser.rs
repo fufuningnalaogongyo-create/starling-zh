@@ -59,7 +59,7 @@ impl Launcher {
                 )
             }
             Kind::WorkerLimit => (
-                "Chunk worker limit",
+                "区块线程上限",
                 "Ceiling for generation and meshing workers, not all app threads. Lower values can reduce CPU contention but slow loading. Applies on next Play.",
                 (0..=64u32)
                     .map(|limit| {
@@ -102,13 +102,13 @@ impl Launcher {
                     false,
                 ));
                 (
-                    "Client resolution",
+                    "客户端分辨率",
                     "Small screens retain a usable menu size.",
                     choices,
                 )
             }
             Kind::InputHost => (
-                "Input mode",
+                "输入模式",
                 "Mouse mode uses a physical keyboard. Touch mode keeps the Android keyboard.",
                 crate::ha_launcher::catalog::InputHost::ALL
                     .into_iter()
@@ -123,7 +123,7 @@ impl Launcher {
                     .collect(),
             ),
             Kind::Renderer => (
-                "Rendering mode",
+                "渲染模式",
                 "Uses the system GPU driver. Applies on the next game launch.",
                 vec![
                     (
@@ -196,27 +196,27 @@ impl Launcher {
                     ));
                 }
                 (
-                    "Choose profile",
+                    "选择配置",
                     "Each profile keeps its own game settings and saves.",
                     choices,
                 )
             }
             Kind::UiScale => (
-                "Launcher UI scale",
+                "启动器界面缩放",
                 "Adapts the launcher to your phone's DPI. Increase or decrease if touch controls and text feel too small or too large.",
                 [
                     (
                         0u32,
-                        "Auto (Phone DPI)",
-                        "Automatically matches your display's DPI density",
+                        "自动（手机 DPI）",
+                        "自动匹配屏幕的 DPI 密度",
                     ),
                     (85, "85% (Compact)", "Fits more rows on screen"),
                     (100, "100% (Default DPI)", "Standard phone DPI scaling"),
                     (115, "115% (Large)", "Larger buttons, cards and text"),
                     (
                         130,
-                        "130% (Extra Large)",
-                        "Maximum touch comfort on high-DPI phones",
+                        "130%（特大）",
+                        "高 DPI 手机上的最佳触控舒适度",
                     ),
                 ]
                 .into_iter()
@@ -259,7 +259,7 @@ impl Launcher {
                     match style {
                         crate::ha_launcher::client::touch::ControlStyle::Mcpe => "MCPE Control Presets",
                         crate::ha_launcher::client::touch::ControlStyle::GoyControl => {
-                            "GoyControl Control Presets"
+                            "GoyControl 控制预设"
                         }
                     },
                     match style {

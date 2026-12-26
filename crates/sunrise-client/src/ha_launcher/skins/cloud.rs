@@ -43,9 +43,9 @@ fn official_snapshot(value: &Value) -> Snapshot {
                     title: v["alias"]
                         .as_str()
                         .unwrap_or(if key == "skins" {
-                            "Current Microsoft skin"
+                            "当前微软皮肤"
                         } else {
-                            "Official cape"
+                            "官方披风"
                         })
                         .into(),
                     url: v["url"].as_str()?.into(),

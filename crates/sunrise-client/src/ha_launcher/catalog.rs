@@ -972,7 +972,7 @@ impl Catalog {
             );
             let size_bytes = std::fs::metadata(&full_path).map(|m| m.len()).unwrap_or(0);
             let subtitle = format!(
-                "Mod Package ({})  •  {}  •  {}",
+                "模组包（{}）• {} • {}",
                 e.number,
                 format_file_size(size_bytes),
                 file_name
@@ -1343,7 +1343,7 @@ impl Catalog {
             .as_ref()
             .is_some_and(|(source, id)| *source == project.source && *id == project.id)
         {
-            "Retry"
+            "重试"
         } else {
             "Install"
         }
@@ -1755,7 +1755,7 @@ impl Catalog {
                 .into()
         } else if self.page == Page::Mods {
             format!(
-                "{} mods available - select Install to download",
+                "{} 个模组可用 — 选择“安装”开始下载",
                 items.len()
             )
         } else {

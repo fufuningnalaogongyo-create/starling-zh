@@ -1049,9 +1049,9 @@ impl TouchUi {
                 b,
                 a,
                 if self.virtual_mouse {
-                    "Mouse*"
+                    "鼠标*"
                 } else {
-                    "Mouse"
+                    "鼠标"
                 },
                 b.width - 112.,
                 3.,
@@ -1187,7 +1187,7 @@ fn button(b: &mut HudBatch, a: &HudAtlas, label: &str, x: f32, y: f32, w: f32) {
     if !crate::android_controls::theme_button(
         b,
         a,
-        "button",
+        "按钮",
         [x, y, w, 20.0],
         false,
         u32::MAX,
@@ -1418,11 +1418,11 @@ fn draw_input_picker_modal(
                 format!("Assign Event Slot #{} — Choose Input Type", event_slot + 1)
             };
             let sub_str = if for_custom_send {
-                "Tap any physical key, use System Keyboard, or pick from the PC layout below."
+                "点按任意物理键、使用系统键盘，或从下方 PC 布局中选择。"
             } else if mcpe_exclusive {
-                "Exclusive binding: Keyboard OR Mouse (selecting one clears the other)."
+                "独占绑定：键盘或鼠标（选一个会清除另一个）。"
             } else {
-                "Each GoyControl button can trigger up to 3 Keyboard or Mouse events simultaneously."
+                "每个 GoyControl 按钮最多可同时触发 3 个键盘或鼠标事件。"
             };
             ui.text(
                 Face::SemiBold,
@@ -1439,20 +1439,20 @@ fn draw_input_picker_modal(
             for (r, title, sub) in [
                 (
                     r_kb,
-                    "Keyboard Key",
+                    "键盘按键",
                     if mcpe_exclusive {
-                        "Bind 1 key (clears mouse binding)"
+                        "绑定 1 个按键（清除鼠标绑定）"
                     } else {
-                        "Full 104-Key horizontal PC keyboard"
+                        "完整 104 键横向 PC 键盘"
                     },
                 ),
                 (
                     r_ms,
-                    "Mouse & Actions",
+                    "鼠标与动作",
                     if mcpe_exclusive {
-                        "Bind 1 mouse/action (clears key)"
+                        "绑定 1 个鼠标/动作（清除按键）"
                     } else {
-                        "LMB, RMB, MMB, Scroll, Look & Actions"
+                        "左键、右键、中键、滚轮、视角与动作"
                     },
                 ),
             ] {
@@ -1498,7 +1498,7 @@ fn draw_input_picker_modal(
                     11.0,
                     r_clr,
                     danger_c,
-                    "Clear / Unassign Slot",
+                    "清除 / 取消分配槽位",
                 );
                 ui.rounded(r_can[0], r_can[1], r_can[2], r_can[3], 10.0, bg_hi);
                 ui.border(r_can[0], r_can[1], r_can[2], r_can[3], 10.0, border_c);
@@ -1519,7 +1519,7 @@ fn draw_input_picker_modal(
                 "MCPE Exclusive Keyboard Binding (Clears Mouse)".to_owned()
             } else {
                 format!(
-                    "Event Slot #{} — Full PC Keyboard (Tap or Swipe)",
+                    "事件槽 #{} — 完整 PC 键盘（点按或滑动）",
                     event_slot + 1
                 )
             };
@@ -1595,7 +1595,7 @@ fn draw_input_picker_modal(
                 "MCPE Exclusive Mouse/Action Binding (Clears Keyboard Binding)".to_owned()
             } else {
                 format!(
-                    "Event Slot #{} — Mouse Buttons, Wheel, Look & Actions",
+                    "事件槽 #{} — 鼠标按键、滚轮、视角与动作",
                     event_slot + 1
                 )
             };
@@ -3006,7 +3006,7 @@ impl TouchUi {
             dx + 52.0,
             dy + 8.0,
             text_c,
-            "Starling Control Hub",
+            "Starling 控制中心",
         );
         // The line under the title gives way to the Launcher button on a narrow hub.
         if hub_launcher_button(dx, dy, dw).is_none_or(|r| r[0] >= dx + HUB_LINE_END) {
@@ -3016,13 +3016,13 @@ impl TouchUi {
                 dx + 52.0,
                 dy + 25.0,
                 muted_c,
-                "Configure touch controls, virtual mouse & feedback",
+                "配置触控、虚拟鼠标与反馈",
             );
         }
 
         // Active Control System Pill Badge in Header
         let mode_badge_txt = if settings.control_style == ControlStyle::Mcpe {
-            "MCPE Controls"
+            "MCPE 控制"
         } else {
             "GoyControl HUD"
         };
@@ -3136,7 +3136,7 @@ impl TouchUi {
                     cx,
                     body_y,
                     muted_c,
-                    "REAL-TIME 3D RESOLUTION & PERFORMANCE",
+                    "实时 3D 分辨率与性能",
                 );
                 let res_y = body_y + 18.0;
                 ui.rounded(cx, res_y, cw, 78.0, 11.0, card_bg);
@@ -3147,7 +3147,7 @@ impl TouchUi {
                     cx + 14.0,
                     res_y + 6.0,
                     text_c,
-                    "Real-Time 3D Resolution Scale (Zero-Lag)",
+                    "实时 3D 分辨率倍率（零延迟）",
                 );
                 let res_pct = settings.resolution_scale_percent.clamp(25, 100);
                 let res_txt = format!("{res_pct}%");
@@ -3217,7 +3217,7 @@ impl TouchUi {
                     cx,
                     body_y + 102.0,
                     muted_c,
-                    "FAST AIM, VIRTUAL MOUSE & CONTROLS",
+                    "快速瞄准、虚拟鼠标与控制",
                 );
                 let sens_y = body_y + 118.0;
                 ui.rounded(cx, sens_y, cw, 50.0, 11.0, card_bg);
@@ -3228,7 +3228,7 @@ impl TouchUi {
                     cx + 14.0,
                     sens_y + 6.0,
                     text_c,
-                    "Touch Look Sensitivity",
+                    "触控视角灵敏度",
                 );
                 let pct_txt = format!("{:.0}%", settings.sensitivity * 100.0);
                 let pill_w = 48.0;
@@ -3268,8 +3268,8 @@ impl TouchUi {
                 draw_toggle_row(
                     &mut ui,
                     body_y + 176.0,
-                    "Virtual Mouse Button",
-                    "Off by default; enable for desktop pointer in menus & inventory",
+                    "虚拟鼠标按钮",
+                    "默认关闭；启用后可在菜单与物品栏中使用桌面指针",
                     Some(settings.virtual_mouse_enabled),
                     None,
                 );
@@ -3277,8 +3277,8 @@ impl TouchUi {
                 draw_toggle_row(
                     &mut ui,
                     body_y + 230.,
-                    "Keyboard Button",
-                    "Show Keys beside Back; fields still open the keyboard automatically",
+                    "键盘按钮",
+                    "在返回键旁显示按键；输入框仍会自动打开键盘",
                     Some(settings.keyboard_button),
                     None,
                 );
@@ -3291,7 +3291,7 @@ impl TouchUi {
                     cx + 14.0,
                     spd_y + 6.0,
                     text_c,
-                    "Virtual Mouse Speed",
+                    "虚拟鼠标速度",
                 );
                 let spd_pct = format!("{:.0}%", settings.virtual_mouse_sensitivity * 100.0);
                 ui.rounded(
@@ -3334,13 +3334,13 @@ impl TouchUi {
 
                 let act_y = body_y + 342.0;
                 let half_w = (cw - 10.0) * 0.5;
-                let sys_sub = format!("Active: {}", settings.control_style.label());
+                let sys_sub = format!("当前：{}", settings.control_style.label());
                 for (i, (ic, title, sub)) in [
                     (Icon::Gamepad, "Switch Control System", sys_sub.as_str()),
                     (
                         Icon::MicrosoftGrid,
-                        "Customize Controls",
-                        "Open layout & property studio",
+                        "自定义控制",
+                        "打开布局与属性工作室",
                     ),
                 ]
                 .into_iter()
@@ -3358,16 +3358,16 @@ impl TouchUi {
                 draw_toggle_row(
                     &mut ui,
                     body_y + 394.0,
-                    "In-Game Animations",
-                    "Animated block textures, view bobbing, FOV transitions & menu motion",
+                    "游戏内动画",
+                    "动态方块贴图、视觉摇晃、视野过渡与菜单动效",
                     Some(!settings.disable_game_animations),
                     None,
                 );
                 draw_toggle_row(
                     &mut ui,
                     body_y + 448.0,
-                    "Pause in the Background",
-                    "Pause the game and its sound when Starling leaves the screen",
+                    "后台暂停",
+                    "Starling 离开前台时暂停游戏与声音",
                     Some(self.pause_in_background),
                     None,
                 );
@@ -3435,12 +3435,12 @@ impl TouchUi {
                 for (i, (ic, title, sub)) in [
                     (
                         Icon::MicrosoftGrid,
-                        "Customize Controls",
-                        "Open layout editor",
+                        "自定义控制",
+                        "打开布局编辑器",
                     ),
                     (
                         Icon::Settings,
-                        "Control Presets",
+                        "控制预设",
                         active_preset_lbl.as_str(),
                     ),
                 ]
@@ -3471,7 +3471,7 @@ impl TouchUi {
                     cx,
                     body_y + 132.0,
                     muted_c,
-                    "POINTER, CAMERA & AIM",
+                    "指针、视角与瞄准",
                 );
                 let sens_y = body_y + 148.0;
                 ui.rounded(cx, sens_y, cw, 50.0, 11.0, card_bg);
@@ -3482,7 +3482,7 @@ impl TouchUi {
                     cx + 14.0,
                     sens_y + 6.0,
                     text_c,
-                    "Touch Look Sensitivity",
+                    "触控视角灵敏度",
                 );
                 let pct_txt = format!("{:.0}%", settings.sensitivity * 100.0);
                 let pill_w = 48.0;
@@ -3523,24 +3523,24 @@ impl TouchUi {
                 draw_toggle_row(
                     &mut ui,
                     body_y + 206.0,
-                    "Virtual Mouse Button",
-                    "Windows 11 pointer; auto-shows when MCPE controls are hidden",
+                    "虚拟鼠标按钮",
+                    "Windows 11 指针；MCPE 控制隐藏时自动显示",
                     Some(settings.virtual_mouse_enabled),
                     None,
                 );
                 draw_toggle_row(
                     &mut ui,
                     body_y + 260.0,
-                    "Invert Y-Axis",
-                    "Reverse vertical camera look direction",
+                    "反转 Y 轴",
+                    "反转垂直视角方向",
                     Some(settings.invert_y),
                     None,
                 );
                 draw_toggle_row(
                     &mut ui,
                     body_y + 314.0,
-                    "Split Touch (Aim & Look)",
-                    "Use center crosshair instead of tap-anywhere interaction",
+                    "分离触控（瞄准与视角）",
+                    "使用中心准星，替代点哪交互",
                     Some(settings.crosshair()),
                     None,
                 );
@@ -3569,7 +3569,7 @@ impl TouchUi {
                     cx,
                     body_y,
                     muted_c,
-                    "AIMING, VIRTUAL MOUSE & GYROSCOPE",
+                    "瞄准、虚拟鼠标与陀螺仪",
                 );
                 let move_lbl = match settings.mode {
                     crate::android_controls::Mode::Dpad => "D-Pad + Crosshair/Touch",
@@ -3578,14 +3578,14 @@ impl TouchUi {
                 };
                 let area_lbl = settings.joystick_style.move_area.label();
                 let gyro_spd_lbl = format!(
-                    "Tilt Multiplier ({:.0}%) — Tap left (−) or right (+)",
+                    "倾斜倍率（{:.0}%）— 点左侧（−）或右侧（+）",
                     settings.gyro_sensitivity * 100.0
                 );
                 let step = 54.0;
                 draw_toggle_row(
                     &mut ui,
                     body_y + 18.0,
-                    "Movement & Aim Mode",
+                    "移动与瞄准模式",
                     move_lbl,
                     None,
                     None,
@@ -3593,7 +3593,7 @@ impl TouchUi {
                 draw_toggle_row(
                     &mut ui,
                     body_y + 18.0 + step,
-                    "Joystick Active Zone",
+                    "摇杆有效区",
                     area_lbl,
                     None,
                     None,
@@ -3601,8 +3601,8 @@ impl TouchUi {
                 draw_toggle_row(
                     &mut ui,
                     body_y + 18.0 + step * 2.0,
-                    "Virtual Mouse Button",
-                    "Authoritative toggle for MCPE and GoyControl menus",
+                    "虚拟鼠标按钮",
+                    "MCPE 与 GoyControl 菜单的权威开关",
                     Some(settings.virtual_mouse_enabled),
                     None,
                 );
@@ -3617,7 +3617,7 @@ impl TouchUi {
                     cx + 14.0,
                     spd_y + 6.0,
                     text_c,
-                    "Virtual Mouse Speed",
+                    "虚拟鼠标速度",
                 );
                 let spd_pct = format!("{:.0}%", settings.virtual_mouse_sensitivity * 100.0);
                 let spd_pill_w = 48.0;
@@ -3678,7 +3678,7 @@ impl TouchUi {
                     cx + 14.0,
                     size_y + 6.0,
                     text_c,
-                    "Pointer Size",
+                    "指针大小",
                 );
                 let size_pct = format!("{:.0}%", settings.virtual_mouse_pointer_scale * 100.0);
                 let size_pill_w = 48.0;
@@ -3738,8 +3738,8 @@ impl TouchUi {
                 draw_toggle_row(
                     &mut ui,
                     body_y + 296.0,
-                    "Gyroscope Aiming",
-                    "Tilt device for fine camera and bow aiming",
+                    "陀螺仪瞄准",
+                    "倾斜设备以微调视角与弓箭瞄准",
                     Some(settings.gyroscope),
                     None,
                 );
@@ -3753,7 +3753,7 @@ impl TouchUi {
                     cx + 14.0,
                     gyro_y + 6.0,
                     text_c,
-                    "Gyroscope Sensitivity",
+                    "陀螺仪灵敏度",
                 );
                 let gyro_pct = format!("{:.0}%", settings.gyro_sensitivity * 100.0);
                 let gyro_pill_w = 48.0;
@@ -3813,16 +3813,16 @@ impl TouchUi {
                 draw_toggle_row(
                     &mut ui,
                     body_y + 234.,
-                    "Offhand Button",
-                    "Show the swap-hands button",
+                    "副手按钮",
+                    "显示交换主副手按钮",
                     Some(settings.offhand_button),
                     None,
                 );
                 draw_toggle_row(
                     &mut ui,
                     body_y + 288.,
-                    "Separate Shield Button",
-                    "Off uses crouching to raise the shield",
+                    "独立盾牌按钮",
+                    "关闭则用潜行举起盾牌",
                     Some(settings.shield_button),
                     None,
                 );
@@ -3833,7 +3833,7 @@ impl TouchUi {
                     cx,
                     body_y,
                     muted_c,
-                    "BUTTON SIZING, HANDEDNESS & BEHAVIOR",
+                    "按钮大小、左右手与行为",
                 );
                 let step = 54.0;
                 let scale_y = body_y + 18.0;
@@ -3845,7 +3845,7 @@ impl TouchUi {
                     cx + 14.0,
                     scale_y + 6.0,
                     text_c,
-                    "Global Button Scale",
+                    "全局按钮缩放",
                 );
                 let sc_pct = format!("{:.0}%", settings.button_scale * 100.0);
                 let sc_pill_w = 48.0;
@@ -3891,24 +3891,24 @@ impl TouchUi {
                 draw_toggle_row(
                     &mut ui,
                     body_y + 18.0 + step,
-                    "Left-Handed Layout",
-                    "Mirror movement and action buttons horizontally",
+                    "左手布局",
+                    "水平镜像移动与动作按钮",
                     Some(settings.left_handed),
                     None,
                 );
                 draw_toggle_row(
                     &mut ui,
                     body_y + 18.0 + step * 2.0,
-                    "Toggle Sprint",
-                    "Latch sprint on tap instead of holding",
+                    "切换疾跑",
+                    "轻点保持疾跑，无需长按",
                     Some(settings.sprint_toggle || settings.toggle_sprint),
                     None,
                 );
                 draw_toggle_row(
                     &mut ui,
                     body_y + 18.0 + step * 3.0,
-                    "Inventory Walk Controls",
-                    "Keep movement controls active while inventory is open",
+                    "物品栏移动控制",
+                    "打开物品栏时保持移动控制可用",
                     Some(settings.inventory_controls),
                     None,
                 );
@@ -3921,7 +3921,7 @@ impl TouchUi {
                     cx,
                     body_y,
                     muted_c,
-                    "FEEDBACK, GAMEPLAY & SHORTCUTS",
+                    "反馈、玩法与快捷方式",
                 );
                 let step = 54.0;
                 let feedback_width = (cw - 8.0) * 0.5;
@@ -3940,9 +3940,9 @@ impl TouchUi {
                     [cx, body_y + 18.0, feedback_width, 46.0],
                     text_c,
                     if settings.ui_vibrate {
-                        "UI vibration: ON"
+                        "界面振动：开"
                     } else {
-                        "UI vibration: OFF"
+                        "界面振动：关"
                     },
                 );
                 ui.centered_fit(
@@ -3956,24 +3956,24 @@ impl TouchUi {
                     ],
                     text_c,
                     if settings.vibrate {
-                        "Gameplay vibration: ON"
+                        "游戏振动：开"
                     } else {
-                        "Gameplay vibration: OFF"
+                        "游戏振动：关"
                     },
                 );
                 draw_toggle_row(
                     &mut ui,
                     body_y + 18.0 + step,
-                    "Auto-Jump",
-                    "Automatically jump when walking into 1-block ledges",
+                    "自动跳跃",
+                    "走进 1 格高的台阶时自动跳跃",
                     Some(settings.auto_jump),
                     None,
                 );
                 draw_toggle_row(
                     &mut ui,
                     body_y + 18.0 + step * 2.0,
-                    "Apply Standard Menu Visibility",
-                    "Reset in-game vs in-menu visibility flags for active system",
+                    "应用标准菜单可见性",
+                    "重置当前系统在游戏内与菜单中的可见性标记",
                     None,
                     None,
                 );
@@ -3983,7 +3983,7 @@ impl TouchUi {
                     cx,
                     body_y + 182.0,
                     muted_c,
-                    "QUICK DESKTOP KEYS & CUSTOM INPUT",
+                    "快捷桌面按键与自定义输入",
                 );
                 let ky = body_y + 198.0;
                 let kw = (cw - 25.0) / 6.0;
@@ -4012,7 +4012,7 @@ impl TouchUi {
                     cx + 38.0,
                     send_y + 5.0,
                     text_c,
-                    "Send Custom Input (Keyboard / Mouse / Action)",
+                    "发送自定义输入（键盘 / 鼠标 / 动作）",
                 );
                 ui.text(
                     Face::Regular,
@@ -4020,7 +4020,7 @@ impl TouchUi {
                     cx + 38.0,
                     send_y + 21.0,
                     muted_c,
-                    "Open 104-key PC keyboard, mouse buttons, scroll wheel & actions",
+                    "打开 104 键 PC 键盘、鼠标按键、滚轮与动作",
                 );
                 ui.text(
                     Face::SemiBold,
@@ -4047,7 +4047,7 @@ impl TouchUi {
                     10.8,
                     [cx, sys_y, half, 38.0],
                     danger_c,
-                    "Force Kill",
+                    "强制结束",
                 );
                 ui.rounded(cx + half + 10.0, sys_y, half, 38.0, 10.0, card_bg);
                 ui.border(cx + half + 10.0, sys_y, half, 38.0, 10.0, border_c);
@@ -4056,7 +4056,7 @@ impl TouchUi {
                     10.8,
                     [cx + half + 10.0, sys_y, half, 38.0],
                     text_c,
-                    "Open Logs",
+                    "打开日志",
                 );
             }
         }
@@ -4098,7 +4098,7 @@ impl TouchUi {
                 mdy + 27.0,
                 muted_c,
                 &format!(
-                    "Independent presets stored in controls/{}/",
+                    "独立预设存放在 controls/{}/",
                     settings.control_style.storage_subdir()
                 ),
             );
@@ -4253,7 +4253,7 @@ impl TouchUi {
                     copy_r[0] + 24.0,
                     copy_r[1] + 7.0,
                     text_c,
-                    "Copy",
+                    "复制",
                 );
             }
         }
@@ -4274,9 +4274,9 @@ impl TouchUi {
                 mdy + 10.0,
                 text_c,
                 if dlg.is_copy {
-                    "Copy Preset Layout — Enter Name & Description"
+                    "复制预设布局 — 输入名称与说明"
                 } else {
-                    "Edit Preset Name & Description"
+                    "编辑预设名称与说明"
                 },
             );
             let cancel_r = [mdx + mdw - 76.0, mdy + 10.0, 64.0, 26.0];
@@ -4310,9 +4310,9 @@ impl TouchUi {
                 name_r[1],
                 name_r[2],
                 name_r[3],
-                "PRESET NAME",
+                "预设名称",
                 dlg.name_input.as_str(),
-                "Tap to type",
+                "点击输入",
                 !dlg.editing_desc,
             );
             ui.text_field(
@@ -4320,9 +4320,9 @@ impl TouchUi {
                 desc_r[1],
                 desc_r[2],
                 desc_r[3],
-                "DESCRIPTION",
+                "说明",
                 dlg.desc_input.as_str(),
-                "Tap to type",
+                "点击输入",
                 dlg.editing_desc,
             );
 
@@ -4330,7 +4330,7 @@ impl TouchUi {
                 mdx + 14.0,
                 mdy + 104.0,
                 mdw - 28.0,
-                "Tap a field to type; press Enter to close keyboard, then tap Save below.",
+                "点输入框输入；按回车收起键盘，然后点下方保存。",
                 muted_c,
             );
 
@@ -4342,9 +4342,9 @@ impl TouchUi {
                 save_r,
                 text_c,
                 if dlg.is_copy {
-                    "Create Independent Preset Copy"
+                    "创建独立预设副本"
                 } else {
-                    "Save Preset Details"
+                    "保存预设详情"
                 },
             );
         }
@@ -4767,7 +4767,7 @@ pub fn draw_hud_editor(
                 zy + 8.0,
                 accent,
                 &format!(
-                    "Joystick Active Zone: {}",
+                    "摇杆有效区：{}",
                     tc.settings.joystick_style.move_area.label()
                 ),
             );
@@ -4870,7 +4870,7 @@ pub fn draw_hud_editor(
                 8.0,
                 [rx, ry + rh - 11.0, rw, 10.0],
                 color::hex(0xFBBF24, 220),
-                "HIDDEN",
+                "已隐藏",
             );
         }
         if is_sel {
@@ -5091,7 +5091,7 @@ pub fn draw_hud_editor(
             dx + 18.0,
             dy + 16.0,
             text_c,
-            "Unsaved Layout Changes",
+            "布局有未保存的更改",
         );
         ui.text(
             Face::Regular,
@@ -5099,7 +5099,7 @@ pub fn draw_hud_editor(
             dx + 18.0,
             dy + 42.0,
             muted_c,
-            "You have modified your control layout in this session.",
+            "本次已修改控制布局。",
         );
         ui.text(
             Face::Regular,
@@ -5107,7 +5107,7 @@ pub fn draw_hud_editor(
             dx + 18.0,
             dy + 60.0,
             muted_c,
-            "Save your changes before leaving, or go back without saving?",
+            "离开前保存更改，还是不保存直接返回？",
         );
         let bw = (dw - 44.0) * 0.5;
         let by = dy + dh - 50.0;
@@ -5165,7 +5165,7 @@ pub fn draw_hud_editor(
         let (header_txt, sub_txt) = if is_joystick {
             (
                 "Joystick & Analog Base Inspector".to_owned(),
-                "Customize stick knob, analog base ring, active zone & visibility",
+                "自定义摇杆帽、模拟底盘、有效区与可见性",
             )
         } else if let Some(idx) = ed.selected_custom {
             let lbl = tc
@@ -5177,23 +5177,23 @@ pub fn draw_hud_editor(
             if is_mcpe_mode {
                 (
                     format!("MCPE Custom Button — {lbl}"),
-                    "Exclusive Binding (Keyboard OR Mouse) • Icon, style & geometry",
+                    "独占绑定（键盘或鼠标）· 图标、样式与几何",
                 )
             } else {
                 (
                     format!("GoyControl Button — {lbl}"),
-                    "Customize visual style, icon badge, geometry, stroke & events",
+                    "自定义视觉样式、图标角标、几何、描边与事件",
                 )
             }
         } else if let Some(c) = ed.selected {
             (
                 format!("MCPE Component — {}", c.name()),
-                "Customize style, icon, opacity, shape, stroke & visibility",
+                "自定义样式、图标、透明度、形状、描边与可见性",
             )
         } else {
             (
                 "Component Properties".to_owned(),
-                "Configure control appearance & behavior",
+                "配置控件外观与行为",
             )
         };
         let cur_pl = if let Some(idx) = ed.selected_custom {
@@ -5204,7 +5204,7 @@ pub fn draw_hud_editor(
             crate::android_controls::Placement::new(0.5, 0.5, 0.12)
         };
         let telem = format!(
-            "X:{:.0}% Y:{:.0}%  •  Sz:{:.0}%",
+            "X:{:.0}% Y:{:.0}% • 大小:{:.0}%",
             cur_pl.center[0] * 100.0,
             cur_pl.center[1] * 100.0,
             cur_pl.size * 100.0,
@@ -5344,7 +5344,7 @@ pub fn draw_hud_editor(
                         wx + 12.0,
                         body_y + 3.0,
                         st_text,
-                        "STICK KNOB DIMENSIONS & STROKE",
+                        "摇杆帽尺寸与描边",
                     );
                     let st_pill_w = 216.0f32.min(ww * 0.46);
                     let st_pill_r = [wx + ww - st_pill_w - 12.0, body_y - 2.0, st_pill_w, 24.0];
@@ -5367,9 +5367,9 @@ pub fn draw_hud_editor(
                     let st_lbl = if tc.settings.control_style == ControlStyle::GoyControl
                         || p_move.use_goy_style
                     {
-                        "● Style: Custom GoyControl Stick ⌄"
+                        "● 样式：自定义 GoyControl 摇杆 ⌄"
                     } else {
-                        "● Style: Default MCPE Stick ⌄"
+                        "● 样式：默认 MCPE 摇杆 ⌄"
                     };
                     ui.centered_fit(Face::SemiBold, 8.8, st_pill_r, st_cyan, st_lbl);
 
@@ -5458,7 +5458,7 @@ pub fn draw_hud_editor(
                         wx + 22.0,
                         sw_y + 6.0,
                         st_muted,
-                        "STICK COLOR",
+                        "摇杆颜色",
                     );
                     let sw_d = 20.0;
                     let sw_row_y = sw_y + sw_card_h - sw_d - 7.0;
@@ -5498,7 +5498,7 @@ pub fn draw_hud_editor(
                         8.8,
                         act_r,
                         st_text,
-                        "● Cycle Stick Stroke Col",
+                        "● 循环摇杆描边颜色",
                     );
                 }
                 1 => {
@@ -5509,7 +5509,7 @@ pub fn draw_hud_editor(
                         wx + 12.0,
                         body_y + 3.0,
                         st_text,
-                        "ANALOG BASE RING GEOMETRY & INPUT MODE",
+                        "模拟底盘几何与输入模式",
                     );
                     let mode_pill_w = 186.0f32.min(ww * 0.42);
                     let mode_pill_r = [
@@ -5535,9 +5535,9 @@ pub fn draw_hud_editor(
                         st_cyan,
                     );
                     let mode_txt = if tc.settings.mode == crate::android_controls::Mode::Dpad {
-                        "● Mode: D-Pad ⌄"
+                        "● 模式：方向键 ⌄"
                     } else {
-                        "● Mode: Analog Stick ⌄"
+                        "● 模式：模拟摇杆 ⌄"
                     };
                     ui.centered_fit(Face::SemiBold, 8.8, mode_pill_r, st_cyan, mode_txt);
 
@@ -5610,7 +5610,7 @@ pub fn draw_hud_editor(
                         wx + 22.0,
                         sw_y + 6.0,
                         st_muted,
-                        "BASE COLOR",
+                        "底盘颜色",
                     );
                     let sw_d = 20.0;
                     let sw_row_y = sw_y + sw_card_h - sw_d - 7.0;
@@ -5650,7 +5650,7 @@ pub fn draw_hud_editor(
                         8.8,
                         act_r,
                         st_text,
-                        "● Cycle Base Stroke Col",
+                        "● 循环底盘描边颜色",
                     );
                 }
                 _ => {
@@ -5661,7 +5661,7 @@ pub fn draw_hud_editor(
                         wx + 12.0,
                         body_y + 3.0,
                         st_text,
-                        "ACTIVE TOUCH ZONE & VISIBILITY RULES",
+                        "有效触控区与可见性规则",
                     );
                     let area_y = body_y + 26.0;
                     let hw = (ww - 24.0 - 8.0) * 0.5;
@@ -5720,7 +5720,7 @@ pub fn draw_hud_editor(
                         y6 + 8.0,
                         18.0,
                         p_move.visible_in_game,
-                        "Visible in Game",
+                        "游戏中可见",
                     );
 
                     let vm_x = wx + 12.0 + third + 4.0;
@@ -5753,7 +5753,7 @@ pub fn draw_hud_editor(
                         y6 + 8.0,
                         18.0,
                         p_move.visible_in_menu,
-                        "Visible in Menu",
+                        "菜单中可见",
                     );
 
                     let pv_x = wx + 12.0 + (third + 4.0) * 2.0;
@@ -5764,7 +5764,7 @@ pub fn draw_hud_editor(
                         9.5,
                         [pv_x + 4.0, y6, third - 8.0, 34.0],
                         st_cyan,
-                        "Preset Vis for All",
+                        "应用到所有预设可见性",
                     );
                 }
             }
@@ -5800,7 +5800,7 @@ pub fn draw_hud_editor(
                         wx + 12.0,
                         body_y + 3.0,
                         st_text,
-                        "BUTTON STYLE, ICON BADGE & OPACITY",
+                        "按钮样式、图标角标与透明度",
                     );
                     let is_goy =
                         tc.settings.control_style == ControlStyle::GoyControl || p.use_goy_style;
@@ -5823,9 +5823,9 @@ pub fn draw_hud_editor(
                         st_cyan,
                     );
                     let st_lbl = if is_goy {
-                        "● Style: Static (GoyControl) ⌄"
+                        "● 样式：静态（GoyControl）⌄"
                     } else {
-                        "● Style: Default (MCPE) ⌄"
+                        "● 样式：默认（MCPE）⌄"
                     };
                     ui.centered_fit(Face::SemiBold, 8.8, st_pill_r, st_cyan, st_lbl);
 
@@ -5846,7 +5846,7 @@ pub fn draw_hud_editor(
                     draw_m3_selector_cell(
                         &mut ui,
                         [wx + 12.0 + (cw3 + 8.0), cards_y, cw3, card_h],
-                        "Icon Badge",
+                        "图标角标",
                         icon_lbl,
                         st_cyan,
                         st_cyan_soft,
@@ -5857,7 +5857,7 @@ pub fn draw_hud_editor(
                     draw_m3_selector_cell(
                         &mut ui,
                         [wx + 12.0 + (cw3 + 8.0) * 2.0, cards_y, cw3, card_h],
-                        "Hint Label",
+                        "提示标签",
                         &cur_hint,
                         st_cyan,
                         st_cyan_soft,
@@ -5916,7 +5916,7 @@ pub fn draw_hud_editor(
                         wx + 22.0,
                         sw_y + 6.0,
                         st_muted,
-                        "BUTTON COLOR",
+                        "按钮颜色",
                     );
                     let sw_d = 20.0;
                     let sw_row_y = sw_y + sw_card_h - sw_d - 7.0;
@@ -5984,7 +5984,7 @@ pub fn draw_hud_editor(
                         wx + 12.0,
                         body_y + 3.0,
                         st_text,
-                        "SHAPE GEOMETRY, STROKE & ASPECT RATIO",
+                        "形状几何、描边与宽高比",
                     );
                     let sh_pill_w = 192.0f32.min(ww * 0.44);
                     let sh_pill_r = [wx + ww - sh_pill_w - 12.0, body_y - 2.0, sh_pill_w, 24.0];
@@ -6123,7 +6123,7 @@ pub fn draw_hud_editor(
                         wx + 22.0,
                         sw_y + 6.0,
                         st_muted,
-                        "STROKE COLOR",
+                        "描边颜色",
                     );
                     let sw_d = 20.0;
                     let sw_row_y = sw_y + sw_card_h - sw_d - 7.0;
@@ -6164,7 +6164,7 @@ pub fn draw_hud_editor(
                         let is_ms = CustomButton::is_mouse_binding(cur_tok);
                         let kb_lbl = if is_kb {
                             format!(
-                                "Active: {}",
+                                "当前：{}",
                                 crate::android_controls::custom::friendly_token_name(cur_tok)
                             )
                         } else {
@@ -6172,7 +6172,7 @@ pub fn draw_hud_editor(
                         };
                         let ms_lbl = if is_ms {
                             format!(
-                                "Active: {}",
+                                "当前：{}",
                                 crate::android_controls::custom::friendly_token_name(cur_tok)
                             )
                         } else {
@@ -6285,38 +6285,38 @@ pub fn draw_hud_editor(
                     for (i, (lbl, on, danger)) in [
                         (
                             if p.passthrough {
-                                "Pass-Thru: ON"
+                                "穿透：开"
                             } else {
-                                "Pass-Thru: OFF"
+                                "穿透：关"
                             },
                             p.passthrough,
                             false,
                         ),
                         (
                             if p.toggleable {
-                                "Mode: Toggle"
+                                "模式：开关"
                             } else {
-                                "Mode: Hold"
+                                "模式：按住"
                             },
                             p.toggleable,
                             false,
                         ),
                         (
                             if p.swipeable {
-                                "Swipe: ON"
+                                "滑动：开"
                             } else {
-                                "Swipe: OFF"
+                                "滑动：关"
                             },
                             p.swipeable,
                             false,
                         ),
                         (
                             if ed.selected_custom.is_some() {
-                                "Delete Button"
+                                "删除按钮"
                             } else if is_vis {
-                                "Visible: YES"
+                                "可见：是"
                             } else {
-                                "Visible: NO"
+                                "可见：否"
                             },
                             is_vis,
                             ed.selected_custom.is_some(),
@@ -6400,7 +6400,7 @@ pub fn draw_hud_editor(
                         vy + 5.0,
                         18.0,
                         p.visible_in_game,
-                        "Visible in Game",
+                        "游戏中可见",
                     );
 
                     let vm_x = wx + 12.0 + third + 4.0;
@@ -6433,7 +6433,7 @@ pub fn draw_hud_editor(
                         vy + 5.0,
                         18.0,
                         p.visible_in_menu,
-                        "Visible in Menu",
+                        "菜单中可见",
                     );
 
                     let pv_x = wx + 12.0 + (third + 4.0) * 2.0;
@@ -6444,7 +6444,7 @@ pub fn draw_hud_editor(
                         9.2,
                         [pv_x + 4.0, vy, third - 8.0, 28.0],
                         st_cyan,
-                        "Preset Vis for All",
+                        "应用到所有预设可见性",
                     );
                 }
             }
@@ -6470,7 +6470,7 @@ pub fn draw_hud_editor(
             dy + 10.0,
             text_c,
             &format!(
-                "Save {} Layout — {}",
+                "保存 {} 布局 — {}",
                 tc.settings.control_style.label(),
                 tc.settings.preset_name
             ),
@@ -6544,16 +6544,16 @@ pub fn draw_hud_editor(
             opt_a_r[1] + 6.0,
             if is_def { muted_c } else { text_c },
             if is_def {
-                "Option A: Replace existing preset (Protected)"
+                "方案 A：替换现有预设（受保护）"
             } else {
-                "Option A: Replace existing preset"
+                "方案 A：替换现有预设"
             },
         );
         let opt_a_sub = if is_def {
             "Default layout cannot be overwritten. Please create a new preset below.".to_owned()
         } else {
             format!(
-                "Update '{}' in controls/{}/",
+                "更新 '{}'（位于 controls/{}/）",
                 tc.settings.preset_name,
                 tc.settings.control_style.storage_subdir()
             )
@@ -6581,9 +6581,9 @@ pub fn draw_hud_editor(
             rep_btn_r,
             if is_def { muted_c } else { accent_fg },
             if is_def {
-                "Protected"
+                "受保护"
             } else {
-                "Replace & Save"
+                "替换并保存"
             },
         );
 
@@ -6594,7 +6594,7 @@ pub fn draw_hud_editor(
             dx + 14.0,
             dy + 86.0,
             accent,
-            "OPTION B: CREATE A NEW PRESET AS...",
+            "方案 B：新建预设，名称为…",
         );
         let iy = dy + 100.0;
         let nw = (dw - 28.0 - 8.0) * 0.44;
@@ -6607,9 +6607,9 @@ pub fn draw_hud_editor(
             name_box[1],
             name_box[2],
             name_box[3],
-            "NEW PRESET NAME",
+            "新预设名称",
             ed.save_name_input.as_str(),
-            "Tap to type",
+            "点击输入",
             name_focus,
         );
         ui.text_field(
@@ -6617,16 +6617,16 @@ pub fn draw_hud_editor(
             desc_box[1],
             desc_box[2],
             desc_box[3],
-            "DESCRIPTION",
+            "说明",
             ed.save_desc_input.as_str(),
-            "Tap to type",
+            "点击输入",
             !name_focus,
         );
         ui.hint_line(
             dx + 14.0,
             iy + 56.0,
             dw - 28.0,
-            "Tap Name or Desc to type; press Enter, then tap Create New Preset.",
+            "点“名称”或“说明”输入；按回车，然后点“新建预设”。",
             muted_c,
         );
 
@@ -6644,7 +6644,7 @@ pub fn draw_hud_editor(
             10.5,
             create_btn_r,
             accent_fg,
-            "Create New Preset & Save",
+            "新建预设并保存",
         );
 
         ui.finish();
@@ -6679,7 +6679,7 @@ pub fn draw_hud_editor(
             dy + 13.0,
             text_c,
             &format!(
-                "{} Editor — Preset: {}",
+                "{} 编辑器 — 预设：{}",
                 tc.settings.control_style.label(),
                 tc.settings.preset_name
             ),
@@ -6819,17 +6819,17 @@ pub fn draw_hud_editor(
             (area_lbl, true),
             (
                 if tc.settings.snap_to_grid {
-                    "Grid Snap: ON"
+                    "网格吸附：开"
                 } else {
-                    "Grid Snap: OFF"
+                    "网格吸附：关"
                 },
                 tc.settings.snap_to_grid,
             ),
             (
                 if ed.show_hidden {
-                    "Hidden: SHOWN"
+                    "隐藏：已显示"
                 } else {
-                    "Hidden: HIDE"
+                    "隐藏：隐藏"
                 },
                 ed.show_hidden,
             ),
@@ -7027,11 +7027,11 @@ pub fn touch_hud_editor(
                                             ed.picker_step = PickerStep::None;
                                             ed.status_msg = Some(if is_mcpe {
                                                 format!(
-                                                    "Bound key '{lbl}' (exclusive — mouse binding cleared)."
+                                                    "已绑定按键 '{lbl}'（独占 — 已清除鼠标绑定）。"
                                                 )
                                             } else {
                                                 format!(
-                                                    "Assigned key '{lbl}' to Event Slot #{}.",
+                                                    "已把按键 '{lbl}' 分配给事件槽 #{}。",
                                                     event_slot + 1
                                                 )
                                             });
@@ -7211,7 +7211,7 @@ pub fn touch_hud_editor(
             if inside([dx + 14.0, dy + 38.0, dw - 28.0, 44.0]) {
                 if is_def {
                     ed.status_msg = Some(
-                        "Default preset is protected and cannot be replaced. Create a new preset below."
+                        "默认预设受保护，无法替换。请在下方新建预设。"
                             .into(),
                     );
                     tc.clicked = true;
@@ -8074,7 +8074,7 @@ pub fn touch_hud_editor(
                 tc.settings.active_goy_preset = active_goy;
                 clamp_editor_custom_selection(&mut ed, &tc.settings);
                 ed.status_msg = Some(format!(
-                    "Reset editor canvas to {} Default layout.",
+                    "把编辑画布重置为 {} 默认布局。",
                     cur_style.label()
                 ));
                 tc.clicked = true;
@@ -8188,7 +8188,7 @@ pub fn touch_hud_editor(
                             if tc.settings.custom_buttons.len() >= most {
                                 // It did nothing at all here before (#1367).
                                 ed.status_msg = Some(format!(
-                                    "A layout holds {most} buttons at most: remove one first."
+                                    "一个布局最多容纳 {most} 个按钮：请先移除一个。"
                                 ));
                             } else {
                                 push_undo_snapshot(&mut ed, &tc.settings);
@@ -8446,7 +8446,7 @@ mod tests {
         assert!(r[0] + r[2] < dx + dw - 188.0, "it ends before the badge");
         assert!(
             r[0] >= dx + HUB_LINE_END,
-            "it starts after the title's line"
+            "从标题行之后开始"
         );
         // A narrower one: beside the title, the line gone.
         let r = hub_launcher_button(dx, 20.0, 500.0).expect("a middle hub has it");
@@ -8502,7 +8502,7 @@ mod tests {
             let [x0, y0, x1, y1] = bounds(&batch, 0);
             assert!(
                 x0 >= left,
-                "inset {inset}: the key keeps out of the left strip"
+                "内缩 {inset}：按键避开左侧条带"
             );
             let hit_at = |x: f32| {
                 let p = point_between_strips([x * scale, (y0 + y1) / 2.0 * scale], scale, left);
@@ -8615,7 +8615,7 @@ mod tests {
         assert_eq!(
             ui.relative_hold(true),
             None,
-            "the held LMB button drags; no right hold"
+            "按住左键拖动；不按住右键"
         );
         assert_eq!(ui.release_mouse(2), Some((false, true)));
         assert_eq!(ui.relative_click(true), None);

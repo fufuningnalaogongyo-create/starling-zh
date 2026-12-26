@@ -50,7 +50,7 @@ pub fn install(
     let v = version(&versions).ok_or("No downloadable shader ZIP is available")?;
     if !v.required.is_empty() {
         return Err(
-            "This shader requires additional projects which Sunrise cannot install automatically"
+            "此光影需要额外项目，Sunrise 无法自动安装"
                 .into(),
         );
     }

@@ -1084,8 +1084,6 @@ impl TouchControls {
             || self
                 .control_at(point)
                 .is_some_and(|c| self.placement(c).passthrough);
-        let attack_look =
-            self.settings.attack_button_look && self.crosshair() && !self.inventory_mode;
         if let Some((role, previous)) = self.fingers.get_mut(&id) {
             let delta = if let Role::Look {
                 start,
@@ -1106,17 +1104,12 @@ impl TouchControls {
                 } else {
                     [0.0; 2]
                 }
-            } else if (matches!(role, Role::Button(_) | Role::Shield)
+            } else if matches!(role, Role::Button(_) | Role::Shield)
                 && passthrough_at_point
                 && (!matches!(
                     role,
                     Role::Button(Button::RightTrigger | Button::LeftTrigger) | Role::Shield
-                ) || self.settings.attack_button_look))
-                || (attack_look
-                    && matches!(
-                        role,
-                        Role::Button(Button::RightTrigger | Button::LeftTrigger) | Role::Shield
-                    ))
+                ) || self.settings.attack_button_look)
             {
                 let d = [point[0] - previous[0], point[1] - previous[1]];
                 *previous = point;

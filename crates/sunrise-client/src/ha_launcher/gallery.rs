@@ -168,7 +168,7 @@ fn write(request: Request) -> Result<String> {
             if std::time::Instant::now() >= deadline {
                 PERMISSION_PENDING.store(false, Ordering::Relaxed);
                 return Err(
-                    "Allow storage access to export this file; the original remains in Sunrise"
+                    "允许存储访问以导出此文件；原文件仍保留在 Sunrise 中"
                         .into(),
                 );
             }
@@ -302,14 +302,14 @@ fn write(request: Request) -> Result<String> {
         Ok(format!(
             "{} saved to {}/SunriseAndroid/{name}",
             if request.report {
-                "Performance report"
+                "性能报告"
             } else {
-                "Screenshot"
+                "截图"
             },
             if request.report {
-                "Download"
+                "下载"
             } else {
-                "Pictures"
+                "图片"
             }
         ))
     })();

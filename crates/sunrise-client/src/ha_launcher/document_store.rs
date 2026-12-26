@@ -657,7 +657,7 @@ pub fn fm_details(
         .file_name()
         .and_then(|s| s.to_str())
         .unwrap_or(if clean.is_empty() {
-            "Profile Root"
+            "配置根目录"
         } else {
             clean
         })

@@ -858,7 +858,7 @@ fn draw_my3_progress_view(
 
     // Step indicator pill badge next to subtitle
     let step_badge = format!(
-        "Step {} of {}",
+        "第 {} 步，共 {} 步",
         (step_index + 1).min(steps.len()),
         steps.len().max(1)
     );
@@ -1320,7 +1320,7 @@ impl Launcher {
                 format!("Installing {}", self.catalog.downloading_title)
             };
             let sub_left = format!(
-                "Minecraft 26.3 • {} • Profile {}",
+                "Minecraft 26.3 • {} • 配置 {}",
                 source_id.label(),
                 self.catalog.config.profile + 1
             );
@@ -1388,7 +1388,7 @@ impl Launcher {
                 let paused = self.install_paused.load(Ordering::Relaxed);
                 self.install_transfer.observe(done_mib, paused);
                 let sub_left = format!(
-                    "Minecraft 26.3 • Profile {}",
+                    "Minecraft 26.3 • 配置 {}",
                     self.catalog.config.profile + 1
                 );
                 let sub_right = format!(
@@ -1405,19 +1405,19 @@ impl Launcher {
                     content_x,
                     content_w,
                     h,
-                    "Getting your game ready",
+                    "正在准备你的游戏",
                     &sub_left,
                     &sub_right,
                     &self.install_transfer.speed_label(),
                     &self.install_transfer.eta_label(done_mib, total_mib),
                     current,
                     &[
-                        "Manifest",
-                        "Metadata",
-                        "Client JAR",
-                        "Verify",
-                        "Extract",
-                        "Ready",
+                        "清单",
+                        "元数据",
+                        "客户端 JAR",
+                        "校验",
+                        "解压",
+                        "就绪",
                     ],
                     smooth_overall,
                     self.anim.shimmer_phase,
@@ -1439,11 +1439,11 @@ impl Launcher {
                     card_y + 18.0,
                     my3_text(),
                     if installed {
-                        "Ready to play"
+                        "可以开始游戏了"
                     } else if compact {
-                        "Your Java worlds"
+                        "你的 Java 世界"
                     } else {
-                        "Your Java worlds, on Android"
+                        "你的 Java 世界，在安卓上"
                     },
                 );
                 ui.text(
@@ -1453,7 +1453,7 @@ impl Launcher {
                     card_y + 52.0,
                     my3_muted(),
                     &format!(
-                        "Minecraft 26.3 • Profile {} • {}",
+                        "Minecraft 26.3 • 配置 {} • {}",
                         self.catalog.config.profile + 1,
                         self.catalog.config.renderer.label()
                     ),
@@ -1479,9 +1479,9 @@ impl Launcher {
                         [content_x + 12.0, btn_y + 4.0, play_w - 24.0, 26.0],
                         my3_text(),
                         if installed {
-                            "Starting Starling…"
+                            "正在启动 Starling…"
                         } else {
-                            "Opening setup…"
+                            "正在打开设置向导…"
                         },
                     );
                 } else {
@@ -1490,11 +1490,11 @@ impl Launcher {
                         &mut self.targets,
                         [content_x, btn_y, play_w, 46.0],
                         if self.error.is_some() {
-                            "Try again"
+                            "重试"
                         } else if installed {
-                            "Play Minecraft 26.3"
+                            "启动 Minecraft 26.3"
                         } else {
-                            "Set up Starling"
+                            "设置 Starling"
                         },
                         Action::Play,
                         true,
@@ -1531,11 +1531,11 @@ impl Launcher {
                 header_y,
                 my3_text(),
                 if page == Page::Mods {
-                    "Mods"
+                    "模组"
                 } else if page == Page::Shaders {
-                    "Shader Packs"
+                    "光影包"
                 } else {
-                    "Resource Packs"
+                    "资源包"
                 },
             );
             // Starling: only shader packs have two sources; the Mods page lists the registry alone.
@@ -1570,9 +1570,9 @@ impl Launcher {
             let search_btn_w = 98.0;
             let field_w = (content_w - search_btn_w - 8.0).max(120.0);
             let search_hint = if page == Page::Mods {
-                "Search mods or paste .smod HTTPS link..."
+                "搜索模组，或粘贴 .smod 的 HTTPS 链接…"
             } else {
-                "Search catalog..."
+                "搜索目录…"
             };
             let search_rect = ui.text_field(
                 content_x,
@@ -1591,9 +1591,9 @@ impl Launcher {
                 &mut self.targets,
                 [content_x + field_w + 8.0, search_y, search_btn_w, 36.0],
                 if page == Page::Mods && self.catalog.query.trim().starts_with("https://") {
-                    "Import .smod"
+                    "导入 .smod"
                 } else {
-                    "Search"
+                    "搜索"
                 },
                 Action::Search,
                 true,
@@ -1609,7 +1609,7 @@ impl Launcher {
                 &mut ui,
                 &mut self.targets,
                 [content_x, sub_y, 114.0, 29.0],
-                "Open folder",
+                "打开文件夹",
                 Action::OpenFolder(kind),
                 false,
             );
@@ -1617,7 +1617,7 @@ impl Launcher {
                 &mut ui,
                 &mut self.targets,
                 [content_x + 122.0, sub_y, 114.0, 29.0],
-                "Import file",
+                "导入文件",
                 Action::Import(kind),
                 false,
             );
@@ -1755,7 +1755,7 @@ impl Launcher {
                     content_x + 64.0,
                     y + 45.0,
                     my3_accent(),
-                    "Sunrise Built-in • Tap for versions, Modrinth info & screenshots",
+                    "Sunrise 内置 • 点击查看版本、Modrinth 信息与截图",
                 );
                 if let Some(c) = ui.clip_rect(card_rect) {
                     self.targets.push((c, Action::OpenBundledProject(id)));
@@ -1821,7 +1821,7 @@ impl Launcher {
                 let text_max = (content_w - 190.0).max(80.0);
                 let title = ui.fit_text(Face::SemiBold, 15.0, &p.title, text_max);
                 let rich_summary = if crate::ha_launcher::catalog::native_unsupported(p) {
-                    "Native .hnmod temporarily unsupported on Android; built-in mods are available."
+                    "安卓端暂不支持原生 .hnmod；可使用内置模组。"
                 } else {
                     self.catalog
                         .enriched_summaries
@@ -1847,13 +1847,13 @@ impl Launcher {
                 );
                 let meta_tag = if p.downloads > 0 {
                     format!(
-                        "{} • {} downloads • Tap for versions & screenshots",
+                        "{} • {} 次下载 • 点击查看版本与截图",
                         p.source.label(),
                         format_downloads(p.downloads)
                     )
                 } else {
                     format!(
-                        "{} • Tap for versions, description & screenshots",
+                        "{} • 点击查看版本、说明与截图",
                         p.source.label()
                     )
                 };
@@ -1915,7 +1915,7 @@ impl Launcher {
                 &mut ui,
                 &mut self.targets,
                 [content_x, pager_y, 102.0, 32.0],
-                "Previous",
+                "上一页",
                 Action::Previous,
                 false,
             );
@@ -1923,7 +1923,7 @@ impl Launcher {
                 &mut ui,
                 &mut self.targets,
                 [content_x + 110.0, pager_y, 102.0, 32.0],
-                "Next",
+                "下一页",
                 Action::Next,
                 false,
             );
@@ -2045,7 +2045,7 @@ impl Launcher {
                 x + 22.0,
                 y + 21.0,
                 my3_text(),
-                "Set up Starling",
+                "设置 Starling",
             );
             ui.text(
                 Face::Regular,
@@ -2053,7 +2053,7 @@ impl Launcher {
                 x + 22.0,
                 y + 56.0,
                 my3_muted(),
-                "What should open after setup?",
+                "设置完成后打开什么？",
             );
             ui.text(
                 Face::Regular,
@@ -2061,18 +2061,18 @@ impl Launcher {
                 x + 22.0,
                 y + 81.0,
                 my3_muted(),
-                "Change this later in Settings > Launcher.",
+                "之后可在“设置 > 启动器”中修改。",
             );
             let bw = (width - 64.0) / 3.0;
             for (index, (label, action, primary)) in [
                 ("Cancel", Action::Dismiss, false),
                 (
-                    "Launcher",
+                    "启动器",
                     Action::ChooseSetupDestination(false),
                     !self.catalog.config.open_directly,
                 ),
                 (
-                    "Game",
+                    "游戏",
                     Action::ChooseSetupDestination(true),
                     self.catalog.config.open_directly,
                 ),
@@ -2115,14 +2115,14 @@ impl Launcher {
                 x + 22.0,
                 y + 24.0,
                 my3_text(),
-                "Exit Starling?",
+                "退出 Starling？",
             );
             let bw = (width - 52.0) * 0.5;
             button(
                 &mut ui,
                 &mut self.targets,
                 [x + 20.0, y + 94.0, bw, 42.0],
-                "Cancel",
+                "取消",
                 Action::Dismiss,
                 false,
             );
@@ -2130,7 +2130,7 @@ impl Launcher {
                 &mut ui,
                 &mut self.targets,
                 [x + 32.0 + bw, y + 94.0, bw, 42.0],
-                "Exit",
+                "退出",
                 Action::ConfirmExit,
                 true,
             );
@@ -2228,9 +2228,9 @@ impl Launcher {
             header_y + 2.0,
             my3_text(),
             if self.catalog.installed_sub_tab == InstalledSubTab::Library {
-                "Content Library"
+                "内容库"
             } else {
-                "Profile File Manager"
+                "配置文件管理"
             },
         );
 
@@ -2247,7 +2247,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             lib_rect,
-            "Library",
+            "库",
             Action::SetInstalledSubTab(InstalledSubTab::Library),
             self.catalog.installed_sub_tab == InstalledSubTab::Library,
         );
@@ -2255,7 +2255,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             fm_rect,
-            "File Manager",
+            "文件管理",
             Action::SetInstalledSubTab(InstalledSubTab::FileManager),
             self.catalog.installed_sub_tab == InstalledSubTab::FileManager,
         );
@@ -2273,7 +2273,7 @@ impl Launcher {
                 34.0,
                 "",
                 &self.catalog.installed_query,
-                "Search installed mods, packs & shaders...",
+                "搜索已安装的模组、资源包与光影…",
                 self.catalog.editing == Some("installed_search"),
             );
             self.targets
@@ -2299,7 +2299,7 @@ impl Launcher {
                 ui,
                 &mut self.targets,
                 imp_r,
-                "+ Import",
+                "+ 导入",
                 Action::Import(import_kind),
                 true,
             );
@@ -2382,16 +2382,16 @@ impl Launcher {
                     top + 18.0,
                     my3_text(),
                     if self.catalog.local.is_empty() {
-                        "No local add-ons installed yet"
+                        "尚未安装任何本地附加内容"
                     } else {
-                        "No installed add-ons match your filter"
+                        "没有符合筛选条件的已安装附加内容"
                     },
                 );
                 ui.hint_line(
                     content_x + 74.0,
                     top + 42.0,
                     (content_w - 92.0).max(80.0),
-                    "Import .smod/.jar mods, .zip resource packs, or shader packs — or browse files in File Manager.",
+                    "导入 .smod/.jar 模组、.zip 资源包或光影包 — 也可在文件管理中浏览。",
                     my3_muted(),
                 );
                 let cta_y = top + card_h - 46.0;
@@ -2400,7 +2400,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [content_x + 20.0, cta_y, cta_w, 34.0],
-                    "Import Mod",
+                    "导入模组",
                     Action::Import(Kind::Mods),
                     true,
                 );
@@ -2408,7 +2408,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [content_x + 28.0 + cta_w, cta_y, cta_w, 34.0],
-                    "Import Pack",
+                    "导入资源包",
                     Action::Import(Kind::Packs),
                     false,
                 );
@@ -2416,7 +2416,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [content_x + 36.0 + cta_w * 2.0, cta_y, cta_w, 34.0],
-                    "File Manager",
+                    "文件管理",
                     Action::SetInstalledSubTab(InstalledSubTab::FileManager),
                     false,
                 );
@@ -2564,7 +2564,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     export_r,
-                    "Export",
+                    "导出",
                     Action::ExportLocal(orig_idx),
                     false,
                 );
@@ -2572,7 +2572,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     delete_r,
-                    "Delete",
+                    "删除",
                     Action::DeleteLocal(orig_idx),
                     false,
                 );
@@ -2620,7 +2620,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             [content_x + content_w - right_cta_w, nav_y, imp_btn_w, 30.0],
-            "Import",
+            "导入",
             Action::FmImportHere,
             true,
         );
@@ -2633,7 +2633,7 @@ impl Launcher {
                 new_folder_w,
                 30.0,
             ],
-            "+ Folder",
+            "+ 文件夹",
             Action::FmOpenNewFolder,
             false,
         );
@@ -2786,13 +2786,13 @@ impl Launcher {
                 content_x + 54.0,
                 top + 18.0,
                 my3_text(),
-                "This folder is empty",
+                "此文件夹为空",
             );
             ui.hint_line(
                 content_x + 54.0,
                 top + 40.0,
                 (content_w - 72.0).max(80.0),
-                "Use Import to copy files from Android storage, + Folder to create a directory, or Paste from clipboard.",
+                "用“导入”从安卓存储复制文件，用“+ 文件夹”新建目录，或从剪贴板粘贴。",
                 my3_muted(),
             );
             return;
@@ -2942,7 +2942,7 @@ impl Launcher {
                 ui,
                 &mut self.targets,
                 info_r,
-                "Details",
+                "详情",
                 Action::FmOpenDetails(idx),
                 false,
             );
@@ -2950,7 +2950,7 @@ impl Launcher {
                 ui,
                 &mut self.targets,
                 ren_r,
-                "Rename",
+                "重命名",
                 Action::FmOpenRename(idx),
                 false,
             );
@@ -2958,7 +2958,7 @@ impl Launcher {
                 ui,
                 &mut self.targets,
                 del_r,
-                "Delete",
+                "删除",
                 Action::FmRequestDeleteSingle(idx),
                 false,
             );
@@ -3025,7 +3025,7 @@ impl Launcher {
                     mx + 20.0,
                     my + 80.0,
                     mw - 40.0,
-                    "This permanently deletes the selected file(s) from this profile and cannot be undone.",
+                    "这会从此配置中永久删除所选文件，且无法撤销。",
                     my3_muted(),
                 );
                 let bw = (mw - 52.0) * 0.5;
@@ -3033,7 +3033,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [mx + 20.0, my + mh - 54.0, bw, 38.0],
-                    "Cancel",
+                    "取消",
                     Action::FmCloseModal,
                     false,
                 );
@@ -3041,7 +3041,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [mx + 32.0 + bw, my + mh - 54.0, bw, 38.0],
-                    "Confirm Delete",
+                    "确认删除",
                     Action::FmConfirmDelete,
                     true,
                 );
@@ -3062,7 +3062,7 @@ impl Launcher {
                     mx + 20.0,
                     my + 16.0,
                     my3_text(),
-                    "Rename File or Folder",
+                    "重命名文件或文件夹",
                 );
                 ui.hint_line(
                     mx + 20.0,
@@ -3076,9 +3076,9 @@ impl Launcher {
                     my + 68.0,
                     mw - 40.0,
                     48.0,
-                    "NEW NAME",
+                    "新名称",
                     &self.catalog.fm_input_text,
-                    "Enter new filename",
+                    "输入新文件名",
                     self.catalog.editing == Some("fm_rename"),
                 );
                 self.targets.push((field_r, Action::Field("fm_rename")));
@@ -3087,7 +3087,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [mx + 20.0, my + mh - 52.0, bw, 38.0],
-                    "Cancel",
+                    "取消",
                     Action::FmCloseModal,
                     false,
                 );
@@ -3095,7 +3095,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [mx + 32.0 + bw, my + mh - 52.0, bw, 38.0],
-                    "Save Name",
+                    "保存名称",
                     Action::FmSubmitRename,
                     true,
                 );
@@ -3116,7 +3116,7 @@ impl Launcher {
                     mx + 20.0,
                     my + 16.0,
                     my3_text(),
-                    "Create New Folder",
+                    "新建文件夹",
                 );
                 let loc = if self.catalog.fm_current_dir.is_empty() {
                     "/".to_owned()
@@ -3135,9 +3135,9 @@ impl Launcher {
                     my + 68.0,
                     mw - 40.0,
                     48.0,
-                    "FOLDER NAME",
+                    "文件夹名",
                     &self.catalog.fm_input_text,
-                    "Enter folder name",
+                    "输入文件夹名",
                     self.catalog.editing == Some("fm_new_folder"),
                 );
                 self.targets.push((field_r, Action::Field("fm_new_folder")));
@@ -3146,7 +3146,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [mx + 20.0, my + mh - 52.0, bw, 38.0],
-                    "Cancel",
+                    "取消",
                     Action::FmCloseModal,
                     false,
                 );
@@ -3154,7 +3154,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [mx + 32.0 + bw, my + mh - 52.0, bw, 38.0],
-                    "Create Folder",
+                    "新建文件夹",
                     Action::FmSubmitNewFolder,
                     true,
                 );
@@ -3186,7 +3186,7 @@ impl Launcher {
                 );
 
                 let meta_summary = format!(
-                    "Path: /{}  •  Kind: {}  •  Size: {} ({} bytes)  •  Modified: {}",
+                    "路径：/{} • 类型：{} • 大小：{}（{} 字节）• 修改时间：{}",
                     details.rel_path,
                     details.kind_label,
                     crate::ha_launcher::catalog::format_file_size(details.size_bytes),
@@ -3222,7 +3222,7 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         [mx + 18.0, btn_y, bw, 34.0],
-                        "Rename",
+                        "重命名",
                         Action::FmOpenRename(entry_idx),
                         false,
                     );
@@ -3230,7 +3230,7 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         [mx + 24.0 + bw, btn_y, bw, 34.0],
-                        "Export",
+                        "导出",
                         Action::FmExportSingle(entry_idx),
                         false,
                     );
@@ -3238,7 +3238,7 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         [mx + 30.0 + bw * 2.0, btn_y, bw, 34.0],
-                        "Delete",
+                        "删除",
                         Action::FmRequestDeleteSingle(entry_idx),
                         false,
                     );
@@ -3246,7 +3246,7 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         [mx + 36.0 + bw * 3.0, btn_y, bw, 34.0],
-                        "Done",
+                        "完成",
                         Action::FmCloseModal,
                         true,
                     );
@@ -3255,7 +3255,7 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         [mx + mw - 128.0, btn_y, 110.0, 34.0],
-                        "Close",
+                        "关闭",
                         Action::FmCloseModal,
                         true,
                     );
@@ -3423,7 +3423,7 @@ impl Launcher {
                 inner_x,
                 cy,
                 my3_accent(),
-                "About Project",
+                "关于项目",
             );
         }
         cy += 22.0;
@@ -3444,7 +3444,7 @@ impl Launcher {
                     inner_x,
                     cy,
                     my3_accent(),
-                    "Screenshots",
+                    "截图",
                 );
             }
             cy += 22.0;
@@ -3490,7 +3490,7 @@ impl Launcher {
                 inner_x,
                 cy,
                 my3_accent(),
-                "Available Versions",
+                "可用版本",
             );
         }
         cy += 24.0;
@@ -3525,7 +3525,7 @@ impl Launcher {
                     },
                 );
                 let ver_title = format!(
-                    "{}v{}  •  MC {}  ({})",
+                    "{}v{} • MC {}（{}）",
                     if selected { "● " } else { "○ " },
                     ver.number,
                     ver.game_versions.first().map_or("26.3", String::as_str),
@@ -3559,7 +3559,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             [mx + 18.0, my + mh - 48.0, 108.0, 38.0],
-            "Close",
+            "关闭",
             Action::CloseProjectModal,
             false,
         );
@@ -3613,7 +3613,7 @@ impl Launcher {
             mx + 64.0,
             my + 13.0,
             my3_text(),
-            "Diagnostics & Runtime Health Summary",
+            "诊断与运行状况摘要",
         );
         ui.text(
             Face::Regular,
@@ -3621,7 +3621,7 @@ impl Launcher {
             mx + 64.0,
             my + 33.0,
             my3_muted(),
-            "Live renderer pipeline, profile state, error log & telemetry status",
+            "实时渲染管线、配置状态、错误日志与数据状态",
         );
 
         ui.rounded(mx + 16.0, my + 58.0, mw - 32.0, 1.0, 0.0, my3_border());
@@ -3635,31 +3635,31 @@ impl Launcher {
         let card2_y = card1_y + 52.0;
 
         let gpu_txt = format!(
-            "{}  •  {}% Scale",
+            "{} • {}% 缩放",
             c.renderer.label(),
             c.game_render_scale(&self.home).percent()
         );
         let prof_txt = format!(
-            "Profile {}  •  UI {}  •  {}",
+            "配置 {} • 界面 {} • {}",
             c.profile + 1,
             c.ui_scale_label(),
             c.input_host.label()
         );
         let anim_txt = format!(
-            "Launcher Anim: {}  •  Game Anim: {}",
+            "启动器动画：{} • 游戏动画：{}",
             if c.disable_launcher_animations {
-                "OFF"
+                "关"
             } else {
-                "ON"
+                "开"
             },
             if c.disable_game_animations {
-                "OFF"
+                "关"
             } else {
-                "ON"
+                "开"
             }
         );
         let perf_txt = format!(
-            "SuperPerf: {}  •  FastUpload: {}  •  GPU Profile: {}",
+            "超级性能：{} • 快速上传：{} • GPU 配置：{}",
             if c.super_perf_mode { "ON" } else { "OFF" },
             if c.fast_chunk_upload { "ON" } else { "OFF" },
             if c.device.gpu_profile { "ON" } else { "OFF" }
@@ -3668,14 +3668,14 @@ impl Launcher {
         for (r_idx, (title, val, x_off, y_pos)) in [
             ("GRAPHICS & DISPLAY PIPELINE", gpu_txt.as_str(), gx, card1_y),
             (
-                "ACTIVE PROFILE & INPUT HOST",
+                "当前配置与输入宿主",
                 prof_txt.as_str(),
                 gx + half_w + 10.0,
                 card1_y,
             ),
             ("ANIMATION & MOTION STATE", anim_txt.as_str(), gx, card2_y),
             (
-                "PERFORMANCE & UPLOAD BOOST",
+                "性能与上传提升",
                 perf_txt.as_str(),
                 gx + half_w + 10.0,
                 card2_y,
@@ -3726,7 +3726,7 @@ impl Launcher {
             gx + 12.0,
             log_y + 6.0,
             my3_accent(),
-            "DIAGNOSTICS SUMMARY & LAST HANDLED ERROR",
+            "诊断摘要与最后处理的错误",
         );
         let fit_sum = ui.fit_text(Face::Regular, 11.0, &summary_str, gw - 24.0);
         ui.text(
@@ -3759,7 +3759,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             [gx, btn_y, bw3, 36.0],
-            "Close",
+            "关闭",
             Action::CloseDiagnosticsSummary,
             false,
         );
@@ -3767,7 +3767,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             [gx + bw3 + 8.0, btn_y, bw3, 36.0],
-            "Open Reports",
+            "打开报告",
             Action::OpenReportsFolder,
             false,
         );
@@ -3775,7 +3775,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             [gx + (bw3 + 8.0) * 2.0, btn_y, bw3, 36.0],
-            "Export ZIP",
+            "导出 ZIP",
             Action::ExportDiagnostics,
             true,
         );
@@ -3802,44 +3802,44 @@ impl Launcher {
                 content_x,
                 62.0 + slide_y,
                 my3_text(),
-                "Settings",
+                "设置",
             );
 
             let cards: [(Icon, &str, &str, Action); 6] = [
                 (
                     Icon::Monitor,
-                    "Video Settings",
-                    "Rendering, resolution and performance",
+                    "视频设置",
+                    "渲染、分辨率与性能",
                     Action::SettingsCat(SettingsCategory::Video),
                 ),
                 (
                     Icon::Gear,
-                    "Launcher Settings",
-                    "Theme customization, profiles, DPI scale & preferences",
+                    "启动器设置",
+                    "主题自定义、配置、DPI 缩放与偏好",
                     Action::SettingsCat(SettingsCategory::Launcher),
                 ),
                 (
                     Icon::Gamepad,
-                    "Controls",
-                    "HUD touch layout, buttons, sensitivity and profiles",
+                    "控制",
+                    "HUD 触控布局、按钮、灵敏度与配置",
                     Action::SettingsCat(SettingsCategory::Controls),
                 ),
                 (
                     Icon::Flask,
-                    "Experimental Stuff",
-                    "Unstable features. We put the weird shit here.",
+                    "实验性功能",
+                    "不稳定功能。怪东西都放这。",
                     Action::SettingsCat(SettingsCategory::Experimental),
                 ),
                 (
                     Icon::Terminal,
-                    "Diagnostics",
-                    "Logs, device info and troubleshooting",
+                    "诊断",
+                    "日志、设备信息与故障排查",
                     Action::SettingsCat(SettingsCategory::Diagnostics),
                 ),
                 (
                     Icon::MicrosoftGrid,
-                    "Account",
-                    "Microsoft and Xbox sign-in",
+                    "账户",
+                    "微软与 Xbox 登录",
                     Action::Account,
                 ),
             ];
@@ -3922,7 +3922,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             [content_x, header_y, 88.0, 32.0],
-            "← Back",
+            "← 返回",
             Action::SettingsCat(back_cat),
             false,
         );
@@ -3986,18 +3986,18 @@ impl Launcher {
 
                 let mut rows = vec![
                     (
-                        "DISPLAY, RESOLUTION & RENDERER PIPELINE",
-                        "Hardware GPU backend, 3D resolution scale & display geometry",
+                        "显示、分辨率与渲染管线",
+                        "硬件 GPU 后端、3D 分辨率倍率与显示几何",
                         SettingControl::SectionHeader(c.renderer.label(), Icon::Monitor),
                     ),
                     (
-                        "Rendering backend (Vulkan / GLES)",
-                        "Hardware GPU driver pipeline used when launching Minecraft",
+                        "渲染后端（Vulkan / GLES）",
+                        "启动 Minecraft 时使用的硬件 GPU 驱动管线",
                         SettingControl::Button(&renderer_str, Action::Renderer, true),
                     ),
                     (
-                        "Client resolution scale",
-                        "3D framebuffer resolution percentage (also adjustable live in-game via Floating Menu)",
+                        "客户端分辨率倍率",
+                        "3D 帧缓冲分辨率百分比（也可在游戏内通过悬浮菜单实时调整）",
                         if self.catalog.editing == Some("render_scale") {
                             SettingControl::TextField {
                                 label: "SCALE %",
@@ -4016,13 +4016,13 @@ impl Launcher {
                         },
                     ),
                     (
-                        "IN-GAME GRAPHICS, DISTANCES & MOTION",
-                        "Chunk visibility, simulation radius, FOV, framerate & animation controls",
+                        "游戏内画质、距离与动态",
+                        "区块可见距离、模拟范围、视野、帧率与动画控制",
                         SettingControl::SectionHeader("Minecraft Video", Icon::Shaders),
                     ),
                     (
-                        "Render Distance",
-                        "Visible chunk radius (6–8 chunks recommended on Mali-G52 with shaders)",
+                        "渲染距离",
+                        "可见区块半径（Mali-G52 搭配光影建议 6–8 区块）",
                         SettingControl::Slider {
                             value_label: &rd_str,
                             fraction: rd_frac,
@@ -4031,8 +4031,8 @@ impl Launcher {
                         },
                     ),
                     (
-                        "Simulation Distance",
-                        "Active entity and block-tick radius around the player",
+                        "模拟距离",
+                        "玩家周围活跃实体与方块刻的范围",
                         SettingControl::Slider {
                             value_label: &sd_str,
                             fraction: sd_frac,
@@ -4041,8 +4041,8 @@ impl Launcher {
                         },
                     ),
                     (
-                        "Field of View (FOV)",
-                        "Horizontal camera view angle in degrees",
+                        "视野（FOV）",
+                        "水平视角（度）",
                         SettingControl::Slider {
                             value_label: &fov_str,
                             fraction: fov_frac,
@@ -4051,28 +4051,28 @@ impl Launcher {
                         },
                     ),
                     (
-                        "Graphics Quality Preset",
-                        "Cycle between Fast, Fancy and Fabulous rendering modes",
+                        "画质预设",
+                        "在流畅、精细与极致画质间切换",
                         SettingControl::Button(&preset_str, Action::CycleGraphicsPreset, false),
                     ),
                     (
-                        "Max Framerate Ceiling",
-                        "Cap gameplay FPS to save power or unlock for high-refresh displays",
+                        "帧率上限",
+                        "限制游戏帧率以省电，或解锁给高刷屏",
                         SettingControl::Button(&fps_str, Action::CycleMaxFps, false),
                     ),
                     (
-                        "Vertical Sync & Cloud Rendering",
-                        "Tap switch to toggle VSync, or cycle Clouds in in-game video options",
+                        "垂直同步与云渲染",
+                        "点按开关可切换垂直同步，或在游戏内视频选项中切换云",
                         SettingControl::Toggle(opts.vsync, Action::ToggleVsync),
                     ),
                     (
-                        "Menu Background Blur",
-                        "Cached zero-lag backdrop blur when opening inventory or pause menus",
+                        "菜单背景模糊",
+                        "打开物品栏或暂停菜单时使用缓存的零延迟背景模糊",
                         SettingControl::Toggle(opts.menu_blur > 0, Action::ToggleMenuBlur),
                     ),
                     (
-                        "Disable In-Game Animations",
-                        "Turn off animated block textures, chunk fade, hand bobbing & UI transitions completely",
+                        "关闭游戏内动画",
+                        "彻底关闭动态方块贴图、区块淡入、手部摇晃与界面过渡",
                         SettingControl::Toggle(game_anim_off, Action::ToggleGameAnimations),
                     ),
                 ];
@@ -4133,13 +4133,13 @@ impl Launcher {
 
                 let rows: [(&str, &str, SettingControl<'_>); 11] = [
                     (
-                        "APPEARANCE, DPI SCALING & MOTION",
-                        "Material 3 Expressive theme studio, adaptive phone DPI scaling & animation toggles",
+                        "外观、DPI 缩放与动效",
+                        "Material 3 Expressive 主题工作室、自适应手机 DPI 缩放与动画开关",
                         SettingControl::SectionHeader(c.theme.preset.label(), Icon::Settings),
                     ),
                     (
-                        "Theme",
-                        "Preset themes, custom solid/accent colors, multi-stop gradients & light/dark mode",
+                        "主题",
+                        "预设主题、自定义纯色与强调色、多色标渐变及明暗模式",
                         SettingControl::Button(
                             &theme_str,
                             Action::SettingsCat(SettingsCategory::Theme),
@@ -4147,51 +4147,51 @@ impl Launcher {
                         ),
                     ),
                     (
-                        "Launcher UI scale (Phone DPI)",
-                        "Adapts launcher cards, text and buttons to your screen DPI",
+                        "启动器界面缩放（手机 DPI）",
+                        "让启动器卡片、文字和按钮适配你的屏幕 DPI",
                         SettingControl::Button(&ui_scale_str, Action::UiScale, false),
                     ),
                     (
-                        "Disable Launcher Animations",
-                        "Turn off page transitions, nav rail slides, shimmer & modal animations in launcher",
+                        "关闭启动器动画",
+                        "关闭启动器的页面过渡、导航栏滑动、闪光与弹窗动画",
                         SettingControl::Toggle(
                             c.disable_launcher_animations,
                             Action::ToggleLauncherAnimations,
                         ),
                     ),
                     (
-                        "Disable In-Game Animations",
-                        "Turn off animated block textures, chunk fade, view bobbing & HUD animations in-game",
+                        "关闭游戏内动画",
+                        "关闭游戏内的动态方块贴图、区块淡入、视觉摇晃与 HUD 动画",
                         SettingControl::Toggle(game_anim_off, Action::ToggleGameAnimations),
                     ),
                     (
-                        "PROFILES, WORKER THREADS & STORAGE",
-                        "Isolated game profiles, input mode, CPU worker threads & game folders",
+                        "配置、线程与存储",
+                        "独立的游戏配置、输入模式、CPU 线程与游戏文件夹",
                         SettingControl::SectionHeader(&profile_str, Icon::Folder),
                     ),
                     (
-                        "Active game profile",
-                        "Each profile isolates its own worlds, mods and options",
+                        "当前游戏配置",
+                        "每个配置拥有独立的世界、模组与选项",
                         SettingControl::Button(&profile_str, Action::Profile, false),
                     ),
                     (
-                        "Open directly in the game",
-                        "Start in the selected instance. H > Launcher and the pause menu can still open the launcher",
+                        "直接在游戏中打开",
+                        "在所选实例中启动。H > 启动器及暂停菜单仍可打开启动器",
                         SettingControl::Toggle(c.open_directly, Action::ToggleOpenDirectly),
                     ),
                     (
-                        "Input host mode",
-                        "Switch between touchscreen HUD and physical mouse/keyboard",
+                        "输入宿主模式",
+                        "在触屏 HUD 与物理鼠标键盘间切换",
                         SettingControl::Button(&input_str, Action::InputHost, false),
                     ),
                     (
-                        "Chunk worker thread ceiling",
-                        "Background worldgen and chunk meshing worker limit",
+                        "区块线程上限",
+                        "后台世界生成与区块网格化线程上限",
                         SettingControl::Button(&worker_str, Action::WorkerLimit, false),
                     ),
                     (
-                        "Open game & world folders",
-                        "Manage saves, resource packs and mods in Android Files",
+                        "打开游戏与世界文件夹",
+                        "在安卓文件中管理存档、资源包与模组",
                         SettingControl::Button("Open Files", Action::GameFiles, false),
                     ),
                 ];
@@ -4302,7 +4302,7 @@ impl Launcher {
                         9.5,
                         [inner_x + 12.0, inner_y + 12.0, 42.0, 20.0],
                         resolved.accent,
-                        "LIVE",
+                        "实时",
                     );
                     let p_title = format!(
                         "{} • {} • {}",
@@ -4321,7 +4321,7 @@ impl Launcher {
                         &fit_pt,
                     );
                     let p_sub = format!(
-                        "Accent {}  •  Background {}",
+                        "强调色 {} • 背景 {}",
                         theme_cfg.custom_accent_hex,
                         if resolved.is_gradient {
                             format!(
@@ -4349,7 +4349,7 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         reset_r,
-                        "Reset Default",
+                        "恢复默认",
                         Action::ResetTheme,
                         false,
                     );
@@ -4382,12 +4382,12 @@ impl Launcher {
                     }
                     for (i, (lbl, bmode, active)) in [
                         (
-                            "Solid BG",
+                            "纯色背景",
                             BackgroundMode::Solid,
                             theme_cfg.background_mode == BackgroundMode::Solid,
                         ),
                         (
-                            "Gradient BG",
+                            "渐变背景",
                             BackgroundMode::Gradient,
                             theme_cfg.background_mode == BackgroundMode::Gradient,
                         ),
@@ -4422,7 +4422,7 @@ impl Launcher {
                     content_x,
                     cy,
                     my3_accent(),
-                    "PRESET THEMES",
+                    "预设主题",
                 );
                 cy += 22.0;
                 let p_cols = if compact { 2 } else { 4 };
@@ -4517,7 +4517,7 @@ impl Launcher {
                     content_x,
                     cy,
                     my3_accent(),
-                    "CUSTOM ACCENT COLOR",
+                    "自定义强调色",
                 );
                 cy += 22.0;
                 if cy + 52.0 >= list_top && cy <= list_bottom {
@@ -4555,7 +4555,7 @@ impl Launcher {
                         cy + 5.0,
                         114.0,
                         40.0,
-                        "ACCENT HEX",
+                        "强调色十六进制",
                         &theme_cfg.custom_accent_hex,
                         "#9A7BFF",
                         self.catalog.editing == Some("theme_accent"),
@@ -4575,7 +4575,7 @@ impl Launcher {
                     content_x,
                     cy,
                     my3_accent(),
-                    "CUSTOM SOLID BACKGROUND & SURFACE COLORS",
+                    "自定义纯色背景与表面颜色",
                 );
                 cy += 22.0;
                 if cy + 52.0 >= list_top && cy <= list_bottom {
@@ -4615,7 +4615,7 @@ impl Launcher {
                         cy + 5.0,
                         108.0,
                         40.0,
-                        "BG HEX",
+                        "背景十六进制",
                         &theme_cfg.custom_bg_hex,
                         "#13111C",
                         self.catalog.editing == Some("theme_bg"),
@@ -4631,7 +4631,7 @@ impl Launcher {
                         cy + 5.0,
                         108.0,
                         40.0,
-                        "CARD HEX",
+                        "卡片十六进制",
                         &theme_cfg.custom_surface_hex,
                         "#1D192B",
                         self.catalog.editing == Some("theme_surface"),
@@ -4651,7 +4651,7 @@ impl Launcher {
                     content_x,
                     cy,
                     my3_accent(),
-                    "CUSTOM GRADIENT DIRECTION & COLOR STOPS",
+                    "自定义渐变方向与色标",
                 );
                 cy += 22.0;
                 if cy + 44.0 >= list_top && cy <= list_bottom {
@@ -4678,21 +4678,21 @@ impl Launcher {
                     let stop_w = ((content_w - 36.0) / 3.0).max(80.0);
                     for (i, (lbl, hex_val, field_name)) in [
                         (
-                            "Stop 1",
+                            "色标 1",
                             theme_cfg.gradient_start_hex.as_str(),
                             "theme_grad_start",
                         ),
                         (
                             if theme_cfg.use_three_stops {
-                                "Mid Stop"
+                                "中间色标"
                             } else {
-                                "Mid (Off)"
+                                "中间（关）"
                             },
                             theme_cfg.gradient_mid_hex.as_str(),
                             "theme_grad_mid",
                         ),
                         (
-                            "End Stop",
+                            "末端色标",
                             theme_cfg.gradient_end_hex.as_str(),
                             "theme_grad_end",
                         ),
@@ -4726,9 +4726,9 @@ impl Launcher {
                         &mut self.targets,
                         three_r,
                         if theme_cfg.use_three_stops {
-                            "3-Stop Gradient: Enabled"
+                            "三色渐变：已启用"
                         } else {
-                            "2-Stop Gradient (Tap for 3)"
+                            "两色渐变（点击变三色）"
                         },
                         Action::ToggleGradientThreeStops,
                         theme_cfg.use_three_stops,
@@ -4737,7 +4737,7 @@ impl Launcher {
                         .push((three_r, Action::ToggleGradientThreeStops));
 
                     let mid_lbl = format!(
-                        "Mid Stop Position: {:.0}%",
+                        "中间色标位置：{:.0}%",
                         theme_cfg.gradient_mid_pos * 100.0
                     );
                     let mid_r = [content_x + half + 8.0, cy, half, 38.0];
@@ -4768,17 +4768,17 @@ impl Launcher {
                 let sys_presets =
                     crate::ha_launcher::client::touch::Settings::list_presets(&game_home, style);
                 let preset_label = format!(
-                    "{} ({} presets) v",
+                    "{}（{} 个预设）v",
                     touch_cfg.preset_name,
                     sys_presets.len()
                 );
                 let preset_sub = format!(
-                    "{}  •  controls/{}/{}.json{}",
+                    "{} • controls/{}/{}.json{}",
                     touch_cfg.preset_description,
                     style.storage_subdir(),
                     touch_cfg.preset_id,
                     if touch_cfg.is_default_preset() {
-                        " (Protected Default)"
+                        "（受保护的默认）"
                     } else {
                         ""
                     }
@@ -4786,10 +4786,10 @@ impl Launcher {
                 let editor_title = format!("{} Control Editor", sys_name);
                 let editor_sub = match style {
                     crate::ha_launcher::client::touch::ControlStyle::Mcpe => {
-                        "Customize MCPE controls with exact Minecraft sprites, size, opacity & alignment"
+                        "用原版 Minecraft 贴图精确自定义 MCPE 控制的大小、透明度与对齐"
                     }
                     crate::ha_launcher::client::touch::ControlStyle::GoyControl => {
-                        "Customize GoyControl buttons, custom keys, toggle, swipe & pass-through"
+                        "自定义 GoyControl 按钮、自定义键、开关、滑动与穿透"
                     }
                 };
                 let preset_row_title = format!("{} Preset Selector", sys_name);
@@ -4797,32 +4797,32 @@ impl Launcher {
                 let copy_btn_label = if self.catalog.editing == Some("profile_name")
                     && self.catalog.config.preset_edit_mode == "copy"
                 {
-                    "Typing Name..."
+                    "正在输入名称…"
                 } else if self.catalog.editing == Some("profile_desc")
                     && self.catalog.config.preset_edit_mode == "copy"
                 {
-                    "Typing Desc..."
+                    "正在输入说明…"
                 } else {
-                    "Copy Preset"
+                    "复制预设"
                 };
                 let edit_meta_title = format!("Edit {} Preset Name & Description", sys_name);
                 let edit_meta_sub = if touch_cfg.is_default_preset() {
-                    "Default layout is protected and cannot be renamed or overwritten; use Copy Preset"
+                    "默认布局受保护，无法重命名或覆盖；请使用“复制预设”"
                 } else {
-                    "Pencil / Edit: rename or update description of the selected user preset"
+                    "铅笔 / 编辑：重命名或更新所选用户预设的说明"
                 };
                 let edit_meta_btn = if touch_cfg.is_default_preset() {
-                    "Protected"
+                    "受保护"
                 } else if self.catalog.editing == Some("profile_name")
                     && self.catalog.config.preset_edit_mode == "edit"
                 {
-                    "Typing Name..."
+                    "正在输入名称…"
                 } else if self.catalog.editing == Some("profile_desc")
                     && self.catalog.config.preset_edit_mode == "edit"
                 {
-                    "Typing Desc..."
+                    "正在输入说明…"
                 } else {
-                    "Edit (Pencil)"
+                    "编辑（铅笔）"
                 };
 
                 let mouse_sens = format!("{:.0}%", opts.sensitivity * 200.0);
@@ -4843,15 +4843,15 @@ impl Launcher {
 
                 let rows: [(&str, &str, SettingControl<'_>); 27] = [
                     (
-                        "LAYOUT EDITOR & PRESET PROFILES",
-                        "Visual HUD canvas editor, multi-profile switcher, duplication & JSON export",
+                        "布局编辑器与预设配置",
+                        "可视化 HUD 画布编辑器、多配置切换、复制与 JSON 导出",
                         SettingControl::SectionHeader(sys_name, Icon::MenuEquals),
                     ),
                     (
                         &editor_title,
                         editor_sub,
                         SettingControl::Button(
-                            "Customize Controls",
+                            "自定义控制",
                             Action::OpenControlEditor,
                             true,
                         ),
@@ -4863,7 +4863,7 @@ impl Launcher {
                     ),
                     (
                         &copy_title,
-                        "Duplicate selected layout into a new independent preset with custom name & description",
+                        "把所选布局复制为新的独立预设，可自定义名称与说明",
                         if self.catalog.editing == Some("profile_name") {
                             SettingControl::TextField {
                                 label: "PRESET NAME",
@@ -4896,18 +4896,18 @@ impl Launcher {
                         },
                     ),
                     (
-                        "Export Active Control Preset",
-                        "Export current layout JSON to Sunrise Reports & controls folder",
+                        "导出当前控制预设",
+                        "把当前布局 JSON 导出到 Sunrise 报告与控制文件夹",
                         SettingControl::Button("Export JSON", Action::ExportControlProfile, false),
                     ),
                     (
-                        "CAMERA LOOK & AIMING SENSITIVITY",
-                        "Touch swipe responsiveness, 3D look multiplier, Y-axis inversion & crosshair mode",
+                        "视角与瞄准灵敏度",
+                        "触控滑动响应、3D 视角倍率、Y 轴反转与准星模式",
                         SettingControl::SectionHeader("CAMERA", Icon::Shaders),
                     ),
                     (
-                        "Sensitivity (Touch Look Speed)",
-                        "Direct finger drag camera rotation speed multiplier",
+                        "灵敏度（触控视角速度）",
+                        "手指直接拖动时视角旋转速度倍率",
                         SettingControl::Slider {
                             value_label: &touch_sens,
                             fraction: touch_sens_frac,
@@ -4916,8 +4916,8 @@ impl Launcher {
                         },
                     ),
                     (
-                        "3D Camera Base Sensitivity",
-                        "Base in-game 3D look sensitivity stored in options.txt",
+                        "3D 视角基础灵敏度",
+                        "保存在 options.txt 中的游戏内 3D 视角基础灵敏度",
                         SettingControl::Slider {
                             value_label: &mouse_sens,
                             fraction: mouse_sens_frac,
@@ -4926,23 +4926,23 @@ impl Launcher {
                         },
                     ),
                     (
-                        "Invert Y-Axis",
-                        "Inverts vertical camera look direction for touch and mouse",
+                        "反转 Y 轴",
+                        "反转触控与鼠标的垂直视角方向",
                         SettingControl::Toggle(invert_y_active, Action::ToggleInvertY),
                     ),
                     (
-                        "Split Touch (Aim & Look)",
-                        "Separates aiming and camera look with center crosshair",
+                        "分离触控（瞄准与视角）",
+                        "用中心准星把瞄准与视角分开",
                         SettingControl::Toggle(touch_cfg.crosshair(), Action::ToggleSplitControls),
                     ),
                     (
-                        "MOVEMENT, HUD SCALE & ERGONOMICS",
-                        "On-screen button scale, thumbstick vs D-Pad, active touch zone & haptics",
+                        "移动、HUD 缩放与人机工学",
+                        "屏幕按钮缩放、摇杆与方向键、有效触控区与振动",
                         SettingControl::SectionHeader("ERGONOMICS", Icon::Settings),
                     ),
                     (
-                        "HUD Button Scale",
-                        "Global size multiplier for on-screen touch buttons",
+                        "HUD 按钮缩放",
+                        "屏幕触控按钮的全局大小倍率",
                         SettingControl::Slider {
                             value_label: &btn_scale,
                             fraction: btn_scale_frac,
@@ -4951,72 +4951,72 @@ impl Launcher {
                         },
                     ),
                     (
-                        "Movement Control Scheme",
-                        "Switch between classic D-Pad buttons and analog thumb joystick",
+                        "移动控制方案",
+                        "在经典方向键与模拟摇杆间切换",
                         SettingControl::Button(scheme_str, Action::ToggleControlScheme, false),
                     ),
                     (
-                        "Joystick Active Touch Zone",
-                        "Choose Follow Finger, Mid-Bottom Left, Right Side, or Fixed origin",
+                        "摇杆有效触控区",
+                        "选择跟随手指、左下中部、右侧或固定原点",
                         SettingControl::Button(zone_str, Action::CycleJoystickZone, false),
                     ),
                     (
-                        "Left-Handed HUD Mirroring",
-                        "Mirrors movement controls to the right side of the screen",
+                        "左手 HUD 镜像",
+                        "把移动控制镜像到屏幕右侧",
                         SettingControl::Toggle(touch_cfg.left_handed, Action::ToggleLeftHanded),
                     ),
                     (
-                        "Toggle Sprint Mode",
-                        "Latch sprint on a single tap instead of holding the sprint button",
+                        "切换疾跑模式",
+                        "轻点一次即可保持疾跑，无需长按疾跑键",
                         SettingControl::Toggle(sprint_latch_active, Action::ToggleSprintLatch),
                     ),
                     (
-                        "Inventory Walk Controls",
-                        "Keep movement controls active while inventory or chest screens are open",
+                        "物品栏移动控制",
+                        "打开物品栏或箱子界面时保持移动控制可用",
                         SettingControl::Toggle(
                             touch_cfg.inventory_controls,
                             Action::ToggleInventoryControls,
                         ),
                     ),
                     (
-                        "Auto-Jump",
-                        "Automatically jump when walking up 1-block terrain steps",
+                        "自动跳跃",
+                        "走上 1 格高的台阶时自动跳跃",
                         SettingControl::Toggle(opts.auto_jump, Action::ToggleAutoJump),
                     ),
                     (
-                        "Control Hub Button",
-                        "Show the top-left control menu button",
+                        "控制中心按钮",
+                        "显示左上角控制菜单按钮",
                         SettingControl::Toggle(
                             touch_cfg.show_control_hub,
                             Action::ToggleControlHub,
                         ),
                     ),
                     (
-                        "UI Vibration",
-                        "Vibration when pressing interface buttons",
+                        "界面振动",
+                        "按下界面按钮时振动",
                         SettingControl::Toggle(touch_cfg.ui_vibrate, Action::ToggleTouchUiVibrate),
                     ),
                     (
-                        "Gameplay Vibration",
-                        "Vibration for damage and block breaking",
+                        "游戏振动",
+                        "受到伤害与破坏方块时振动",
                         SettingControl::Toggle(touch_cfg.vibrate, Action::ToggleTouchVibrate),
                     ),
                     (
-                        "VIRTUAL MOUSE & GYROSCOPE MOTION",
-                        "Windows 11 menu cursor scaling and motion-assisted gyroscope aiming",
+                        "虚拟鼠标与陀螺仪动态",
+                        "Windows 11 菜单光标缩放与动效辅助的陀螺仪瞄准",
                         SettingControl::SectionHeader("POINTER & GYRO", Icon::Play),
                     ),
                     (
-                        "Authoritative Virtual Mouse",
-                        "Enable virtual mouse pointer in menus and on-demand in GoyControl",
+                        "权威虚拟鼠标",
+                        "在菜单中启用虚拟鼠标指针，GoyControl 中按需启用",
                         SettingControl::Toggle(
                             touch_cfg.virtual_mouse_enabled,
                             Action::ToggleVirtualMouseEnabled,
                         ),
                     ),
                     (
-                        "Virtual Cursor Scale",
-                        "Adjust size of the Windows 11 virtual mouse arrow in menus",
+                        "虚拟光标缩放",
+                        "调整菜单中 Windows 11 虚拟鼠标箭头的大小",
                         SettingControl::Slider {
                             value_label: &ptr_size,
                             fraction: ptr_size_frac,
@@ -5025,13 +5025,13 @@ impl Launcher {
                         },
                     ),
                     (
-                        "Gyroscope Aiming",
-                        "Tilt your phone for fine bow and crosshair aiming adjustments",
+                        "陀螺仪瞄准",
+                        "倾斜手机以微调弓箭与准星瞄准",
                         SettingControl::Toggle(touch_cfg.gyroscope, Action::ToggleGyro),
                     ),
                     (
-                        "Gyroscope Sensitivity",
-                        "Fine-tune motion tilt speed when Gyroscope Aiming is enabled",
+                        "陀螺仪灵敏度",
+                        "启用陀螺仪瞄准时微调倾斜速度",
                         SettingControl::Slider {
                             value_label: &gyro_sens,
                             fraction: gyro_sens_frac,
@@ -5054,9 +5054,9 @@ impl Launcher {
                     let half_w = (content_w - 10.0) * 0.5;
                     for (i, (title, sub, badge, selected, action)) in [
                         (
-                            "MCPE (Default)",
-                            "Vanilla touch sprites, D-Pad & thumbstick",
-                            "CLASSIC HUD",
+                            "MCPE（默认）",
+                            "原版触控贴图、方向键与摇杆",
+                            "经典 HUD",
                             is_mcpe,
                             Action::SelectControlMode(
                                 crate::ha_launcher::client::touch::ControlStyle::Mcpe,
@@ -5064,8 +5064,8 @@ impl Launcher {
                         ),
                         (
                             "GoyControl",
-                            "Custom multi-bind HUD, macros & pass-through",
-                            "PRO OVERLAY",
+                            "自定义多键位 HUD、宏与穿透",
+                            "专业悬浮层",
                             is_goy,
                             Action::SelectControlMode(
                                 crate::ha_launcher::client::touch::ControlStyle::GoyControl,
@@ -5195,54 +5195,54 @@ impl Launcher {
                 self.list_view = Some([list_top, list_bottom, max_scroll]);
 
                 let active_mode_badge = if c.super_perf_mode {
-                    "Super Perf Active"
+                    "超级性能已启用"
                 } else if c.battery_perf_mode {
-                    "Battery Saver Active"
+                    "省电模式已启用"
                 } else if c.max_fps_mode {
-                    "260 FPS Uncapped"
+                    "260 帧解锁"
                 } else {
-                    "Balanced Default"
+                    "均衡默认"
                 };
 
                 let rows: [(&str, &str, SettingControl<'_>); 8] = [
                     (
-                        "PERFORMANCE PROFILES & GPU PIPELINE",
-                        "Hardware-tuned presets for Mali-G52 / Adreno GPUs and high-refresh displays",
+                        "性能配置与 GPU 管线",
+                        "为 Mali-G52 / Adreno GPU 与高刷屏调校的预设",
                         SettingControl::SectionHeader(active_mode_badge, Icon::Flask),
                     ),
                     (
-                        "Super Performance Mode",
-                        "Aggressive chunk culling, fast clouds, minimal particles & Vulkan batching",
+                        "超级性能模式",
+                        "激进区块剔除、快速云、最少粒子与 Vulkan 批处理",
                         SettingControl::Toggle(c.super_perf_mode, Action::ToggleSuperPerf),
                     ),
                     (
-                        "Battery Performance Mode",
-                        "Caps framerate to 60 FPS with VSync and reduces background worker wakeups",
+                        "省电性能模式",
+                        "帧率限制到 60，开垂直同步，并减少后台线程唤醒",
                         SettingControl::Toggle(c.battery_perf_mode, Action::ToggleBatteryPerf),
                     ),
                     (
-                        "Max FPS Mode (Uncapped 260 FPS)",
-                        "Disables VSync, unlocks framerate ceiling and requests maximum display Hz",
+                        "最高帧率模式（解锁至 260 帧）",
+                        "关闭垂直同步，解除帧率上限并请求屏幕最高刷新率",
                         SettingControl::Toggle(c.max_fps_mode, Action::ToggleMaxFpsMode),
                     ),
                     (
-                        "LOW-LATENCY INPUT, STREAMING & SCHEDULER",
-                        "4 MiB chunk upload budget boost, GPU pass profiling & leaf culling",
+                        "低延迟输入、流式加载与调度",
+                        "4 MiB 区块上传预算提升、GPU 通道分析与树叶剔除",
                         SettingControl::SectionHeader("Engine Tuning", Icon::Gear),
                     ),
                     (
-                        "Fast Chunk Mesh Upload Boost",
-                        "Increases per-frame GPU upload budget to 4 MiB to eliminate movement stutter",
+                        "快速区块网格上传提升",
+                        "把每帧 GPU 上传预算提高到 4 MiB，消除移动卡顿",
                         SettingControl::Toggle(c.fast_chunk_upload, Action::ToggleFastChunkUpload),
                     ),
                     (
-                        "Detailed GPU Pass Profiling",
-                        "Records per-pass GPU timings in diagnostic reports (adds minor overhead)",
+                        "详细 GPU 通道分析",
+                        "在诊断报告中记录各通道 GPU 耗时（略有开销）",
                         SettingControl::Toggle(c.device.gpu_profile, Action::GpuProfile),
                     ),
                     (
-                        "Experimental Leaf Culling",
-                        "Simplifies dense foliage and changes its appearance; applies on next Play",
+                        "实验性树叶剔除",
+                        "简化密集植被并改变其外观；下次开始游戏时生效",
                         SettingControl::Toggle(
                             c.experimental_leaf_culling,
                             Action::ToggleExperimentalLeaves,
@@ -5285,45 +5285,45 @@ impl Launcher {
 
                 let has_err = self.home.join("android-error.txt").is_file();
                 let health_badge = if has_err {
-                    "Crash Log Recorded"
+                    "已记录崩溃日志"
                 } else {
-                    "Runtime Healthy"
+                    "运行正常"
                 };
 
                 let rows: [(&str, &str, SettingControl<'_>); 7] = [
                     (
-                        "RUNTIME HEALTH & CRASH DIAGNOSTICS",
-                        "Live engine summary, shader/Vulkan health check, crash logs & ZIP bundle export",
+                        "运行状况与崩溃诊断",
+                        "实时引擎摘要、光影/Vulkan 健康检查、崩溃日志与 ZIP 打包导出",
                         SettingControl::SectionHeader(health_badge, Icon::Terminal),
                     ),
                     (
-                        "Inspect logs & device summary",
-                        "Open interactive Diagnostics & Runtime Health Summary dialog",
+                        "查看日志与设备摘要",
+                        "打开交互式诊断与运行状况摘要",
                         SettingControl::Button("View Summary", Action::Logs, true),
                     ),
                     (
-                        "Export diagnostic report (.zip)",
-                        "Packages logs and device info into a local ZIP for troubleshooting",
+                        "导出诊断报告（.zip）",
+                        "把日志与设备信息打包成本地 ZIP 用于排查",
                         SettingControl::Button("Export ZIP", Action::ExportDiagnostics, false),
                     ),
                     (
-                        "FRAME TELEMETRY & WORLD STORAGE",
-                        "JSONL frame-time recorder and direct access to profile world saves",
+                        "帧数据与世界存储",
+                        "JSONL 帧时间记录器，并可直接访问配置的世界存档",
                         SettingControl::SectionHeader("Telemetry & Saves", Icon::Folder),
                     ),
                     (
-                        "Record gameplay performance",
-                        "Captures frame-time and chunk-build telemetry during Play (up to 30 min)",
+                        "记录游戏性能",
+                        "游玩期间记录帧时间与区块构建数据（最长 30 分钟）",
                         SettingControl::Toggle(c.record_performance, Action::RecordPerformance),
                     ),
                     (
-                        "Export raw performance data (.jsonl)",
-                        "Share or inspect recorded frame telemetry in Android Files",
+                        "导出原始性能数据（.jsonl）",
+                        "在安卓文件中分享或查看记录的帧数据",
                         SettingControl::Button("Export JSONL", Action::ExportPerformance, false),
                     ),
                     (
-                        "World backup & file manager",
-                        "Open worlds folder in system Files to back up or copy saves",
+                        "世界备份与文件管理",
+                        "在系统文件中打开世界文件夹以备份或复制存档",
                         SettingControl::Button("World Files", Action::WorldFiles, false),
                     ),
                 ];
@@ -5502,7 +5502,7 @@ impl Launcher {
                 self.catalog.config.save(&self.home)?;
                 self.chooser = None;
                 self.catalog.status = format!(
-                    "Launcher UI scale set to {}.",
+                    "启动器界面缩放已设为 {}。",
                     self.catalog.config.ui_scale_label()
                 );
             }
@@ -5582,9 +5582,9 @@ impl Launcher {
                 self.catalog.config.save(&self.home)?;
                 self.catalog.config.apply_experimental_to_game(&self.home);
                 self.catalog.status = if self.catalog.config.super_perf_mode {
-                    "Super Performance Mode enabled: fast chunk culling, minimal particles & Vulkan batching."
+                    "已开启超级性能模式：快速区块剔除、最少粒子与 Vulkan 批处理。"
                 } else {
-                    "Super Performance Mode disabled."
+                    "已关闭超级性能模式。"
                 }
                 .into();
             }
@@ -5600,9 +5600,9 @@ impl Launcher {
                 self.catalog.config.save(&self.home)?;
                 self.catalog.config.apply_experimental_to_game(&self.home);
                 self.catalog.status = if self.catalog.config.battery_perf_mode {
-                    "Battery Performance Mode enabled: 60 FPS cap with VSync and balanced workers."
+                    "已开启省电性能模式：60 帧上限，垂直同步与均衡线程。"
                 } else {
-                    "Battery Performance Mode disabled."
+                    "已关闭省电性能模式。"
                 }
                 .into();
             }
@@ -5614,9 +5614,9 @@ impl Launcher {
                 self.catalog.config.save(&self.home)?;
                 self.catalog.config.apply_experimental_to_game(&self.home);
                 self.catalog.status = if self.catalog.config.max_fps_mode {
-                    "Max FPS Mode enabled: 260 FPS uncapped with VSync disabled."
+                    "已开启最高帧率模式：关闭垂直同步，帧率解锁至 260。"
                 } else {
-                    "Max FPS Mode disabled."
+                    "已关闭最高帧率模式。"
                 }
                 .into();
             }
@@ -5629,9 +5629,9 @@ impl Launcher {
                 self.catalog.config.save(&self.home)?;
                 self.catalog.config.apply_experimental_to_game(&self.home);
                 self.catalog.status = if self.catalog.config.fast_chunk_upload {
-                    "Fast Chunk Mesh Upload Boost active."
+                    "快速区块网格上传提升已启用。"
                 } else {
-                    "Standard chunk mesh upload active."
+                    "已使用标准区块网格上传。"
                 }
                 .into();
             }
@@ -5643,7 +5643,7 @@ impl Launcher {
                 );
                 touch.switch_control_system(&game_home, style);
                 self.catalog.status = format!(
-                    "Control Mode set to {} (Active preset: '{}').",
+                    "控制模式已设为 {}（当前预设：'{}'）。",
                     style.label(),
                     touch.preset_name
                 );
@@ -5666,7 +5666,7 @@ impl Launcher {
                         let _ = tc.settings.save_to(&game_home.join("sunrise-touch.json"));
                     }
                     self.catalog.status = format!(
-                        "Saved {} preset '{}'.",
+                        "已保存 {} 预设 '{}'。",
                         tc.settings.control_style.label(),
                         tc.settings.preset_name
                     );
@@ -5686,7 +5686,7 @@ impl Launcher {
                 if let Some(meta) = presets.get(idx as usize) {
                     touch.select_preset(&game_home, style, &meta.id);
                     self.catalog.status = format!(
-                        "Selected {} preset '{}' ({}).",
+                        "已选择 {} 预设 '{}'（{}）。",
                         style.label(),
                         meta.name,
                         meta.description
@@ -5705,7 +5705,7 @@ impl Launcher {
                 self.catalog.editing = Some("profile_name");
                 crate::ha_launcher::platform::show(&self.catalog.config.custom_profile_name);
                 self.catalog.status = format!(
-                    "Step 1/2: Enter new {} preset name and press Enter.",
+                    "第 1/2 步：输入新的 {} 预设名称并按回车。",
                     touch.control_style.label()
                 );
             }
@@ -5716,7 +5716,7 @@ impl Launcher {
                 );
                 if touch.is_default_preset() {
                     self.catalog.status = format!(
-                        "{} Default preset is protected and cannot be renamed or overwritten. Use 'Copy Preset' to create an editable copy.",
+                        "{} 默认预设受保护，无法重命名或覆盖。用“复制预设”创建可编辑副本。",
                         touch.control_style.label()
                     );
                 } else {
@@ -5726,7 +5726,7 @@ impl Launcher {
                     self.catalog.editing = Some("profile_name");
                     crate::ha_launcher::platform::show(&self.catalog.config.custom_profile_name);
                     self.catalog.status = format!(
-                        "Step 1/2: Edit {} preset name and press Enter.",
+                        "第 1/2 步：编辑 {} 预设名称并按回车。",
                         touch.control_style.label()
                     );
                 }
@@ -5742,7 +5742,7 @@ impl Launcher {
                 self.catalog.editing = Some("profile_name");
                 crate::ha_launcher::platform::show(&self.catalog.config.custom_profile_name);
                 self.catalog.status = format!(
-                    "Step 1/2: Enter new {} preset name and press Enter.",
+                    "第 1/2 步：输入新的 {} 预设名称并按回车。",
                     touch.control_style.label()
                 );
             }
@@ -5760,7 +5760,7 @@ impl Launcher {
                             .into_owned();
                         let _ = crate::ha_launcher::platform::open_documents("reports");
                         self.catalog.status = format!(
-                            "Exported '{}' to Reports & controls/{}/{}.json.",
+                            "已导出 '{}' 到 Reports & controls/{}/{}.json。",
                             file_name,
                             touch.control_style.storage_subdir(),
                             touch.preset_id
@@ -5783,7 +5783,7 @@ impl Launcher {
                     crate::ha_launcher::document_store::ROOT,
                 );
                 self.catalog.status = format!(
-                    "Place any .json preset file in controls/{}/ and select it under {} Preset Selector.",
+                    "把任意 .json 预设文件放入 controls/{}/，然后在 {} 预设选择器中选择。",
                     touch.control_style.storage_subdir(),
                     touch.control_style.label()
                 );
@@ -5894,7 +5894,7 @@ impl Launcher {
             }
             Some(Action::GameFiles) => {
                 self.catalog.status = if crate::ha_launcher::platform::open_documents(crate::ha_launcher::document_store::ROOT) {
-                    "Game files opened. Worlds, mods, packs, shaders and reports are available here."
+                    "已打开游戏文件夹。世界、模组、资源包、光影与报告都在这里。"
                 } else { "Open system Files > Starling." }.into();
             }
             Some(Action::WorldFiles) => {
@@ -5903,7 +5903,7 @@ impl Launcher {
                     "worlds",
                 );
                 self.catalog.status = if crate::ha_launcher::platform::open_documents(&id) {
-                    "In Android Files, select a complete world folder, then Copy to a folder you choose."
+                    "在安卓文件中选择一个完整的世界文件夹，然后复制到你选定的位置。"
                 } else { "Open system Files > Starling > Worlds. Copy complete world folders while the game is closed." }.into();
             }
             Some(Action::WorkerLimit) => self.open_chooser(chooser::Kind::WorkerLimit),
@@ -5972,17 +5972,17 @@ impl Launcher {
             }
             Some(Action::Repository) => {
                 self.catalog.status = if crate::ha_launcher::platform::open_repository() {
-                    "Repository opened in browser."
+                    "已在浏览器中打开仓库。"
                 } else {
-                    "No browser available to open the repository."
+                    "没有可打开仓库的浏览器。"
                 }
                 .into();
             }
             Some(Action::Discord) => {
                 self.catalog.status = if crate::ha_launcher::platform::open_discord() {
-                    "Starling's Discord opened."
+                    "已打开 Starling 的 Discord。"
                 } else {
-                    "No app available to open Starling's Discord."
+                    "没有可打开 Starling Discord 的应用。"
                 }
                 .into();
             }
@@ -6282,7 +6282,7 @@ impl Launcher {
                 self.catalog.status = crate::ha_launcher::diagnostics::summary(&self.home);
                 if let Ok(error) = std::fs::read_to_string(self.home.join("android-error.txt")) {
                     self.catalog.status = format!(
-                        "Last handled error: {}. {}",
+                        "最后处理的错误：{}。{}",
                         crate::ha_launcher::diagnostics::redact(&error),
                         self.catalog.status
                     );
@@ -6313,7 +6313,7 @@ impl Launcher {
                 self.catalog.config.save(&self.home)?;
                 self.catalog.status = if self.catalog.config.open_directly {
                     format!(
-                        "Starling now opens directly in profile {}. Press Launcher in the H menu or the pause menu to come back.",
+                        "Starling 现在直接打开配置 {}。按 H 菜单或暂停菜单中的“启动器”可返回。",
                         self.catalog.config.profile + 1
                     )
                 } else {
@@ -6328,9 +6328,9 @@ impl Launcher {
                 );
                 self.catalog.config.save(&self.home)?;
                 self.catalog.status = if self.catalog.config.disable_launcher_animations {
-                    "Launcher animations disabled (instant page & modal transitions)."
+                    "已关闭启动器动画（页面与弹窗瞬间切换）。"
                 } else {
-                    "Launcher animations enabled."
+                    "已开启启动器动画。"
                 }
                 .into();
             }
@@ -6342,9 +6342,9 @@ impl Launcher {
                 self.catalog.config.apply_experimental_to_game(&self.home);
                 self.modify_touch_settings(|t| t.disable_game_animations = next);
                 self.catalog.status = if next {
-                    "In-game animations disabled (static textures, instant FOV/menus, no view bobbing)."
+                    "已关闭游戏内动画（静态贴图、瞬间视野与菜单、无视觉摇晃）。"
                 } else {
-                    "In-game animations enabled."
+                    "已开启游戏内动画。"
                 }
                 .into();
             }
@@ -6372,7 +6372,7 @@ impl Launcher {
                 }
                 self.catalog.config.save(&self.home)?;
                 self.catalog.status = if self.catalog.config.record_performance {
-                    "Recording starts on Play. Detailed timings add overhead. Return here to save the report."
+                    "开始游戏时开始记录。详细计时会增加开销。回到此处可保存报告。"
                 } else { "Performance recording off." }.into();
             }
             Some(Action::ExportPerformance) => {
@@ -6822,11 +6822,11 @@ impl Launcher {
         )?;
         self.catalog.refresh(&self.home);
         self.catalog.status = format!(
-            "Bundled {id} {}. Applies on Play; settings are in Options > Mods.",
+            "已内置 {id} {}。开始游戏时生效；设置位于“选项 > 模组”。",
             if enabled {
-                "disabled"
+                "已禁用"
             } else {
-                "installed & enabled"
+                "已安装并启用"
             }
         );
         Ok(())
@@ -6973,7 +6973,7 @@ impl Launcher {
                 }
                 if closed || tc.editor.is_none() {
                     self.catalog.status = format!(
-                        "Saved {} preset '{}' (controls/{}/{}.json).",
+                        "已保存 {} 预设 '{}'（controls/{}/{}.json）。",
                         tc.settings.control_style.label(),
                         tc.settings.preset_name,
                         tc.settings.control_style.storage_subdir(),

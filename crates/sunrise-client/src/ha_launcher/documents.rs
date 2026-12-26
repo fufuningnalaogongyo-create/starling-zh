@@ -476,7 +476,7 @@ fn stage(request: Request, mut input: std::fs::File, name: String) -> Result<()>
                 target,
             });
             notice(
-                "File already exists: choose Keep both, Replace or Cancel",
+                "文件已存在：请选择“都保留”、“替换”或“取消”",
                 false,
             );
         } else {
@@ -677,9 +677,9 @@ pub fn draw_ui(ui: &mut Ui<'_>) {
         y + 12.0,
         color::TEXT,
         if s.conflict.is_some() {
-            "File exists"
+            "文件已存在"
         } else {
-            "Importing file"
+            "正在导入文件"
         },
     );
     let name = ui.fit_text(Face::Regular, 16.0, &name, w - 24.0);

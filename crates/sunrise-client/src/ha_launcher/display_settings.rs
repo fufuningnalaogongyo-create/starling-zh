@@ -29,7 +29,7 @@ pub(super) fn rows<'a>(
         if let Some(title) = section {
             rows.push((
                 title,
-                "Game margins from the current window edges",
+                "游戏边距（相对当前窗口边缘）",
                 SettingControl::SectionHeader("Display", Icon::Monitor),
             ));
         }
@@ -45,7 +45,7 @@ pub(super) fn rows<'a>(
         };
         rows.push((
             option.name(),
-            "Shared with the game's Video Settings",
+            "与游戏的视频设置共享",
             control,
         ));
     }

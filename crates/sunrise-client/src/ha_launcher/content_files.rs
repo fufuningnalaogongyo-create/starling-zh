@@ -152,7 +152,7 @@ pub fn validate(
         Kind::Mods => manifest,
     } {
         return Err(format!(
-            "Archive is not a {} package (required files must be at the ZIP root)",
+            "压缩包不是 {} 包（必需文件须位于 ZIP 根目录）",
             kind.label()
         )
         .into());
@@ -176,7 +176,7 @@ pub fn copy_bounded(
         if !progress(total) {
             return Err(io::Error::new(
                 io::ErrorKind::Interrupted,
-                "Import cancelled",
+                "导入已取消",
             ));
         }
         let n = input.read(&mut buffer)?;

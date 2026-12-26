@@ -394,7 +394,7 @@ pub fn install_datapack(
             project.title,
             super::GAME,
             if everything {
-                " or any other version"
+                " 或任何其他版本"
             } else {
                 ""
             }

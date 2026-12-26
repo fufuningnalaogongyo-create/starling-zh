@@ -292,7 +292,7 @@ pub fn trust_and_capabilities(id: &str) -> Vec<String> {
     let from_v2 = p.versions.first().is_some_and(|v| v.api == index::V2_API);
     lines.push(match &p.key {
         _ if from_v2 => {
-            "Listed in the registry's signed index: the launcher checks its checksum against it"
+            "已列入注册表的签名索引：启动器会据此校验校验和"
                 .to_owned()
         }
         Some(_) => "Signed by its author: the launcher checks the signature".to_owned(),
@@ -305,7 +305,7 @@ pub fn trust_and_capabilities(id: &str) -> Vec<String> {
         if let Some(v) = p.versions.first().filter(|v| v.api != index::V2_API) {
             let pin = v.api.split('/').nth(1).unwrap_or_default();
             lines.push(format!(
-                "Built by the launcher on Sunrise {}",
+                "由启动器在 Sunrise {} 上构建",
                 &pin[..pin.len().min(7)]
             ));
         }
@@ -814,7 +814,7 @@ pub fn turn_off_revoked(index: &Index, home: &Path) -> Vec<String> {
         if let (Kind::Mod, Some(id)) = (e.kind, mod_id(&e)) {
             if java::is_enabled(home, id) && java::set_enabled(home, id, false).is_ok() {
                 out.push(format!(
-                    "{} was taken down and is off: {}",
+                    "{} 已被下架并停用：{}",
                     e.title, r.reason
                 ));
             }

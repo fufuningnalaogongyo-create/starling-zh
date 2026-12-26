@@ -677,6 +677,7 @@ impl Default for Settings {
                 row[c as usize].visible_in_menu = false;
             }
             row[Control::Attack as usize].passthrough = true;
+            row[Control::Use as usize].passthrough = true;
         }
         Self {
             input_selection: InputSelection::Auto,

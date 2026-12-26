@@ -205,7 +205,7 @@ impl Job<'_> {
         })?;
         if check.verdict == Verdict::No {
             return Err(format!(
-                "{} doesn't run in Sunrise: {}",
+                "{} 无法在 Sunrise 中运行：{}",
                 project.title, check.summary
             ));
         }
