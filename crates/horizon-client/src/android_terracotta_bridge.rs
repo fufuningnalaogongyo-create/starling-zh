@@ -96,38 +96,22 @@ fn clipboard(text: &str) {
 /// The phone's own keyboard for the room code: shown over the editor, read until Done or Enter
 /// (a hundred milliseconds at a time, off the UI thread).
 fn ask_room(current: &str) -> Option<String> {
-    use crate::ha_launcher::native_ime::{self, Key};
-    native_ime::show(current);
+    // A dialog of the activity's own, with its own editor: the keyboard's characters go there.
+    crate::android::prompt_room("输入房间号", current);
     let mut answer = None;
-    let mut last = current.to_owned();
-    // A minute is longer than typing a room code takes; the field closing (Back) ends it too, and
-    // what was typed then is what the player wanted.
+    // A minute is longer than a room code takes. -1: the dialog never came up (a desktop build).
     for _ in 0..600 {
-        let text = native_ime::text();
-        let keys = native_ime::take_keys();
-        match text {
+        match crate::android::take_room_prompt() {
             Some(text) => {
-                if keys
-                    .iter()
-                    .any(|key| matches!(key, Key::Enter | Key::Back))
-                {
-                    answer = Some(text);
-                    break;
-                }
-                last = text;
-            }
-            None => {
-                if last != current {
-                    answer = Some(last);
-                }
+                answer = Some(text);
                 break;
             }
+            None => std::thread::sleep(std::time::Duration::from_millis(100)),
         }
-        std::thread::sleep(std::time::Duration::from_millis(100));
     }
-    native_ime::hide();
-    crate::android::claim_mirror(false);
-    answer.map(|text| text.trim().to_owned())
+    answer
+        .map(|text| text.trim().to_owned())
+        .filter(|text| !text.is_empty())
 }
 
 /// Hand the pages the activity's relay. Called from `android::main`, before either page draws.

@@ -874,30 +874,46 @@ fn mirror_event(event: MirrorEvent) {
     events.push(event);
 }
 
-/// Set while the launcher's own editor (the room code) has the keyboard up. The game's frames take
-/// the editor's events every one of them (game/touch/text_mirror.rs), so without this the room
-/// field sees the keyboard come up and never a character.
-static MIRROR_CLAIMED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-/// Hands the editor's events to the launcher's own field (`true`) or back to the game.
-pub fn claim_mirror(claimed: bool) {
-    MIRROR_CLAIMED.store(claimed, std::sync::atomic::Ordering::Relaxed);
-}
-
-/// The editor's events since the last call, for whoever the editor is not claimed from.
+/// The editor's events since the last call.
 pub fn take_mirror_events() -> Vec<MirrorEvent> {
-    if MIRROR_CLAIMED.load(std::sync::atomic::Ordering::Relaxed) {
-        return Vec::new();
-    }
-    take_mirror_events_owned()
-}
-
-/// The editor's events since the last call, claimed or not: the field that claimed them reads here.
-pub fn take_mirror_events_owned() -> Vec<MirrorEvent> {
     std::mem::take(&mut *MIRROR_EVENTS.lock().unwrap_or_else(|e| e.into_inner()))
 }
 
-/// `TextMirror.onMirrorEdit`, called on the UI thread.
+/// The room code's dialog over the game (StarlingActivity.promptRoom): an editor of the
+/// activity's own, which the keyboard types into, unlike the game's editor whose events the
+/// game's frames take.
+pub fn prompt_room(title: &str, initial: &str) {
+    use jni::objects::JValue;
+    with_activity(|env, activity| {
+        let title = env.new_string(title)?;
+        let initial = env.new_string(initial)?;
+        let called = env.call_method(
+            activity,
+            "promptRoom",
+            "(Ljava/lang/String;Ljava/lang/String;)V",
+            &[JValue::Object(&title), JValue::Object(&initial)],
+        );
+        env.delete_local_ref(title)?;
+        env.delete_local_ref(initial)?;
+        called.map(drop)
+    });
+}
+
+/// What the room dialog answered: None while it is up, Some("") when cancelled, else the text.
+pub fn take_room_prompt() -> Option<String> {
+    with_activity(|env, activity| {
+        let text = env
+            .call_method(activity, "takeRoomPrompt", "()Ljava/lang/String;", &[])?
+            .l()?;
+        if text.is_null() {
+            return Ok(None);
+        }
+        Ok(Some(String::from(env.get_string(&text.into())?)))
+    })
+    .flatten()
+}
+
+/// `TextMirror.onMirrorEdit`, called on the UI thread./// `TextMirror.onMirrorEdit`, called on the UI thread.
 pub fn mirror_edit(text: String, cursor: i32, anchor: i32, generation: i32) {
     mirror_event(MirrorEvent::Edit {
         text,

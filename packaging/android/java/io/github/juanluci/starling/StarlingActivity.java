@@ -570,6 +570,99 @@ public class StarlingActivity extends NativeActivity {
         });
     }
 
+    /** The room code's dialog answer: null while it is up, "" when it was cancelled. */
+    private static volatile String roomPrompt;
+
+    /** A room dialog is up (one at a time, so a second tap does not answer for the first). */
+    private static volatile boolean roomPromptUp;
+
+    private static final Object ROOM_PROMPT = new Object();
+
+    /**
+     * The room code's field over the game, a dialog with an editor of its own: the keyboard types
+     * into that one. The game's editor (TextMirror) is the game's, and the game's frames take its
+     * events, so a field of the launcher's there never sees a character.
+     */
+    public void promptRoom(final String title, final String initial) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                synchronized (ROOM_PROMPT) {
+                    if (roomPromptUp) {
+                        return;
+                    }
+                    roomPromptUp = true;
+                    roomPrompt = null;
+                }
+                final android.widget.EditText field =
+                        new android.widget.EditText(StarlingActivity.this);
+                field.setSingleLine(true);
+                field.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                        | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                        | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+                field.setFilters(new android.text.InputFilter[] {
+                        new android.text.InputFilter.LengthFilter(24) });
+                field.setText(initial == null ? "" : initial);
+                field.setSelection(field.getText().length());
+                android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
+                        StarlingActivity.this)
+                        .setTitle(title)
+                        .setView(field)
+                        .setPositiveButton("确定", new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                synchronized (ROOM_PROMPT) {
+                                    roomPrompt = field.getText().toString();
+                                }
+                            }
+                        })
+                        .setNegativeButton("取消", new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                synchronized (ROOM_PROMPT) {
+                                    roomPrompt = "";
+                                }
+                            }
+                        })
+                        .create();
+                dialog.setOnCancelListener(new android.content.DialogInterface.OnCancelListener() {
+                    @Override
+                    public void onCancel(android.content.DialogInterface d) {
+                        synchronized (ROOM_PROMPT) {
+                            roomPrompt = "";
+                        }
+                    }
+                });
+                dialog.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+                    @Override
+                    public void onDismiss(android.content.DialogInterface d) {
+                        synchronized (ROOM_PROMPT) {
+                            roomPromptUp = false;
+                        }
+                    }
+                });
+                dialog.show();
+                field.requestFocus();
+                android.view.inputmethod.InputMethodManager keyboard =
+                        (android.view.inputmethod.InputMethodManager)
+                                getSystemService(INPUT_METHOD_SERVICE);
+                if (keyboard != null) {
+                    keyboard.showSoftInput(field,
+                            android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+                }
+            }
+        });
+    }
+
+    /** null while the dialog is up, "" for a cancel, else what was typed (once). */
+    public String takeRoomPrompt() {
+        synchronized (ROOM_PROMPT) {
+            String text = roomPrompt;
+            roomPrompt = null;
+            return text;
+        }
+    }
+
     /** The keyboard and its editor put away. */
     public void hideTextMirror() {
         runOnUiThread(new Runnable() {

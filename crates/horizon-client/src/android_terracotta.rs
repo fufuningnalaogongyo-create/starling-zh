@@ -224,9 +224,15 @@ impl Terracotta {
     /// Types into the room field with the system's own keyboard (the phone's), blocking the
     /// caller until it is done: the hub starts this off the UI thread.
     pub fn open_keyboard(&mut self) {
+        // One dialog at a time: a second tap while it is up would answer for the first.
+        static ASKING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+        if ASKING.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            return;
+        }
         self.notice = None;
         let current = self.code();
         let Some(relay) = api() else {
+            ASKING.store(false, std::sync::atomic::Ordering::Relaxed);
             return;
         };
         std::thread::spawn(move || {
@@ -236,6 +242,7 @@ impl Terracotta {
                     .lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner) = typed;
             }
+            ASKING.store(false, std::sync::atomic::Ordering::Relaxed);
         });
     }
 
