@@ -1280,6 +1280,20 @@ impl TouchControls {
 }
 
 /// Original optional resource-pack artwork. Missing states keep the default UI.
+/// The launcher's own touch plates, by the names `hud::builtin_touch_sprites` gives them.
+const TOUCH_PLATE_CHAT: &str = "starling:gui/sprites/touch/chat";
+const TOUCH_PLATE_CHAT_PRESSED: &str = "starling:gui/sprites/touch/chat_pressed";
+const TOUCH_PLATE_PAUSE: &str = "starling:gui/sprites/touch/pause";
+const TOUCH_PLATE_PAUSE_PRESSED: &str = "starling:gui/sprites/touch/pause_pressed";
+const TOUCH_PLATE_SETTINGS: &str = "starling:gui/sprites/touch/settings";
+const TOUCH_PLATE_SETTINGS_PRESSED: &str = "starling:gui/sprites/touch/settings_pressed";
+const TOUCH_PLATE_DEBUG: &str = "starling:gui/sprites/touch/debug";
+const TOUCH_PLATE_DEBUG_PRESSED: &str = "starling:gui/sprites/touch/debug_pressed";
+const TOUCH_PLATE_PERSPECTIVE: &str = "starling:gui/sprites/touch/perspective";
+const TOUCH_PLATE_PERSPECTIVE_PRESSED: &str = "starling:gui/sprites/touch/perspective_pressed";
+const TOUCH_PLATE_BUTTON: &str = "starling:gui/sprites/touch/button";
+const TOUCH_PLATE_BUTTON_PRESSED: &str = "starling:gui/sprites/touch/button_pressed";
+
 #[allow(clippy::too_many_arguments)]
 pub fn theme_button(
     b: &mut HudBatch,
@@ -1290,31 +1304,16 @@ pub fn theme_button(
     color: u32,
     frame: bool,
 ) -> bool {
+    // The plates the launcher ships with its touch sprites (`hud::touch_sprite_names`): a pack's
+    // `starling:gui/sprites/touch/<name>` wins, and one we do not ship falls through to the
+    // drawn icon instead of drawing nothing.
     let (base, active) = match name {
-        "chat" => (
-            "gui/horizon/touch/chat_normal",
-            "gui/horizon/touch/chat_pressed",
-        ),
-        "pause" => (
-            "gui/horizon/touch/pause_normal",
-            "gui/horizon/touch/pause_pressed",
-        ),
-        "settings" => (
-            "gui/horizon/touch/settings_normal",
-            "gui/horizon/touch/settings_pressed",
-        ),
-        "debug" => (
-            "gui/horizon/touch/debug_normal",
-            "gui/horizon/touch/debug_pressed",
-        ),
-        "perspective" => (
-            "gui/horizon/touch/perspective_normal",
-            "gui/horizon/touch/perspective_pressed",
-        ),
-        "button" => (
-            "gui/horizon/touch/button_normal",
-            "gui/horizon/touch/button_pressed",
-        ),
+        "chat" => (TOUCH_PLATE_CHAT, TOUCH_PLATE_CHAT_PRESSED),
+        "pause" => (TOUCH_PLATE_PAUSE, TOUCH_PLATE_PAUSE_PRESSED),
+        "settings" => (TOUCH_PLATE_SETTINGS, TOUCH_PLATE_SETTINGS_PRESSED),
+        "debug" => (TOUCH_PLATE_DEBUG, TOUCH_PLATE_DEBUG_PRESSED),
+        "perspective" => (TOUCH_PLATE_PERSPECTIVE, TOUCH_PLATE_PERSPECTIVE_PRESSED),
+        "button" => (TOUCH_PLATE_BUTTON, TOUCH_PLATE_BUTTON_PRESSED),
         _ => return false,
     };
     let key = if pressed && a.sprites.contains_key(active) {
@@ -1918,6 +1917,20 @@ fn fitted_sprite(b: &mut HudBatch, a: &HudAtlas, name: &str, [x, y, w, h]: [f32;
         } else if name.contains("pause") {
             b.fill(a, cx - u * 1.8, cy - u * 2.2, u * 1.2, u * 4.4, fg);
             b.fill(a, cx + u * 0.6, cy - u * 2.2, u * 1.2, u * 4.4, fg);
+        } else if name.contains("gear") || name.contains("settings") {
+            // A cog: four tooth bars through the ring, the hub knocked back out of it.
+            b.fill(a, cx - u * 3.0, cy - u * 0.9, u * 6.0, u * 1.8, fg);
+            b.fill(a, cx - u * 0.9, cy - u * 3.0, u * 1.8, u * 6.0, fg);
+            b.fill(a, cx - u * 1.9, cy - u * 1.9, u * 3.8, u * 3.8, fg);
+            b.fill(a, cx - u * 0.9, cy - u * 0.9, u * 1.8, u * 1.8, bg);
+        } else if name.contains("jump") {
+            // An up arrow: the shaft, then the two halves of the head.
+            b.fill(a, cx - u * 0.8, cy - u * 0.6, u * 1.6, u * 3.4, fg);
+            b.fill(a, cx - u * 2.4, cy - u * 0.2, u * 1.6, u * 1.6, fg);
+            b.fill(a, cx + u * 0.8, cy - u * 0.2, u * 1.6, u * 1.6, fg);
+            b.fill(a, cx - u * 1.6, cy - u * 1.4, u * 1.6, u * 1.6, fg);
+            b.fill(a, cx, cy - u * 1.4, u * 1.6, u * 1.6, fg);
+            b.fill(a, cx - u * 0.8, cy - u * 2.2, u * 1.6, u * 1.6, fg);
         } else {
             b.fill(a, cx - u * 1.6, cy - u * 1.6, u * 3.2, u * 3.2, fg);
         }
