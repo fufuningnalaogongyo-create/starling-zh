@@ -1091,14 +1091,9 @@ fn builtin_touch_sprites(images: &[PackedImage]) -> Vec<PackedImage> {
             if images.iter().any(|(k, ..)| *k == key) {
                 return None;
             }
-            let (w, h, mut pixels) = decode_bytes(png).ok()?;
-            if matches!(*name, "pause" | "inventory") {
-                for pixel in pixels.as_chunks_mut::<4>().0 {
-                    if pixel[0] >= 245 && pixel[1] >= 245 && pixel[2] >= 245 {
-                        pixel[..3].copy_from_slice(&[32, 32, 32]);
-                    }
-                }
-            }
+            let (w, h, pixels) = decode_bytes(png).ok()?;
+            // The plates are dark; their white glyphs stay white, or a pause or a row of dots
+            // turns into a blank dark patch on them.
             Some((key, w, h, pixels))
         })
         // A slot for each custom button's own images, whichever it has now.
