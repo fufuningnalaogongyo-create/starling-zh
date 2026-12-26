@@ -84,6 +84,64 @@ pub fn relay() -> Relay {
     }
 }
 
+/// The room's address for Minecraft while the relay is connected: the relay forwards it to the
+/// room's LAN port on this phone.
+pub fn address(relay: &Relay) -> Option<String> {
+    if !matches!(relay.state.as_str(), "host-ok" | "guest-ok") {
+        return None;
+    }
+    relay.port.map(|port| format!("127.0.0.1:{port}"))
+}
+
+/// The name the room's entry has in the multiplayer list, as the pages call it.
+const LIST_NAME: &str = "陶瓦联机";
+
+/// Keep one entry for the room in `servers.dat`, at the bottom of the multiplayer list: a player
+/// who connected a room finds it there and taps it, as the room screen's own address is only a
+/// string to copy. The one before it goes, so a second room does not leave a dead entry behind.
+fn remember(address: &str) {
+    // The game folder: the launcher's own copy while the pages are up, the game's when it runs
+    // from the folder the player picked. Both are tried, so a room made in either place is there.
+    let mut folders = vec![std::env::current_dir().unwrap_or_default()];
+    let private = crate::logging::private_home();
+    if private != folders[0] {
+        folders.push(private);
+    }
+    for folder in folders {
+        let file = crate::multiplayer::servers_file(&folder.join("saves"));
+        let _guard = horizon_protocol::servers::lock();
+        let mut list = horizon_protocol::servers::load(&file);
+        if list.iter().any(|s| s.name == LIST_NAME && s.ip == address) {
+            continue;
+        }
+        list.retain(|s| s.name != LIST_NAME);
+        list.push(horizon_protocol::servers::ServerEntry::new(
+            LIST_NAME, address,
+        ));
+        match horizon_protocol::servers::save(&file, &list) {
+            Ok(()) => log::info!("Horizon: the room is in the multiplayer list at {address}"),
+            Err(e) => log::warn!("Horizon: the room is not in the multiplayer list: {e}"),
+        }
+    }
+}
+
+/// The room's entry in the multiplayer list follows the relay: added when a room connects, left
+/// as it is while it stays the same one. Called from the page's own frames, so a player who never
+/// taps the tab still finds the room listed once the panel was drawn.
+pub fn follow_list() {
+    static IN_LIST: Mutex<Option<String>> = Mutex::new(None);
+    let address = address(&relay());
+    let mut listed = IN_LIST
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if *listed != address {
+        if let Some(address) = address.as_deref() {
+            remember(address);
+        }
+        *listed = address;
+    }
+}
+
 /// Terracotta's page: the code being typed, what the relay says, and the last refusal.
 #[derive(Default)]
 pub struct Terracotta {
@@ -97,6 +155,7 @@ impl Terracotta {
     /// Takes the last refusal from the worker; both pages call this once a frame.
     pub fn tick(&mut self) {
         start_worker();
+        follow_list();
         if let Some(note) = NOTICE
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -108,13 +167,15 @@ impl Terracotta {
 
     /// Where the relay stands, in the page's words.
     pub fn status(&self) -> String {
+        follow_list();
         let relay = relay();
         match relay.state.as_str() {
             "host-scanning" => "正在创建房间…".to_owned(),
             "host-starting" => "正在准备房间…".to_owned(),
-            "host-ok" => match &relay.room {
-                Some(room) => format!("作为房主等待 · {room}"),
-                None => "作为房主等待".to_owned(),
+            "host-ok" => match (&relay.room, relay.port) {
+                (Some(room), Some(port)) => format!("作为房主等待 · {room} · 127.0.0.1:{port}"),
+                (Some(room), None) => format!("作为房主等待 · {room}"),
+                _ => "作为房主等待".to_owned(),
             },
             "guest-connecting" => "正在加入房间…".to_owned(),
             "guest-starting" => "正在连接…".to_owned(),
