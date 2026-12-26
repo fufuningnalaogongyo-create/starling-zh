@@ -194,6 +194,32 @@ fn run(resources: &Path, started: Instant) -> Result<(), String> {
     Ok(())
 }
 
+/// Whether `resources` is a preparation this build can load as it stands: the manifest, the
+/// preparer's own stamp and the sounds the game reads. The same files `horizon-prepare --check`
+/// asks for, without the kit or Java, so a start with the fetched files gone can load the game it
+/// has instead of fetching and preparing everything again.
+pub fn prepared(resources: &std::path::Path) -> bool {
+    let manifest = resources.join("horizon-resources.json");
+    if !manifest.is_file() || !resources.join(horizon_prepare::STAMP).is_file() {
+        return false;
+    }
+    if !resources
+        .join("assets/minecraft/sounds.json")
+        .is_file()
+    {
+        return false;
+    }
+    // Prepared for the version this build plays, not the one it played before an update.
+    let Ok(text) = std::fs::read_to_string(&manifest) else {
+        return false;
+    };
+    let Ok(manifest) = serde_json::from_str::<serde_json::Value>(&text) else {
+        return false;
+    };
+    let pinned = starling_account::files::Pins::starling();
+    manifest.get("minecraft").and_then(|v| v.as_str()) == Some(pinned.version.as_str())
+}
+
 /// The fetched files' sounds into `kit`'s prepared folder (horizon-prepare's `sounds`).
 fn copy_sounds(kit: &Path) -> Result<(), String> {
     horizon_prepare::sounds(kit, Some(&crate::accounts::files_root()), &|line| {

@@ -649,6 +649,29 @@ impl Loading {
         if preparer::running() {
             return;
         }
+        // The fetched game files went into the prepared resources on a start before this one
+        // (accounts::drop_files). Everything a start reads is in the resources already: loading
+        // them, rather than fetching a few hundred MB and unpacking the runtime to prepare again,
+        // is what keeps a restart from downloading the game and the Java runtime anew, every time.
+        static SHORTCUT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+        if !self.setup.prepared
+            && !SHORTCUT.swap(true, std::sync::atomic::Ordering::Relaxed)
+            && preparer::stage() == Stage::Idle
+            && accounts::files() == Files::Missing
+            && preparer::prepared(&self.vanilla_root)
+        {
+            self.setup.prepared = true;
+            match self.retry() {
+                Ok(()) => {
+                    self.setup.starting = true;
+                    return;
+                }
+                Err(e) => {
+                    log::warn!("Horizon: the prepared resources did not load, preparing again: {e}");
+                    self.setup.prepared = false;
+                }
+            }
+        }
         match (accounts::files(), accounts::state()) {
             (Files::Ready, _) if preparer::stage() == Stage::Idle && !self.setup.prepared => {
                 preparer::start(self.vanilla_root.clone());
