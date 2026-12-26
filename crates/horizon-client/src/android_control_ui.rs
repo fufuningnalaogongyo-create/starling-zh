@@ -1119,6 +1119,7 @@ fn tc_rows(cx: f32, cw: f32, body_y: f32) -> [[f32; 4]; 6] {
 }
 
 /// The keypad's keys and its two wide keys, laid out over the content pane.
+#[allow(dead_code)]
 fn tc_keypad(cx: f32, cw: f32, body_y: f32) -> ([[f32; 4]; 42], [f32; 4], [f32; 4]) {
     let gap = 6.0;
     let key_w = (cw - gap * 5.0) / 6.0;
@@ -1145,6 +1146,7 @@ fn tc_keypad(cx: f32, cw: f32, body_y: f32) -> ([[f32; 4]; 42], [f32; 4], [f32; 
 }
 
 /// The keys of the 联机 tab's keypad, six to a row.
+#[allow(dead_code)]
 const TC_KEYS: &[u8] = b"1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ-";
 
 fn button(b: &mut HudBatch, a: &HudAtlas, label: &str, x: f32, y: f32, w: f32) {
@@ -2739,28 +2741,12 @@ impl TouchUi {
                 }
             }
             5 => {
-                // Tab 5: 陶瓦联机 — the relay's room. The keypad types the room code.
+                // Tab 5: 陶瓦联机 — the relay's room; the phone's own keyboard types the code.
                 self.tc.tick();
-                if self.tc.keypad {
-                    let (keys, back, done) = tc_keypad(cx, cw, body_y);
-                    for (i, key) in TC_KEYS.iter().enumerate() {
-                        if inside(keys[i]) {
-                            self.tc.type_char(*key as char);
-                            return Some(InGameMenuAction::Close);
-                        }
-                    }
-                    if inside(back) {
-                        self.tc.backspace();
-                    } else if inside(done) {
-                        self.tc.keypad = false;
-                    }
-                    return Some(InGameMenuAction::Close);
-                }
                 let rows = tc_rows(cx, cw, body_y);
                 if inside(rows[1]) {
-                    self.tc.keypad = true;
+                    self.tc.open_keyboard();
                 } else if inside(rows[2]) {
-                    self.tc.keypad = false;
                     self.tc.join("Starling");
                 } else if inside(rows[3]) {
                     self.tc.host();
@@ -3905,28 +3891,7 @@ impl TouchUi {
             }
             5 => {
                 // Tab 5: 陶瓦联机 — a LAN room over the relay, in the hub's own cards and type.
-                if self.tc.keypad {
-                    let typed = format!("房间号  U/{}", self.tc.code);
-                    ui.text(Face::SemiBold, 10.6, cx, body_y + 6.0, text_c, &typed);
-                    let (keys, back, done) = tc_keypad(cx, cw, body_y);
-                    for (i, key) in TC_KEYS.iter().enumerate() {
-                        let r = keys[i];
-                        ui.rounded(r[0], r[1], r[2], r[3], 8.0, card_bg);
-                        ui.border(r[0], r[1], r[2], r[3], 8.0, border_c);
-                        ui.centered_fit(
-                            Face::SemiBold,
-                            11.5,
-                            r,
-                            text_c,
-                            &(*key as char).to_string(),
-                        );
-                    }
-                    ui.rounded(back[0], back[1], back[2], back[3], 8.0, card_bg);
-                    ui.border(back[0], back[1], back[2], back[3], 8.0, border_c);
-                    ui.centered_fit(Face::SemiBold, 11.0, back, text_c, "删除");
-                    ui.rounded(done[0], done[1], done[2], done[3], 8.0, accent);
-                    ui.centered_fit(Face::SemiBold, 11.0, done, accent_hi, "完成");
-                } else {
+                {
                     let rows = tc_rows(cx, cw, body_y);
                     let status = self.tc.status();
                     ui.rounded(
@@ -3957,11 +3922,12 @@ impl TouchUi {
                         rows[1][0], rows[1][1], rows[1][2], rows[1][3], 11.0, card_sel,
                     );
                     ui.border(rows[1][0], rows[1][1], rows[1][2], rows[1][3], 11.0, accent);
-                    let empty = self.tc.code.is_empty();
+                    let typed = self.tc.code();
+                    let empty = typed.is_empty();
                     let code = if empty {
                         "点这里输入房间号".to_owned()
                     } else {
-                        format!("U/{}", self.tc.code)
+                        typed
                     };
                     ui.text(
                         Face::SemiBold,

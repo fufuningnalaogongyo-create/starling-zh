@@ -57,7 +57,7 @@ pub(super) struct FilesOffer {
 pub(super) fn restart_moving_files() {
     crate::android::restart_app_saying(&horizon_client::lang::get_or(
         "starling.restart.files",
-        "Moving your files into the Starling folder…",
+        "正在把文件搬进 Starling 文件夹…",
     ));
 }
 
@@ -70,25 +70,23 @@ pub(super) fn declined() -> PathBuf {
 pub(super) fn texts(stage: Stage) -> [&'static str; 4] {
     match stage {
         Stage::Ask => [
-            "Keep your files where you can reach them",
-            "Starling can keep your worlds, packs, mods and screenshots in a Starling folder on \
-             your phone's storage, which any file manager (and a computer over USB) opens. \
-             Android will ask you to allow access to files for that.",
-            "Set up",
-            "Not now",
+            "把文件放在你能找到的地方",
+            "Starling 可以把存档、资源包、模组和截图放在手机存储的 Starling 文件夹里，\
+             任何文件管理器（或电脑通过 USB）都能打开。为此 Android 会请求文件访问权限。",
+            "去设置",
+            "以后再说",
         ],
         Stage::Waiting => [
-            "Allow access to files",
-            "Turn on the switch for Starling in the screen that opened, then come back here.",
-            "Open it again",
-            "Not now",
+            "允许访问文件",
+            "在刚打开的界面里把 Starling 的开关打开，然后回到这里。",
+            "再打开一次",
+            "以后再说",
         ],
         Stage::Restart => [
-            "All set",
-            "Restart Starling to move your worlds, packs and settings into the Starling folder. \
-             It copies them first: nothing is lost.",
-            "Restart now",
-            "Later",
+            "都准备好了",
+            "重启 Starling，把存档、资源包和设置搬进 Starling 文件夹。会先复制一份，不会丢东西。",
+            "现在重启",
+            "稍后",
         ],
     }
 }
@@ -97,19 +95,17 @@ fn card_texts(card: Card) -> [&'static str; 4] {
     match card {
         Card::Folder(stage) => texts(stage),
         Card::Horizon(false) => [
-            "Coming from Horizon Android?",
-            "Horizon Android is part of Starling now: bring your worlds and resource packs over. \
-             Close Horizon Android first, then, in the folder that opens, tap Use this folder and \
-             Allow. They are copied: Horizon Android keeps its own.",
-            "Bring them over",
-            "Not now",
+            "从 Horizon 安卓版搬过来？",
+            "Horizon 安卓版已经并入 Starling：把存档和资源包搬过来吧。先关掉 Horizon 安卓版，\
+             然后在打开的文件夹里点「使用此文件夹」并选择「允许」。搬的是副本，Horizon 安卓版自己的文件不动。",
+            "搬过来",
+            "以后再说",
         ],
         Card::Horizon(true) => [
-            "Coming from Horizon Android?",
-            "Your worlds and resource packs are on their way: the note at the top says what each \
-             one added. Tap Done when they are in.",
-            "Done",
-            "Pick the folder again",
+            "从 Horizon 安卓版搬过来？",
+            "存档和资源包正在搬：顶部会说明每个都加了什么，搬完点「完成」。",
+            "搬完了",
+            "重新选文件夹",
         ],
     }
 }

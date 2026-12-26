@@ -19,6 +19,8 @@ pub struct Api {
     pub join: fn(&str, &str) -> Option<String>,
     pub stop: fn(),
     pub clipboard: fn(&str),
+    /// The system keyboard, over the field's text: what the player finishes with (Done, Enter).
+    pub ask_room: fn(&str) -> Option<String>,
 }
 
 static API: OnceLock<Api> = OnceLock::new();
@@ -38,6 +40,8 @@ static LATEST: Mutex<String> = Mutex::new(String::new());
 /// What the last host or join refused with, for the page to show once.
 static NOTICE: Mutex<Option<String>> = Mutex::new(None);
 static WORKER: OnceLock<()> = OnceLock::new();
+/// The room code being typed: the field, wherever the page is drawn from.
+static CODE: Mutex<String> = Mutex::new(String::new());
 
 fn start_worker() {
     WORKER.get_or_init(|| {
@@ -83,8 +87,6 @@ pub fn relay() -> Relay {
 /// Terracotta's page: the code being typed, what the relay says, and the last refusal.
 #[derive(Default)]
 pub struct Terracotta {
-    /// The characters the player typed, without the `U/` the relay prefixes every room with.
-    pub code: String,
     /// A refusal or confirmation to show under the buttons.
     pub notice: Option<String>,
     /// The in-game page's keypad is up: the room code is being typed.
@@ -135,28 +137,66 @@ impl Terracotta {
         }
     }
 
-    /// What the room field shows: the code with the relay's `U/`, or nothing to type over.
+    /// The room code as it was typed or pasted: what the field shows, `U/` and all.
+    pub fn code(&self) -> String {
+        CODE
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+
+    /// What the field draws: the code as it is, nothing added in front of it.
     pub fn field_text(&self) -> String {
-        if self.code.is_empty() {
-            String::new()
+        self.code()
+    }
+
+    /// The code as the relay wants it: `U/` in front of a bare code, as it always writes them.
+    fn wire_code(&self) -> String {
+        let code = self.code();
+        if code.contains('/') {
+            code
         } else {
-            format!("U/{}", self.code)
+            format!("U/{code}")
         }
+    }
+
+    /// Types into the room field with the system's own keyboard (the phone's), blocking the
+    /// caller until it is done: the hub starts this off the UI thread.
+    pub fn open_keyboard(&mut self) {
+        self.notice = None;
+        let current = self.code();
+        let Some(relay) = api() else {
+            return;
+        };
+        std::thread::spawn(move || {
+            if let Some(text) = (relay.ask_room)(&current) {
+                let typed = text.trim().to_owned();
+                *CODE
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner) = typed;
+            }
+        });
     }
 
     /// Types into the room field: a character appended, or the last one deleted.
     pub fn type_char(&mut self, ch: char) {
-        if self.code.len() >= 20 {
+        let mut code = CODE
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if code.chars().count() >= 24 {
             return;
         }
         let upper = ch.to_ascii_uppercase();
-        if upper.is_ascii_alphanumeric() || upper == '-' {
-            self.code.push(upper);
+        if upper.is_ascii_alphanumeric() || upper == '-' || upper == '/' {
+            code.push(upper);
         }
     }
 
     pub fn backspace(&mut self) {
-        self.code.pop();
+        CODE
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .pop();
     }
 
     /// Starts waiting as host: the relay opens a room, the player's world must be open to LAN.
@@ -175,7 +215,7 @@ impl Terracotta {
     /// Joins a friend's room by its code; `player` is the name the relay shows the host.
     pub fn join(&mut self, player: &str) {
         self.notice = None;
-        let room = self.field_text();
+        let room = self.wire_code();
         if room.trim_start_matches("U/").len() < 8 {
             self.notice = Some(format!("房间号形如 {CODE_HINT}，填好后回车"));
             return;

@@ -1365,7 +1365,10 @@ impl HudAtlas {
             ));
         }
         // The on-screen keyboard's text and corner masks (ui_theme), rasterized at run time.
-        images.push(("horizon/ui-text".into(), 2048, 1024, Vec::new()));
+        images.push(("horizon/ui-text".into(), 2048, 2048, Vec::new()));
+        // Vector icons and images (ui_theme::reserve_icon_pixels): never mixed with glyphs, so a
+        // page of Chinese text cannot overflow the atlas and leave an icon blank.
+        images.push(("horizon/ui-icon".into(), 1024, 1024, Vec::new()));
     }
     /// Only the font's metrics, for a game that draws nothing (the
     /// integrated or dedicated server): text measures as with the full atlas,

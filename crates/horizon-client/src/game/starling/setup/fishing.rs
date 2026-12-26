@@ -31,15 +31,15 @@ const SAID: Duration = Duration::from_millis(1600);
 
 /// What a cast brings up, and how often in a hundred (vanilla's fish, junk and treasure).
 const CATCHES: &[(&str, u32)] = &[
-    ("Raw Cod", 51),
-    ("Raw Salmon", 21),
-    ("Pufferfish", 11),
-    ("Tropical Fish", 2),
-    ("an Old Boot", 6),
-    ("a Stick", 4),
-    ("a Name Tag", 2),
-    ("an Enchanted Book", 2),
-    ("a Nautilus Shell", 1),
+    ("生鳕鱼", 51),
+    ("生鲑鱼", 21),
+    ("河豚", 11),
+    ("热带鱼", 2),
+    ("一只旧靴子", 6),
+    ("一根木棍", 4),
+    ("一个命名牌", 2),
+    ("一本附魔书", 2),
+    ("一个鹦鹉螺壳", 1),
 ];
 
 /// A fish from above, 12x6 cells facing left: a shadow under the water with a light eye. The
@@ -266,9 +266,9 @@ impl Fishing {
                     .map_or(CATCHES[0].0, |c| c.0);
                 self.caught += 1;
                 self.sounds.push(Sound::Catch);
-                self.say(format!("You caught {catch}!"), now);
+                self.say(format!("你钓到了{catch}！"), now);
             }
-            Phase::Coming { .. } => self.say("Too soon: it swam off.".into(), now),
+            Phase::Coming { .. } => self.say("太早了，鱼游走了。".into(), now),
             Phase::Idle => return,
             Phase::Cast | Phase::Waiting { .. } => {}
         }
@@ -307,7 +307,7 @@ impl Fishing {
             }
             Phase::Bite { until } if now >= until => {
                 self.sounds.push(Sound::Plop);
-                self.say("It got away.".into(), now);
+                self.say("鱼跑掉了。".into(), now);
                 let next = self.after(now, 1.5, 5.0);
                 self.set(Phase::Waiting { next }, now);
             }
@@ -458,10 +458,10 @@ impl Fishing {
         let hint = match (&self.said, self.phase) {
             (Some((text, _)), _) => Some(text.as_str()),
             _ if self.caught > 0 => None,
-            (None, Phase::Idle) => Some("Hold a finger on the water to fish"),
-            (None, Phase::Cast | Phase::Waiting { .. }) => Some("Keep holding... wait for a bite"),
-            (None, Phase::Coming { .. }) => Some("Something is coming..."),
-            (None, Phase::Bite { .. }) => Some("Now! Lift your finger!"),
+            (None, Phase::Idle) => Some("按住水面开始钓鱼"),
+            (None, Phase::Cast | Phase::Waiting { .. }) => Some("按住等待…等鱼咬钩"),
+            (None, Phase::Coming { .. }) => Some("有东西过来了…"),
+            (None, Phase::Bite { .. }) => Some("现在！松手！"),
         };
         if let Some(hint) = hint {
             pill(ui, w / 2.0, hint_y, hint, false);
@@ -469,7 +469,7 @@ impl Fishing {
         if self.caught > 0 {
             // Under the Diagnostics button the setup keeps in the top right corner (16 down, 36
             // tall), its right edge on the button's.
-            let count = format!("Caught: {}", self.caught);
+            let count = format!("已钓到：{}", self.caught);
             let cw = ui.measure(Face::Semibold, 15.0, &count);
             pill(
                 ui,
@@ -580,7 +580,7 @@ mod tests {
         assert!(
             f.said
                 .as_ref()
-                .is_some_and(|(s, _)| s.starts_with("You caught"))
+                .is_some_and(|(s, _)| s.starts_with("你钓到了"))
         );
     }
 

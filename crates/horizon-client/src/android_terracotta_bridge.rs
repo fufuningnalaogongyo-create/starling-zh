@@ -93,6 +93,28 @@ fn clipboard(text: &str) {
     });
 }
 
+/// The phone's own keyboard for the room code: shown over the editor, read until Done or Enter
+/// (a hundred milliseconds at a time, off the UI thread).
+fn ask_room(current: &str) -> Option<String> {
+    use crate::ha_launcher::native_ime::{self, Key};
+    native_ime::show(current);
+    let mut answer = None;
+    for _ in 0..2400 {
+        let text = native_ime::text();
+        let keys = native_ime::take_keys();
+        if keys.iter().any(|key| matches!(key, Key::Enter)) {
+            answer = Some(text.unwrap_or_default());
+            break;
+        }
+        if text.is_none() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    native_ime::hide();
+    answer
+}
+
 /// Hand the pages the activity's relay. Called from `android::main`, before either page draws.
 pub fn install() {
     crate::android_terracotta::install(crate::android_terracotta::Api {
@@ -101,5 +123,6 @@ pub fn install() {
         join,
         stop,
         clipboard,
+        ask_room,
     });
 }

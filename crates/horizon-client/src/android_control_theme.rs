@@ -553,7 +553,7 @@ fn icon_hit(icon: Icon, u: f32, v: f32) -> bool {
 
 impl Cache {
     fn place(&mut self, atlas: &HudAtlas, w: u32, h: u32) -> Option<(u32, u32, Rect)> {
-        crate::ui_theme::reserve_ui_pixels(atlas, w, h)
+        crate::ui_theme::reserve_icon_pixels(atlas, w, h)
     }
     fn upload(&mut self, atlas: &HudAtlas, w: u32, h: u32, alpha: &[f32]) -> Option<Rect> {
         let rgba: Vec<u8> = alpha

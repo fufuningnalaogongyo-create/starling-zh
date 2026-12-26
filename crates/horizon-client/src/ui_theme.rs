@@ -203,7 +203,11 @@ struct Cache {
     /// None: no fonts were given, and text draws nothing.
     fonts: Option<Fonts>,
     entries: HashMap<Key, Cached>,
-    shelf: (u32, u32, u32),
+    /// The shelf of `horizon/ui-text` (glyphs, corner masks).
+    text_shelf: (u32, u32, u32),
+    /// The shelf of `horizon/ui-icon` (vector icons, images): its own region, so a page full of
+    /// Chinese glyphs can never push an icon out of the atlas mid-frame.
+    icon_shelf: (u32, u32, u32),
     generation: u64,
     pending: Vec<crate::font::Patch>,
     /// The atlas the entries were uploaded to (a new atlas starts over).
@@ -224,7 +228,8 @@ fn with_cache<R>(atlas: &HudAtlas, f: impl FnOnce(&mut Cache) -> R) -> R {
         let cache = c.get_or_insert_with(|| Cache {
             fonts: Fonts::load(),
             entries: HashMap::new(),
-            shelf: (0, 0, 0),
+            text_shelf: (0, 0, 0),
+            icon_shelf: (0, 0, 0),
             generation: 0,
             pending: Vec::new(),
             atlas: id,
@@ -232,7 +237,8 @@ fn with_cache<R>(atlas: &HudAtlas, f: impl FnOnce(&mut Cache) -> R) -> R {
         if cache.atlas != id {
             cache.atlas = id;
             cache.entries.clear();
-            cache.shelf = (0, 0, 0);
+            cache.text_shelf = (0, 0, 0);
+            cache.icon_shelf = (0, 0, 0);
             cache.pending.clear();
         }
         f(cache)
@@ -241,23 +247,33 @@ fn with_cache<R>(atlas: &HudAtlas, f: impl FnOnce(&mut Cache) -> R) -> R {
 /// One allocator owns the existing UI texture region, including the imported editor.
 /// Separate font/icon caches must never upload into the same pixel positions.
 pub(crate) fn reserve_ui_pixels(atlas: &HudAtlas, w: u32, h: u32) -> Option<(u32, u32, Rect)> {
-    with_cache(atlas, |c| c.place(atlas, w, h))
+    with_cache(atlas, |c| c.place(atlas, w, h, false))
+}
+/// Icons and images: their own region, `horizon/ui-icon`.
+pub(crate) fn reserve_icon_pixels(atlas: &HudAtlas, w: u32, h: u32) -> Option<(u32, u32, Rect)> {
+    with_cache(atlas, |c| c.place(atlas, w, h, true))
 }
 pub(crate) fn ui_generation(atlas: &HudAtlas) -> u64 {
     with_cache(atlas, |c| c.generation)
 }
 impl Cache {
-    fn region(atlas: &HudAtlas) -> Option<Rect> {
-        atlas.sprites.get("horizon/ui-text").copied()
+    fn region(atlas: &HudAtlas, icons: bool) -> Option<Rect> {
+        let name = if icons { "horizon/ui-icon" } else { "horizon/ui-text" };
+        atlas.sprites.get(name).copied()
     }
     /// Reserve `w x h` pixels; on overflow forget everything and start over. What could never
     /// fit is refused without forgetting: starting over would not make room for it.
-    fn place(&mut self, atlas: &HudAtlas, w: u32, h: u32) -> Option<(u32, u32, Rect)> {
-        let region = Self::region(atlas)?;
+    fn place(&mut self, atlas: &HudAtlas, w: u32, h: u32, icons: bool) -> Option<(u32, u32, Rect)> {
+        let region = Self::region(atlas, icons)?;
         if w > region.w || h > region.h {
             return None;
         }
-        let (mut x, mut y, mut row) = self.shelf;
+        let shelf = if icons {
+            &mut self.icon_shelf
+        } else {
+            &mut self.text_shelf
+        };
+        let (mut x, mut y, mut row) = *shelf;
         if x + w + 1 > region.w {
             x = 0;
             y += row + 1;
@@ -265,15 +281,16 @@ impl Cache {
         }
         if y + h > region.h || w > region.w {
             self.entries.clear();
-            self.shelf = (0, 0, 0);
+            self.text_shelf = (0, 0, 0);
+            self.icon_shelf = (0, 0, 0);
             self.generation = self.generation.wrapping_add(1);
             return None;
         }
-        self.shelf = (x + w + 1, y, row.max(h));
+        *shelf = (x + w + 1, y, row.max(h));
         Some((x, y, region))
     }
     fn upload(&mut self, atlas: &HudAtlas, w: u32, h: u32, alpha: &[f32]) -> Option<Rect> {
-        let (x, y, region) = self.place(atlas, w, h)?;
+        let (x, y, region) = self.place(atlas, w, h, false)?;
         let (ax, ay) = (
             (region.u0 * atlas.width as f32).round() as u32 + x,
             (region.v0 * atlas.height as f32).round() as u32 + y,

@@ -60,24 +60,43 @@ public class TerracottaVpnService extends VpnService {
             stopSelf();
             return 2;
         }
-        VpnService.Builder session = new Builder().setSession("Starling 联机");
+        final VpnService.Builder session = new Builder().setSession("Starling 联机");
         try {
             session.addDisallowedApplication(getPackageName());
         } catch (PackageManager.NameNotFoundException unused) {
         }
-        try {
-            try {
-                this.tun = TerracottaAndroidAPI.getPendingVpnServiceRequest().startVpnService(session);
-                Log.i("StarlingTC", "vpn established fd=" + tunFd());
-                return 1;
-            } catch (Throwable th) {
-                stopSelf();
-                return 2;
+        // The request can still be on its way when this service starts: wait off the main thread
+        // for it (Terracotta gives it 30 seconds), then take the tunnel it asks for.
+        new Thread(new Runnable() {                 @Override // java.lang.Runnable
+            public final void run() {
+                TerracottaVpnService.this.establish(session);
             }
-        } catch (IllegalStateException unused2) {
-            stopSelf();
-            return 2;
+        }, "starling-terracotta-establish").start();
+        return 1;
+    }
+
+    private void establish(VpnService.Builder session) {
+        for (int i = 0; i < 80; i++) {
+            try {
+                TerracottaAndroidAPI.VpnServiceRequest request = TerracottaAndroidAPI.getPendingVpnServiceRequest();
+                this.tun = request.startVpnService(session);
+                Log.i("StarlingTC", "vpn established fd=" + tunFd());
+                return;
+            } catch (IllegalStateException waiting) {
+                try {
+                    Thread.sleep(250L);
+                } catch (InterruptedException stop) {
+                    stopSelf();
+                    return;
+                }
+            } catch (Throwable th) {
+                Log.w("StarlingTC", "vpn establish failed", th);
+                stopSelf();
+                return;
+            }
         }
+        Log.w("StarlingTC", "no vpn request arrived");
+        stopSelf();
     }
     /* renamed from: lambda$onStartCommand$0$io-github-juanluci-starling-TerracottaVpnService, reason: not valid java name */
     public /* synthetic */ void m21xa9bc14bb() {

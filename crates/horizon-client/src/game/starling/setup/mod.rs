@@ -218,7 +218,7 @@ fn step(setup: &Setup, failure: &str) -> Step {
         return Step::Done;
     }
     if setup.prepared && preparer::stage() == Stage::Idle {
-        return Step::Failed(format!("The prepared game files did not load: {failure}"));
+        return Step::Failed(format!("准备好的游戏文件没能载入：{failure}"));
     }
     match preparer::stage() {
         Stage::Java(done, total, started) => return Step::Java(done, total, Some(started)),
@@ -350,14 +350,14 @@ fn transfer_details(
     elapsed: std::time::Duration,
     stalled: bool,
 ) -> String {
-    let mut details = format!("{} elapsed", duration(elapsed.as_secs()));
+    let mut details = format!("已用 {}", duration(elapsed.as_secs()));
     if stalled {
-        details.push_str(" · Waiting for the next file to finish");
+        details.push_str(" · 正在等下一个文件传完");
     } else if received > 0 && elapsed.as_secs() >= 3 {
         let rate = received as f64 / elapsed.as_secs_f64();
         let remaining = duration((remaining as f64 / rate).ceil() as u64);
         details = format!(
-            "{:.2} MB/s avg · {details} · ~{remaining} left",
+            "平均 {:.2} MB/s · {details} · 约剩 {remaining}",
             rate / 1_000_000.0
         );
     }
@@ -374,44 +374,41 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
         }
         #[cfg(target_os = "android")]
         Step::Horizon(false) => (
-            "Coming from Horizon Android?",
-            "Horizon Android is part of Starling now: bring your worlds and resource packs over. \
-             Close Horizon Android first, then, in the folder that opens, tap Use this folder and \
-             Allow."
+            "从 Horizon 安卓版搬过来？",
+            "Horizon 安卓版已经并入 Starling：把你的存档和资源包搬过来就行。先关掉 Horizon 安卓版，\
+             然后在打开的文件夹里点「使用此文件夹」，再选「允许」。"
                 .into(),
-            Some("They are copied: Horizon Android keeps its own.".into()),
+            Some("搬过来的是副本：Horizon 安卓版自己的文件不动。".into()),
         ),
         #[cfg(target_os = "android")]
         Step::Horizon(true) => (
-            "Coming from Horizon Android?",
-            "Your worlds and resource packs are on their way: the note at the top says what each \
-             one added. Tap Next when they are in."
+            "从 Horizon 安卓版搬过来？",
+            "存档和资源包正在搬：顶部会说明每个都加了什么，搬完点「下一步」。"
                 .into(),
             None,
         ),
-        Step::Start => ("Set up Starling", tr("setup.intro"), None),
+        Step::Start => ("设置 Starling", tr("setup.intro"), None),
         Step::Offline => (
-            "Are you sure?",
-            "You will not be able to play on most servers! We highly recommend signing in with \
-             Microsoft."
+            "确定吗？",
+            "离线模式下大多数服务器都进不去！强烈建议用 Microsoft 账号登录。"
                 .into(),
             None,
         ),
-        Step::Talking(message) => ("Set up Starling", message.clone(), None),
-        Step::AccountForm => ("Set up Starling", String::new(), None),
+        Step::Talking(message) => ("设置 Starling", message.clone(), None),
+        Step::AccountForm => ("设置 Starling", String::new(), None),
         Step::Code { link, .. } => (
-            "Sign in with Microsoft",
-            format!("On {link}, enter this code:"),
+            "用 Microsoft 登录",
+            format!("打开 {link}，输入这个代码："),
             Some(tr("waiting_browser")),
         ),
         Step::CheckingFiles => (
-            "Checking game files",
-            "Checking the version and asset list.".into(),
+            "检查游戏文件",
+            "正在核对版本与资源清单。".into(),
             None,
         ),
         Step::Download(progress) => (
-            "Downloading the game",
-            "From Mojang's servers, checked file by file.".into(),
+            "下载游戏",
+            "从 Mojang 服务器逐文件核对下载。".into(),
             Some(if let Some(started) = progress.transfer_started {
                 let stalled = progress
                     .last_transfer
@@ -426,7 +423,7 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
                     stalled,
                 );
                 format!(
-                    "{} of {} MB · {} of {} files\n{details}",
+                    "{} / {} MB · {} / {} 个文件\n{details}",
                     mb(progress.bytes),
                     mb(progress.bytes_total),
                     progress.files,
@@ -434,42 +431,42 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
                 )
             } else {
                 format!(
-                    "Checking existing files · {} of {}",
+                    "检查已有文件 · {} / {}",
                     progress.files, progress.files_total
                 )
             }),
         ),
         Step::Java(done, total, started) => (
-            "Downloading Java",
-            "Java is needed to prepare the game files on this device.".into(),
+            "下载 Java",
+            "准备游戏文件需要 Java。".into(),
             started.map(|started| {
                 format!(
-                    "{} of {} MB\n{}",
+                    "{} / {} MB\n{}",
                     mb(*done),
                     mb(*total),
                     transfer_details(*done, total.saturating_sub(*done), started.elapsed(), false)
                 )
             }),
         ),
-        Step::Unpacking => ("Preparing the game", "Unpacking Java.".into(), None),
+        Step::Unpacking => ("准备游戏", "正在解包 Java。".into(), None),
         Step::Preparing(line) => (
-            "Preparing the game",
-            "This takes a few minutes. Keep Starling open.".into(),
+            "准备游戏",
+            "需要几分钟，请不要关掉 Starling。".into(),
             Some(line.clone()),
         ),
         #[cfg(target_os = "android")]
         Step::StartupScreen { error, .. } => (
-            "Starling is ready",
-            "Open the launcher or go straight to the game. Starling remembers your choice. Change it anytime in Settings > Launcher."
+            "Starling 已就绪",
+            "打开启动器，或直接进游戏。Starling 会记住你的选择，之后可在「设置 › 启动器」里改。"
                 .into(),
             error.clone(),
         ),
         Step::Done => (
-            "Starting Starling",
-            "The game files are ready.".into(),
+            "正在启动 Starling",
+            "游戏文件都已准备好。".into(),
             None,
         ),
-        Step::Failed(e) | Step::SignInFailed(e) => ("Something went wrong", e.clone(), None),
+        Step::Failed(e) | Step::SignInFailed(e) => ("出了点问题", e.clone(), None),
     }
 }
 
@@ -498,18 +495,18 @@ fn buttons(step: &Step) -> Vec<(String, Action)> {
         }
         #[cfg(target_os = "android")]
         Step::Horizon(false) => vec![
-            literal("Bring them over", Action::Horizon),
-            literal("Skip", Action::HorizonDone),
+            literal("搬过来", Action::Horizon),
+            literal("跳过", Action::HorizonDone),
         ],
         #[cfg(target_os = "android")]
         Step::Horizon(true) => vec![
-            literal("Next", Action::HorizonDone),
-            literal("Pick the folder again", Action::Horizon),
+            literal("下一步", Action::HorizonDone),
+            literal("重新选文件夹", Action::Horizon),
         ],
         #[cfg(target_os = "android")]
         Step::StartupScreen { .. } => vec![
-            literal("Game", Action::FinishOnboarding(true)),
-            literal("Launcher", Action::FinishOnboarding(false)),
+            literal("游戏", Action::FinishOnboarding(true)),
+            literal("启动器", Action::FinishOnboarding(false)),
         ],
         Step::Start => vec![
             (tr("setup.microsoft"), Action::SignIn),
@@ -528,17 +525,17 @@ fn buttons(step: &Step) -> Vec<(String, Action)> {
         ],
         Step::Talking(_) => vec![(tr("cancel"), Action::CancelSignIn)],
         Step::Failed(_) => vec![
-            literal("Try again", Action::Retry),
+            literal("重试", Action::Retry),
             (tr("setup.import"), Action::Pick),
         ],
         Step::SignInFailed(_) => vec![
-            literal("Try again", Action::Retry),
+            literal("重试", Action::Retry),
             (tr("back"), Action::AccountBack),
             (tr("setup.offline_title"), Action::Offline),
         ],
         step if waiting(step) => vec![
-            literal("Go fishing", Action::Fish),
-            literal("Settings", Action::Settings),
+            literal("去钓鱼", Action::Fish),
+            literal("设置", Action::Settings),
         ],
         _ => Vec::new(),
     }
