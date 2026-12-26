@@ -874,8 +874,26 @@ fn mirror_event(event: MirrorEvent) {
     events.push(event);
 }
 
-/// The editor's events since the last call.
+/// Set while the launcher's own editor (the room code) has the keyboard up. The game's frames take
+/// the editor's events every one of them (game/touch/text_mirror.rs), so without this the room
+/// field sees the keyboard come up and never a character.
+static MIRROR_CLAIMED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Hands the editor's events to the launcher's own field (`true`) or back to the game.
+pub fn claim_mirror(claimed: bool) {
+    MIRROR_CLAIMED.store(claimed, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// The editor's events since the last call, for whoever the editor is not claimed from.
 pub fn take_mirror_events() -> Vec<MirrorEvent> {
+    if MIRROR_CLAIMED.load(std::sync::atomic::Ordering::Relaxed) {
+        return Vec::new();
+    }
+    take_mirror_events_owned()
+}
+
+/// The editor's events since the last call, claimed or not: the field that claimed them reads here.
+pub fn take_mirror_events_owned() -> Vec<MirrorEvent> {
     std::mem::take(&mut *MIRROR_EVENTS.lock().unwrap_or_else(|e| e.into_inner()))
 }
 

@@ -45,6 +45,8 @@ fn show_mode(text: &str, secret: bool) -> bool {
     e.text = text.to_owned();
     e.keys.clear();
     let len = text.chars().count() as i32;
+    // The game takes the editor's events every frame: while this field is up they are its own.
+    crate::android::claim_mirror(true);
     crate::android::text_mirror(
         true,
         text,
@@ -63,6 +65,7 @@ pub fn hide() {
         e.generation += 1;
         crate::android::hide_text_mirror();
     }
+    crate::android::claim_mirror(false);
 }
 /// The editor's text now, None while it is hidden.
 pub fn text() -> Option<String> {
@@ -70,7 +73,8 @@ pub fn text() -> Option<String> {
     if !e.active {
         return None;
     }
-    for event in crate::android::take_mirror_events() {
+    // Its own: the game's frames are held off the editor while it is up (claim_mirror).
+    for event in crate::android::take_mirror_events_owned() {
         use crate::android::MirrorEvent as E;
         match event {
             E::Edit {

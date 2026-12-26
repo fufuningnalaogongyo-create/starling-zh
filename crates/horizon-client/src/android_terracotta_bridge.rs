@@ -99,20 +99,35 @@ fn ask_room(current: &str) -> Option<String> {
     use crate::ha_launcher::native_ime::{self, Key};
     native_ime::show(current);
     let mut answer = None;
-    for _ in 0..2400 {
+    let mut last = current.to_owned();
+    // A minute is longer than typing a room code takes; the field closing (Back) ends it too, and
+    // what was typed then is what the player wanted.
+    for _ in 0..600 {
         let text = native_ime::text();
         let keys = native_ime::take_keys();
-        if keys.iter().any(|key| matches!(key, Key::Enter)) {
-            answer = Some(text.unwrap_or_default());
-            break;
-        }
-        if text.is_none() {
-            break;
+        match text {
+            Some(text) => {
+                if keys
+                    .iter()
+                    .any(|key| matches!(key, Key::Enter | Key::Back))
+                {
+                    answer = Some(text);
+                    break;
+                }
+                last = text;
+            }
+            None => {
+                if last != current {
+                    answer = Some(last);
+                }
+                break;
+            }
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
     native_ime::hide();
-    answer
+    crate::android::claim_mirror(false);
+    answer.map(|text| text.trim().to_owned())
 }
 
 /// Hand the pages the activity's relay. Called from `android::main`, before either page draws.
