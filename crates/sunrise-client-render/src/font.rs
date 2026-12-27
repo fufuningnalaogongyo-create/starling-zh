@@ -566,10 +566,13 @@ fn true_type(
         shift: (shift.0 * oversample, shift.1 * oversample),
     })
 }
+/// The bundled Chinese face (`crates/sunrise-theme/fonts/StarlingCJK.ttf`): GB2312's common
+/// characters plus every character this project's text uses, from Droid Sans Fallback.
+const CJK_FONT: &[u8] = include_bytes!("../../sunrise-theme/fonts/StarlingCJK.ttf");
 /// The bundled Chinese face as a provider: 8 pixels to the em over 2x, the height of the game's
 /// GUI text (the same size the packs' own `ttf` providers use).
 fn builtin_cjk() -> Option<Provider> {
-    let ttf = true_type(sunrise_theme::fonts::CJK.to_vec(), 8.0, 2.0, (0.0, 0.0), &[])
+    let ttf = true_type(CJK_FONT.to_vec(), 8.0, 2.0, (0.0, 0.0), &[])
         .inspect_err(|e| log::warn!("the bundled Chinese font: {e}"))
         .ok()?;
     Some(Provider::TrueType(
