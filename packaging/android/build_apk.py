@@ -42,7 +42,7 @@ LABEL = "Starling"
 # StarlingPreview) and its own sign-in and game files. Preview is what starling-client/starling's
 # CI builds, signed with that repository's test key: the release key stays out of it.
 DEV_SUFFIX = ".dev"
-VARIANTS = {"dev": (DEV_SUFFIX, " Dev"), "preview": (".preview", " Preview")}
+VARIANTS = {"dev": (DEV_SUFFIX, " Dev"), "preview": (".preview", " Preview"), "zh": (".zh", " 中文修复版")}
 VERSION_NAME = "0.9.3"
 VERSION_CODE = 17
 MIN_SDK = 26  # AAudio (cpal)
@@ -363,7 +363,7 @@ def version_name(variant):
     its variant and commit after it. Compile asks the native-mod build service for the game of this
     version, and the service has the released versions' code only: a test build numbered as the
     release got that release's game in place of its own (NativeMods.chosen loaded it)."""
-    if not variant:
+    if not variant or variant == "zh":
         return VERSION_NAME
     try:
         commit = subprocess.check_output(
@@ -541,6 +541,10 @@ def main():
         help=f"Starling Preview ({APPLICATION_ID}{VARIANTS['preview'][0]}), the organisation's CI build",
     )
     parser.add_argument(
+        "--zh", action="store_true",
+        help=f"Starling 中文修复版 ({APPLICATION_ID}{VARIANTS['zh'][0]}), the release with a Chinese UI, installed beside it",
+    )
+    parser.add_argument(
         "--online", action="store_true",
         help="the online-only Starling (the release under Sunrise): no offline profiles or Ely.by accounts, "
              "its APK named starling[-preview]-online-...; Starling's own release plays offline too",
@@ -596,7 +600,7 @@ def main():
         # builds (--library-only) don't need one.
         shutil.copyfile(built, out / f"lib{LIBRARY}-symbols.so")
 
-    variant = "dev" if args.dev else "preview" if args.preview else None
+    variant = "dev" if args.dev else "preview" if args.preview else "zh" if args.zh else None
     link_resources(
         tool(build_tools, "aapt2"), android_jar, out, assets(out, args.abi), variant, args.abi
     )

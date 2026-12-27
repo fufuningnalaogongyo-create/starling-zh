@@ -160,7 +160,7 @@ jobs:
           SUNRISE_ANDROID_KEY_PASSWORD: ${{ secrets.STARLING_KEY_PASSWORD }}
           MODS: ${{ inputs.native_mods }}
           PROFILE: ${{ (env.RELEASE_BUILD == 'true' || inputs.fast_profile) && 'fast' || 'quick' }}
-          VARIANT: ${{ env.PREVIEW == 'true' && '--preview' || '' }} ${{ inputs.online && '--online' || '' }}
+          VARIANT: --zh ${{ inputs.online && '--online' || '' }}
         # Releases with the fast profile (fewer codegen units: a little quicker in game). With native mods, the APK
         # native_build.sh makes, named after them.
         run: |
