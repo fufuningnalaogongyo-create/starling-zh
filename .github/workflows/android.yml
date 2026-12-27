@@ -107,7 +107,7 @@ jobs:
       # The fast profile's 16 codegen units of the game's crate took more than the runner's 16 GB, and the runner
       # went: swap, on the large temporary disk where there is one, and three units at a time instead of four.
       - name: Make room for the release build
-        if: env.RELEASE_BUILD == 'true' || inputs.fast_profile
+        if: always()
         run: |
           sudo swapoff -a || true
           where=/mnt size=20G
@@ -159,7 +159,10 @@ jobs:
           SUNRISE_ANDROID_STORE_PASSWORD: ${{ secrets.STARLING_STORE_PASSWORD }}
           SUNRISE_ANDROID_KEY_PASSWORD: ${{ secrets.STARLING_KEY_PASSWORD }}
           MODS: ${{ inputs.native_mods }}
-          PROFILE: ${{ (env.RELEASE_BUILD == 'true' || inputs.fast_profile) && 'fast' || 'quick' }}
+          # The mod store's libraries and the compile service name the game build they are for: this
+          # patched build plays v0.9.3's game, so it says v0.9.3's commit and they load.
+          SUNRISE_GAME_BUILD_ID: e8f7d1528fd3384287110e52b62f770e0bae0df6
+          PROFILE: fast
           VARIANT: --zh ${{ inputs.online && '--online' || '' }}
         # Releases with the fast profile (fewer codegen units: a little quicker in game). With native mods, the APK
         # native_build.sh makes, named after them.
