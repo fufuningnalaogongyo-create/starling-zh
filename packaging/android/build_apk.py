@@ -174,7 +174,7 @@ def build_library(profile, ndk, sdk, abi=ABI, packages=("sunrise-android",), mes
     try:
         # The game build an APK says it is: the commit whose store libraries it loads. A build of a
         # patched tree names its baseline instead (SUNRISE_GAME_BUILD_ID from the environment).
-        env.setdefault("SUNRISE_ANDROID_BUILD_COMMIT", subprocess.check_output(
+        env.setdefault("SUNRISE_ANDROID_BUILD_COMMIT", env.get("SUNRISE_GAME_BUILD_ID") or subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip())
         # The identity native mod libraries name (sunrise-mod-host's build.rs): the store builds them for this
         # commit (android_native_sdk.py), and without it the game is `local` and refuses every one.
