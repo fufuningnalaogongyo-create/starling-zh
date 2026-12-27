@@ -50,10 +50,10 @@ impl Page {
     pub fn name(self) -> &'static str {
         match self {
             Page::General => "General",
-            Page::Display => "Display",
+            Page::Display => "显示",
             Page::Quality => "Quality",
             Page::Performance => "Performance",
-            Page::Shaders => "Shaders",
+            Page::Shaders => "光影",
             Page::Advanced => "Advanced",
             Page::Hdr => "HDR",
         }
@@ -199,7 +199,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
             Page::General,
             vec![
                 (
-                    "Preset",
+                    "预设",
                     vec![
                         // Vanilla's own preset stays on vanilla's Video Settings.
                         h(
@@ -210,7 +210,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Distance",
+                    "距离",
                     vec![
                         v(
                             Opt::RenderDistance,
@@ -236,7 +236,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Display",
+                    "显示",
                     vec![
                         v(Opt::GuiScale, None, "Size of menus and the HUD."),
                         v(Opt::Fullscreen, None, "Fills the screen (borderless)."),
@@ -269,7 +269,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Interface",
+                    "界面",
                     vec![
                         v(Opt::MenuBlur, Low, "Blurs the world behind menus."),
                         v(Opt::AttackIndicator, None, "Shows attack cooldown."),
@@ -282,7 +282,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
             Page::Quality,
             vec![
                 (
-                    "Sky and weather",
+                    "天空与天气",
                     vec![
                         v(
                             Opt::Clouds,
@@ -307,7 +307,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Lighting and entities",
+                    "光照与实体",
                     vec![
                         v(
                             Opt::SmoothLighting,
@@ -335,7 +335,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Textures",
+                    "贴图",
                     vec![
                         v(
                             Opt::Mipmaps,
@@ -375,7 +375,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Image",
+                    "画面",
                     vec![
                         h(
                             H::ResolutionScale,
@@ -425,7 +425,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
             Page::Performance,
             vec![
                 (
-                    "Chunk loading",
+                    "区块加载",
                     vec![
                         v(
                             Opt::ChunkBuilder,
@@ -455,7 +455,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Culling",
+                    "剔除",
                     vec![
                         h(
                             H::CaveCulling,
@@ -495,7 +495,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Block Entities",
+                    "方块实体",
                     vec![
                         h(
                             H::CacheShulkerBoxes,
@@ -535,7 +535,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Power",
+                    "性能",
                     vec![h(
                         H::BatteryMode,
                         None,
@@ -549,7 +549,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
             // The packs themselves are listed over these (`sunrise_ui`).
             vec![
                 (
-                    "Safeguard",
+                    "保护措施",
                     vec![h(
                         H::ShaderPackGuard,
                         None,
@@ -570,7 +570,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
             Page::Advanced,
             vec![
                 (
-                    "Frames",
+                    "帧",
                     vec![
                         h(
                             H::PresentMode,
@@ -615,7 +615,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Overlay",
+                    "叠加层",
                     vec![h(
                         H::PerfOverlay,
                         None,
@@ -628,7 +628,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
             Page::Hdr,
             vec![
                 (
-                    "Output",
+                    "输出",
                     vec![
                         h(
                             H::Hdr,
@@ -648,7 +648,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     ],
                 ),
                 (
-                    "Brightness",
+                    "亮度",
                     vec![
                         h(
                             H::HdrBlackLevel,
@@ -682,7 +682,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
     ];
     if cfg!(target_os = "android") {
         pages.insert(1, (Page::Display, vec![
-            ("Display", [
+            ("显示", [
                 (DisplayOption::Cutout, "Choose whether the game window includes the area around the camera cutout."),
                 (DisplayOption::Orientation, "Choose which screen orientations the game may use."),
                 (DisplayOption::Rotation, "Follow the device, follow it upside down, or fix the screen in one position."),
@@ -947,21 +947,21 @@ impl H {
     fn label(self, s: &Settings, out: &EffectiveOutput) -> Text {
         let g = &s.sunrise;
         match self {
-            H::Preset => labelled("Sunrise Preset", g.preset.label()),
+            H::Preset => labelled("Sunrise 预设", g.preset.label()),
             H::LodDistance => match g.lod_distance {
                 0 => labelled("LOD Distance", "Off"),
                 n => labelled("LOD Distance", lang::tr("%s chunks", &[&n])),
             },
-            H::FarDetail => labelled("Far Detail", g.far_detail.label()),
+            H::FarDetail => labelled("远景细节", g.far_detail.label()),
             H::BlueMapRadius => labelled(
-                "BlueMap Radius",
+                "BlueMap 半径",
                 lang::tr("%s chunks", &[&g.blue_map.radius_chunks()]),
             ),
             H::CaveCulling => labelled("Cave Culling", on_off(g.cave_culling)),
             // Greyed out where it isn't offered (`Item::blocked`): Off, as it is there, while
             // the saved value waits.
             H::GpuCulling => labelled(
-                "GPU Culling",
+                "GPU 剔除",
                 if crate::graphics::gpu_culling_offer().reason().is_none() {
                     g.gpu_culling.label()
                 } else {
@@ -970,7 +970,7 @@ impl H {
             ),
             H::EntityCulling => labelled("Entity Culling", g.entity_culling.label()),
             H::EntityCullingPrecheck => labelled(
-                "Entity Culling Precheck",
+                "实体剔除预检",
                 if g.entity_culling_precheck == 0 {
                     "Off".to_string()
                 } else {
@@ -980,7 +980,7 @@ impl H {
             H::ParticleCulling => labelled("Particle Culling", g.particle_culling.label()),
             H::LeafCulling => labelled("Leaf Culling", g.leaf_culling.label()),
             H::OpaqueIce => labelled("Opaque Ice", on_off(g.opaque_ice)),
-            H::ParallelTick => labelled("Parallel Tick", g.parallel_tick.label()),
+            H::ParallelTick => labelled("并行刻", g.parallel_tick.label()),
             H::CacheShulkerBoxes => labelled("Shulker Boxes", on_off(g.cache_shulker_boxes)),
             H::CacheSigns => labelled("Signs", on_off(g.cache_signs)),
             H::CacheDecoratedPots => labelled("Decorated Pots", on_off(g.cache_decorated_pots)),
@@ -1006,10 +1006,10 @@ impl H {
             H::Weather => labelled("Weather", on_off(g.weather)),
             H::AnimatedTextures => labelled("Animated Textures", on_off(g.animated_textures)),
             H::DitherCutoutMips => labelled("Distant Plant Dither", on_off(g.dither_cutout_mips)),
-            H::PresentMode => labelled("Present Mode", g.present_mode.label()),
-            H::PerfOverlay => labelled("Performance Overlay", sunrise_perf_overlay::label()),
+            H::PresentMode => labelled("呈现模式", g.present_mode.label()),
+            H::PerfOverlay => labelled("性能叠加层", sunrise_perf_overlay::label()),
             H::Pacing => labelled(
-                "Frame Pacing",
+                "帧节奏",
                 match g.pacing {
                     Pacing::Efficient => "Efficient",
                     Pacing::Precise => "Precise",
@@ -1017,30 +1017,30 @@ impl H {
             ),
             H::Workers => match g.workers {
                 0 => labelled(
-                    "Worker Threads",
+                    "工作线程",
                     lang::tr("Auto (%s)", &[&g.worker_threads()]),
                 ),
-                n => labelled("Worker Threads", n),
+                n => labelled("工作线程", n),
             },
             H::ResolutionScale => labelled_percent("Resolution Scale", g.resolution_scale),
             H::DynamicResolution => labelled("Dynamic Resolution", on_off(g.dynamic_resolution)),
             H::TargetFps => labelled("Target FPS", g.target_fps),
             H::Antialiasing => labelled(
-                "Anti-aliasing",
+                "抗锯齿",
                 match (g.fxaa, g.taa) {
                     (_, true) => "TAA",
                     (true, false) => "FXAA",
                     (false, false) => "Off",
                 },
             ),
-            H::Upscaling => labelled("Upscaling", g.upscaling.label()),
+            H::Upscaling => labelled("超分", g.upscaling.label()),
             H::UpscalingSharpness => {
                 labelled("Upscaling Sharpness", format!("{}%", g.upscaling_sharpness))
             }
             H::ScreenshotQuality => {
                 labelled("Screenshot Quality", format!("{}x", g.screenshot_quality))
             }
-            H::FrameGeneration => labelled("Frame Generation", g.frame_generation.label()),
+            H::FrameGeneration => labelled("帧生成", g.frame_generation.label()),
             H::Hdr => labelled("HDR", g.hdr.label()),
             H::HdrCalibrate => Text::literal(lang::get(match setup(s, out) {
                 Setup::Unknown | Setup::Guessed => "Calibrate...",
@@ -1052,31 +1052,31 @@ impl H {
             H::PerfCalibrateNote => Text::literal(lang::get(CALIBRATE_NOTE)),
             H::HdrPaperWhite | H::HdrPeak | H::HdrUiBrightness => self.nits_label(s, out),
             H::HdrBlackLevel => labelled(
-                "Black Level",
+                "黑位",
                 lang::tr("%s nits", &[&format!("{:.2}", g.black_level_nits())]),
             ),
             H::HdrLighting => labelled("HDR Lighting", on_off(g.hdr_lighting)),
             H::BatteryMode => labelled("Battery Mode", on_off(g.battery)),
             H::ShadowCache => labelled("Shadow Cache", on_off(g.shadow_cache)),
-            H::GraphicsApi => labelled("Graphics API", g.api.label()),
+            H::GraphicsApi => labelled("图形接口", g.api.label()),
             // These two are greyed out where the device can't (`Item::blocked`): Off, as
             // they are there, while the saved value waits for a device that can.
             H::TranslucentBatching => labelled(
-                "Translucent Batching",
+                "半透明批处理",
                 on_off(g.translucent_batching && crate::graphics::translucent_batching_offered()),
             ),
             H::RayTracing => labelled(
-                "Ray Tracing (Experimental)",
+                "光线追踪（实验）",
                 on_off(g.ray_tracing && crate::graphics::ray_tracing_offered()),
             ),
             H::MaliFastTerrain => labelled(
-                "Mali Fast Terrain (Experimental)",
+                "Mali 快速地形（实验）",
                 on_off(g.mali_fast_terrain && crate::graphics::mali_fast_terrain_offered()),
             ),
             H::SubmitThread => labelled("Submit Thread", on_off(g.submit_thread)),
             H::ShaderPackGuard => labelled("Turn Off Heavy Packs", on_off(g.shader_pack_guard)),
             H::HdrSmoothGradients => labelled(
-                "Smooth Gradients",
+                "平滑渐变",
                 on_off(g.hdr_smooth_gradients && out.wide_frame_supported),
             ),
         }
@@ -1376,7 +1376,7 @@ impl Item {
             // Far terrain renames the row; its value stays vanilla's `options.chunks`.
             Item::Vanilla(Opt::RenderDistance) if s.sunrise.lod_distance > 0 => {
                 Text::option_name_value(
-                    Text::literal(lang::get("Full Detail Distance")),
+                    Text::literal(lang::get("完整细节距离")),
                     Text::tr("options.chunks", &[&s.render_distance]),
                 )
             }
@@ -2353,7 +2353,7 @@ mod tests {
         let mut s = Settings::default();
         let item = Item::Sunrise(H::LodDistance);
         let near = s.render_distance;
-        assert_eq!(item.label(&s, &NONE).plain(), "LOD Distance: Off");
+        assert_eq!(item.label(&s, &NONE).plain(), "LOD 距离：关");
         assert_eq!(item.slider(&s), Some(0.0));
         let items: Vec<_> = items().into_iter().map(|(_, i)| i).collect();
         let render = items
@@ -2382,7 +2382,7 @@ mod tests {
         // distance, which the doubling steps skipped (#9694).
         item.set_slider(&mut s, 1.0 / 11.0, &NONE);
         assert_eq!(s.sunrise.lod_distance, 16);
-        assert_eq!(item.label(&s, &NONE).plain(), "LOD Distance: 16 chunks");
+        assert_eq!(item.label(&s, &NONE).plain(), "LOD 距离：16 区块");
         item.set_slider(&mut s, 2.0 / 11.0, &NONE);
         assert_eq!(s.sunrise.lod_distance, 24);
         // A distance between stops (from the file) sits on the next one.
@@ -2429,7 +2429,7 @@ mod tests {
         let distance: Vec<Item> = rows()
             .into_iter()
             .flat_map(|(_, groups)| groups)
-            .find(|(name, _)| *name == "Distance")
+            .find(|(name, _)| *name == "距离")
             .unwrap()
             .1
             .iter()
@@ -2437,12 +2437,12 @@ mod tests {
             .collect();
         assert!(distance.contains(&radius));
         assert!(distance.contains(&Item::Sunrise(H::FarDetail)));
-        assert_eq!(radius.label(&s, &NONE).plain(), "BlueMap Radius: 64 chunks");
+        assert_eq!(radius.label(&s, &NONE).plain(), "BlueMap 半径：64 区块");
         radius.cycle(&mut s, false, FB, &NONE);
         assert_eq!(s.sunrise.blue_map.radius, 128);
         radius.cycle(&mut s, true, FB, &NONE);
         radius.cycle(&mut s, true, FB, &NONE);
-        assert_eq!(radius.label(&s, &NONE).plain(), "BlueMap Radius: 32 chunks");
+        assert_eq!(radius.label(&s, &NONE).plain(), "BlueMap 半径：32 区块");
         assert_eq!(s.sunrise.preset, Preset::Custom);
     }
 
@@ -2522,7 +2522,7 @@ mod tests {
         s.sunrise.taa = false;
         let upscaling = Item::Sunrise(H::Upscaling);
         upscaling.cycle(&mut s, false, [854, 480], &NONE);
-        assert_eq!(upscaling.label(&s, &NONE).plain(), "Upscaling: Quality");
+        assert_eq!(upscaling.label(&s, &NONE).plain(), "超分：质量");
         assert!(s.sunrise.taa);
         item.cycle(&mut s, false, [854, 480], &NONE);
         assert_eq!(s.sunrise.upscaling, Upscaling::Native);
@@ -2538,7 +2538,7 @@ mod tests {
         let mut s = Settings::default();
         let item = Item::Sunrise(H::EntityCulling);
         assert_eq!(s.sunrise.entity_culling, EntityCullingMode::Off);
-        assert_eq!(item.label(&s, &NONE).plain(), "Entity Culling: Off");
+        assert_eq!(item.label(&s, &NONE).plain(), "实体剔除：关");
         let mut ui = ui();
         let r = row(&mut ui, &s, item);
         for mode in [
@@ -2555,7 +2555,7 @@ mod tests {
         }
         assert_eq!(
             item.label(&s, &NONE).plain(),
-            "Entity Culling: Asynchronous"
+            "实体剔除：异步"
         );
     }
 
@@ -2564,7 +2564,7 @@ mod tests {
         let mut s = Settings::default();
         let item = Item::Sunrise(H::ParticleCulling);
         assert_eq!(s.sunrise.particle_culling, ParticleCullingMode::Off);
-        assert_eq!(item.label(&s, &NONE).plain(), "Particle Culling: Off");
+        assert_eq!(item.label(&s, &NONE).plain(), "粒子剔除：关");
         for mode in ParticleCullingMode::ALL {
             s.sunrise.particle_culling = mode;
             assert_eq!(
@@ -2734,7 +2734,7 @@ mod tests {
         // after it does anything: no sound, no change, no save.
         crate::graphics::offer_translucent_batching(false);
         assert!(item.blocked(&s, &NONE).is_some());
-        assert_eq!(item.label(&s, &NONE).plain(), "Translucent Batching: Off");
+        assert_eq!(item.label(&s, &NONE).plain(), "半透明批处理：关");
         assert_eq!(item.switch(&s, &NONE), Some(false));
         let r = row(&mut ui, &s, item);
         let point = (r[0] + 4.0, r[1] + 4.0);
@@ -2744,11 +2744,11 @@ mod tests {
         assert!(s.sunrise.translucent_batching);
         // Where it can, a click switches it and keeps the preset.
         crate::graphics::offer_translucent_batching(true);
-        assert_eq!(item.label(&s, &NONE).plain(), "Translucent Batching: On");
+        assert_eq!(item.label(&s, &NONE).plain(), "半透明批处理：开");
         assert_eq!(item.switch(&s, &NONE), Some(true));
         assert_eq!(press(&mut ui, &mut s, point), [CLICK, CHANGED]);
         assert!(!s.sunrise.translucent_batching);
-        assert_eq!(item.label(&s, &NONE).plain(), "Translucent Batching: Off");
+        assert_eq!(item.label(&s, &NONE).plain(), "半透明批处理：关");
         assert_eq!(s.sunrise.preset, Preset::Balanced);
         // No preset sets it.
         for on in [false, true] {
@@ -2792,7 +2792,7 @@ mod tests {
             crate::graphics::offer_gpu_culling(offer);
             assert!(offer.reason().is_some());
             assert_eq!(item.blocked(&s, &NONE), offer.reason());
-            assert_eq!(item.label(&s, &NONE).plain(), "GPU Culling: Off");
+            assert_eq!(item.label(&s, &NONE).plain(), "GPU 剔除：关");
             let mut ui = ui();
             let r = row(&mut ui, &s, item);
             assert!(press(&mut ui, &mut s, (r[0] + 4.0, r[1] + 4.0)).is_empty());
@@ -2828,9 +2828,9 @@ mod tests {
         let mut s = Settings::default();
         let item = Item::Sunrise(H::OpaqueIce);
         assert_eq!(item.switch(&s, &NONE), Some(false));
-        assert_eq!(item.label(&s, &NONE).plain(), "Opaque Ice: Off");
+        assert_eq!(item.label(&s, &NONE).plain(), "不透明冰：关");
         item.cycle(&mut s, false, FB, &NONE);
-        assert_eq!(item.label(&s, &NONE).plain(), "Opaque Ice: On");
+        assert_eq!(item.label(&s, &NONE).plain(), "不透明冰：开");
         assert!(
             crate::graphics::Graphics::parse(&s.sunrise.serialize()).opaque_ice,
             "the choice is saved"
@@ -2854,7 +2854,7 @@ mod tests {
         let mut s = Settings::default();
         let item = Item::Sunrise(H::LeafCulling);
         assert_eq!(item.switch(&s, &NONE), None);
-        assert_eq!(item.label(&s, &NONE).plain(), "Leaf Culling: Off");
+        assert_eq!(item.label(&s, &NONE).plain(), "树叶剔除：关");
         for label in ["Hidden Faces", "Solid", "Solid Aggressive", "Hollow", "Off"] {
             item.cycle(&mut s, false, FB, &NONE);
             assert_eq!(
@@ -2896,12 +2896,12 @@ mod tests {
             .collect();
         let at = groups
             .iter()
-            .position(|(name, _)| *name == "Culling")
+            .position(|(name, _)| *name == "剔除")
             .unwrap();
         assert_eq!(
             groups[at + 1],
             (
-                "Block Entities",
+                "方块实体",
                 [
                     H::CacheShulkerBoxes,
                     H::CacheSigns,
@@ -3098,11 +3098,11 @@ mod tests {
                 }
             }
             for text in [
-                "Search options",
+                "搜索选项",
                 "Results for \"%s\"",
                 "No settings match.",
-                "Undo",
-                "Done",
+                "撤销",
+                "完成",
             ] {
                 lang::get(text);
             }

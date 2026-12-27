@@ -446,13 +446,13 @@ impl Page {
     ];
     pub fn name(self) -> &'static str {
         match self {
-            Self::Play => "Play",
-            Self::Mods => "Mods",
-            Self::Packs => "Resource Pack",
-            Self::Shaders => "Shaders",
-            Self::Installed => "Installed",
-            Self::Settings => "Settings",
-            Self::Skins => "Skins",
+            Self::Play => "开始游戏",
+            Self::Mods => "模组",
+            Self::Packs => "资源包",
+            Self::Shaders => "光影",
+            Self::Installed => "已安装",
+            Self::Settings => "设置",
+            Self::Skins => "皮肤",
         }
     }
     pub fn is_catalog(self) -> bool {
@@ -478,14 +478,14 @@ pub enum SettingsCategory {
 impl SettingsCategory {
     pub fn title(self) -> &'static str {
         match self {
-            Self::Overview => "Settings",
-            Self::Video => "Video Settings",
-            Self::Launcher => "Launcher Settings",
-            Self::Theme => "Theme Customization",
-            Self::Controls => "Controls & HUD Layout",
-            Self::Experimental => "Experimental Stuff",
-            Self::Diagnostics => "Diagnostics & Logs",
-            Self::Account => "Account",
+            Self::Overview => "设置",
+            Self::Video => "视频设置",
+            Self::Launcher => "启动器设置",
+            Self::Theme => "主题自定义",
+            Self::Controls => "控制与 HUD 布局",
+            Self::Experimental => "实验性功能",
+            Self::Diagnostics => "诊断与日志",
+            Self::Account => "账户",
         }
     }
 }
@@ -559,7 +559,7 @@ impl TransferTracker {
     }
     pub fn eta_label(&self, done_mib: f64, total_mib: f64) -> String {
         if self.paused {
-            return "Paused".into();
+            return "已暂停".into();
         }
         let rem = (total_mib - done_mib).max(0.0);
         if rem <= 0.05 {
@@ -632,10 +632,10 @@ impl InstalledFilter {
     pub const ALL: [Self; 4] = [Self::All, Self::Mods, Self::Packs, Self::Shaders];
     pub fn label(self) -> &'static str {
         match self {
-            Self::All => "All",
-            Self::Mods => "Mods",
-            Self::Packs => "Resource Packs",
-            Self::Shaders => "Shaders",
+            Self::All => "全部",
+            Self::Mods => "模组",
+            Self::Packs => "资源包",
+            Self::Shaders => "光影",
         }
     }
     pub fn matches(self, kind: crate::ha_launcher::client::content_files::Kind) -> bool {
@@ -660,10 +660,10 @@ pub enum InstalledSort {
 impl InstalledSort {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Name => "Sort: Name",
-            Self::Type => "Sort: Type",
-            Self::Size => "Sort: Size",
-            Self::Status => "Sort: Status",
+            Self::Name => "排序：名称",
+            Self::Type => "排序：类型",
+            Self::Size => "排序：大小",
+            Self::Status => "排序：状态",
         }
     }
     pub fn next(self) -> Self {
@@ -1303,7 +1303,7 @@ impl Catalog {
     }
     pub fn download_label(&self, project: &Project) -> Option<String> {
         if native_unsupported(project) {
-            return Some("Unsupported".into());
+            return Some("不支持".into());
         }
         if self
             .downloading
@@ -1333,7 +1333,7 @@ impl Catalog {
                             || item.file == format!("sunrise-native-mods/{}.hnmod", project.id))
                 }))
         {
-            return Some("Installed".into());
+            return Some("已安装".into());
         }
         None
     }
@@ -1345,7 +1345,7 @@ impl Catalog {
         {
             "重试"
         } else {
-            "Install"
+            "安装"
         }
     }
     fn job(&mut self, status: &str, job: impl FnOnce() -> Result<Reply, String> + Send + 'static) {
@@ -1959,7 +1959,7 @@ impl Catalog {
                 }
             };
             if cancelled.load(Ordering::Relaxed) {
-                return Err("Download cancelled".into());
+                return Err("下载已取消".into());
             }
             Ok(Reply::Done(
                 if native {
@@ -2001,7 +2001,7 @@ impl Catalog {
                         on.enabled.insert(bid.to_owned());
                     }
                     self.status = match on.save(&game) {
-                        Ok(()) => "Selection saved for the next game launch".into(),
+                        Ok(()) => "选择已保存，下次启动游戏时生效".into(),
                         Err(e) => format!("Could not save the selection: {e}"),
                     };
                     self.refresh(home);
@@ -2039,7 +2039,7 @@ impl Catalog {
                 settings.save(&path);
             }
         }
-        self.status = "Selection saved for the next game launch".into();
+        self.status = "选择已保存，下次启动游戏时生效".into();
         self.refresh(home);
     }
     pub fn remove_local(&mut self, home: &Path) {

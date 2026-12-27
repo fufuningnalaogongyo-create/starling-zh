@@ -1042,7 +1042,7 @@ impl TouchUi {
                 } else {
                     56.
                 };
-            button(b, a, "Keys", right - 56., 3., 56.);
+            button(b, a, "按键", right - 56., 3., 56.);
         }
         if menu && !self.goy_mode && self.virtual_mouse_available {
             button(
@@ -1059,7 +1059,7 @@ impl TouchUi {
             );
         }
         if menu && !self.goy_mode && crate::android_controls::current_hud_opacity_scale() > 0.01 {
-            button(b, a, "Back", b.width - 53.0, 3.0, 50.0);
+            button(b, a, "返回", b.width - 53.0, 3.0, 50.0);
             if self.virtual_mouse {
                 let [lmb, rmb] = mouse_button_rects(b.width, b.height);
                 button(b, a, "LMB", lmb.0[0], lmb.0[1], lmb.0[2]);
@@ -3374,7 +3374,7 @@ impl TouchUi {
             }
             1 => {
                 // 1. Control Mode Section
-                ui.text(Face::SemiBold, 10.2, cx, body_y, muted_c, "CONTROL MODE");
+                ui.text(Face::SemiBold, 10.2, cx, body_y, muted_c, "控制模式");
                 let mode_y = body_y + 18.0;
                 let half_w = (cw - 10.0) * 0.5;
                 let is_mcpe = settings.control_style == ControlStyle::Mcpe;

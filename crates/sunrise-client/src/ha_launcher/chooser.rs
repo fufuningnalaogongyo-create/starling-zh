@@ -65,7 +65,7 @@ impl Launcher {
                     .map(|limit| {
                         (
                             if limit == 0 {
-                                "No additional limit".into()
+                                "不额外限制".into()
                             } else {
                                 format!("{limit} worker(s)")
                             },
@@ -84,11 +84,11 @@ impl Launcher {
                         (
                             format!("{percent}%"),
                             if percent == 100 {
-                                "Native resolution".into()
+                                "原生分辨率".into()
                             } else if percent > 100 {
-                                "Higher 3D rendering resolution".into()
+                                "更高的 3D 渲染分辨率".into()
                             } else {
-                                "Lower 3D rendering resolution".into()
+                                "更低的 3D 渲染分辨率".into()
                             },
                             Action::ChooseRenderScale(crate::ha_launcher::display::RenderScale::new(percent)),
                             current == percent,
@@ -97,7 +97,7 @@ impl Launcher {
                     .collect();
                 choices.push((
                     "Custom percentage...".into(),
-                    "Enter a value from 25 to 200".into(),
+                    "请输入 25 到 200 之间的数值".into(),
                     Action::Field("render_scale"),
                     false,
                 ));
@@ -178,9 +178,9 @@ impl Launcher {
                             // As the Play page counts them: Profile 1 is the game folder (0).
                             format!("Profile {}", id + 1),
                             if id == 0 {
-                                "Default profile".into()
+                                "默认配置".into()
                             } else {
-                                "Separate saves, mods and packs".into()
+                                "独立的存档、模组与资源包".into()
                             },
                             Action::ChooseProfile(id),
                             id == c.profile,
@@ -189,7 +189,7 @@ impl Launcher {
                     .collect();
                 if let Some(id) = next {
                     choices.push((
-                        "Create profile".into(),
+                        "新建配置".into(),
                         format!("Create Profile {}", id + 1),
                         Action::ChooseProfile(id),
                         false,
@@ -197,7 +197,7 @@ impl Launcher {
                 }
                 (
                     "选择配置",
-                    "Each profile keeps its own game settings and saves.",
+                    "每个配置有独立的游戏设置与存档。",
                     choices,
                 )
             }
@@ -292,12 +292,12 @@ impl Chooser {
             device: Some(name),
             choices: vec![
                 (
-                    "Remove".into(),
+                    "移除".into(),
                     String::new(),
                     Action::ConfirmDeleteLocal,
                     false,
                 ),
-                ("Cancel".into(), String::new(), Action::Dismiss, true),
+                ("取消".into(), String::new(), Action::Dismiss, true),
             ],
             deletes: Vec::new(),
             scroll: 0.0,
@@ -312,14 +312,14 @@ impl Chooser {
             device: Some(format!("Profile {}", id + 1)),
             choices: vec![
                 (
-                    "Delete".into(),
+                    "删除".into(),
                     format!("Delete Profile {} for good", id + 1),
                     Action::ConfirmDeleteProfile(id),
                     false,
                 ),
                 (
-                    "Cancel".into(),
-                    "Back to the profiles".into(),
+                    "取消".into(),
+                    "返回配置列表".into(),
                     Action::Profile,
                     true,
                 ),
@@ -465,7 +465,7 @@ impl Chooser {
             ui,
             targets,
             [32.0, h - 74.0, 160.0, 44.0],
-            "Cancel",
+            "取消",
             Action::Dismiss,
             false,
             10.0,

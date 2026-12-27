@@ -2442,7 +2442,7 @@ fn key_pick_rows() -> Vec<Row> {
                 0.0,
                 0.0,
                 310.0,
-                Text::literal("Unbind"),
+                Text::literal("取消绑定"),
                 Act::PickKey("key.keyboard.unknown"),
             ),
             None,
@@ -3703,7 +3703,7 @@ impl OptionsUi {
                         0.,
                         0.,
                         150.,
-                        Text::literal("Bedrock Inventory: ")
+                        Text::literal("基岩版物品栏：")
                             .append(on_off(s.extras.bedrock_inventory())),
                         Act::BedrockInventory,
                     ),
@@ -3830,13 +3830,13 @@ impl OptionsUi {
                             0.0,
                             0.0,
                             150.0,
-                            Text::literal("Delete"),
+                            Text::literal("删除"),
                             Act::CustomDelete(b.id),
                         )),
                     ));
                 }
                 rows.push(Row::Buttons(
-                    button(0.0, 0.0, 310.0, Text::literal("Add Button"), Act::CustomAdd),
+                    button(0.0, 0.0, 310.0, Text::literal("添加按钮"), Act::CustomAdd),
                     None,
                 ));
                 rows
@@ -8897,7 +8897,7 @@ mod tests {
         );
         lang::scoped(lang::Language::load(&[&root], "en_us"), || {
             let mut s = Settings::default();
-            assert_eq!(Opt::ExclusiveMode.label(&s).plain(), "Setting unavailable");
+            assert_eq!(Opt::ExclusiveMode.label(&s).plain(), "此设置不可用");
             s.video_modes = vec![mode(1280, 60.0), mode(1920, 144.0), mode(2560, 59.94)];
             assert_eq!(
                 Opt::ExclusiveMode.label(&s).plain(),
@@ -8976,7 +8976,7 @@ mod tests {
                 "Notification: 1.125x"
             );
             assert_eq!(Opt::ChatDelay.label(&s).plain(), "1.3 s");
-            assert_eq!(Opt::Gamma.label(&s).plain(), "Brightness: 70");
+            assert_eq!(Opt::Gamma.label(&s).plain(), "亮度：70");
             Opt::Gamma.set_slider(&mut s, 0.0);
             // A click seven pixels along a ten-pixel run, via the classic slider path.
             let mut events = Vec::new();
@@ -8986,7 +8986,7 @@ mod tests {
                 ui::slider_value(0.0, 18.0, 11.0),
                 &mut events,
             );
-            assert_eq!(Opt::Gamma.label(&s).plain(), "Brightness: 70");
+            assert_eq!(Opt::Gamma.label(&s).plain(), "亮度：70");
             // A real wheel slider position selecting step 17. Temurin 25: 10^0.17 → 1.48.
             set_slider(Opt::WheelSensitivity, &mut s, 217.5 / 301.0);
             assert_eq!(Opt::WheelSensitivity.label(&s).plain(), "Wheel: 1.48");

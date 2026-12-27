@@ -1716,8 +1716,8 @@ mod click_sound_tests {
         }
         screen.confirm = Some(Confirm {
             action: ConfirmAction::Select("incompatible".into()),
-            title: Text::literal("Confirm"),
-            message: Text::literal("Use this pack?"),
+            title: Text::literal("确认"),
+            message: Text::literal("使用这个资源包？"),
         });
         let buttons = screen
             .confirm_layout(&m, screen.confirm.as_ref().unwrap())
@@ -1840,8 +1840,8 @@ mod catalog_button_tests {
         screen.catalog = true;
         screen.confirm = Some(Confirm {
             action: ConfirmAction::Select("incompatible".into()),
-            title: Text::literal("Confirm"),
-            message: Text::literal("Use this pack?"),
+            title: Text::literal("确认"),
+            message: Text::literal("使用这个资源包？"),
         });
         let (x, y, _) = screen.catalog_button().unwrap();
         assert!(!screen.button_at(&m, x as f64 + 1.0, y as f64 + 1.0));
@@ -1877,7 +1877,7 @@ mod catalog_button_tests {
     fn a_game_in_the_apps_own_files_points_at_the_folder_button() {
         assert_eq!(
             phone_drop_info(false, None),
-            "In the app's own files: Open Pack Folder to reach them"
+            "在应用自己的文件里：用“打开资源包文件夹”可以找到它们"
         );
     }
 }
@@ -1940,7 +1940,7 @@ mod footer_label_tests {
         let m = Measure(&atlas.font);
         let wide = Text::literal("Otvori papku s paketami resursov, i jos nesto");
         assert!(m.width(&wide) > 146);
-        let (draws, buttons) = footer(&atlas, &wide, &Text::literal("Done"), 0);
+        let (draws, buttons) = footer(&atlas, &wide, &Text::literal("完成"), 0);
         assert_eq!(assert_labels_stay_in_their_buttons(&draws, &buttons), 1);
         // The clock moves it.
         let x = |draws: &[Draw]| {
@@ -1952,7 +1952,7 @@ mod footer_label_tests {
                 })
                 .unwrap()
         };
-        let (later, _) = footer(&atlas, &wide, &Text::literal("Done"), 2000);
+        let (later, _) = footer(&atlas, &wide, &Text::literal("完成"), 2000);
         assert_ne!(x(&draws), x(&later));
         // Both too wide: both scroll.
         let (draws, buttons) = footer(&atlas, &wide, &wide, 0);

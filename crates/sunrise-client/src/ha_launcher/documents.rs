@@ -644,7 +644,7 @@ pub fn draw_ui(ui: &mut Ui<'_>) {
                 .to_string_lossy()
                 .into_owned(),
             if c.kind == Kind::Mods {
-                vec![("Replace", Choice::Replace), ("Cancel", Choice::Cancel)]
+                vec![("Replace", Choice::Replace), ("取消", Choice::Cancel)]
             } else {
                 vec![
                     ("Keep both", Choice::KeepBoth),
@@ -656,7 +656,7 @@ pub fn draw_ui(ui: &mut Ui<'_>) {
     } else {
         (
             s.toast.as_ref().map(|v| v.0.clone()).unwrap_or_default(),
-            vec![("Cancel", Choice::Cancel)],
+            vec![("取消", Choice::Cancel)],
         )
     };
     let w = 440.0f32.min(ui.w - 24.0);

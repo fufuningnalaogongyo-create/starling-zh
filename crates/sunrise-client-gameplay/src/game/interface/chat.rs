@@ -563,7 +563,7 @@ impl crate::game::ClientGame<'_> {
     ) -> Vec<sunrise_client::screen_draw::Draw> {
         let label = Text::literal(sunrise_game_data::lang::get_or(
             "multiplayer.stopSleeping",
-            "Leave Bed",
+            "离开床",
         ));
         let mut button = Vec::new();
         sunrise_client::screen_draw::button(
@@ -998,7 +998,7 @@ impl crate::game::ClientGame<'_> {
             use sunrise_client::clipboard::Clipboard;
             self.client.clipboard.0.set(message);
             let copied =
-                Text::translate_with_fallback("sunrise.chat.copied", "Message copied", &[]);
+                Text::translate_with_fallback("sunrise.chat.copied", "消息已复制", &[]);
             self.client.titles.set_overlay(copied, false);
             return true;
         }

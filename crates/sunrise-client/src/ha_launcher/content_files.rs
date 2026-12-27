@@ -22,9 +22,9 @@ impl Kind {
     }
     pub fn label(self) -> &'static str {
         match self {
-            Self::Mods => "Mods",
-            Self::Packs => "Resource Packs",
-            Self::Shaders => "Shaders",
+            Self::Mods => "模组",
+            Self::Packs => "资源包",
+            Self::Shaders => "光影",
         }
     }
     pub fn accepts(self, name: &str) -> bool {

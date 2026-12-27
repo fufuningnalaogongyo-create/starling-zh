@@ -1636,7 +1636,7 @@ impl ClientGame<'_> {
                     );
                 });
                 widgets::with_native_action(5, || {
-                    button(batch, w / 2.0 + 2.0, 98.0, &tr("gui.done", "Done"), true);
+                    button(batch, w / 2.0 + 2.0, 98.0, &tr("gui.done", "完成"), true);
                 });
             }
             BookScreen::View {
@@ -1669,7 +1669,7 @@ impl ClientGame<'_> {
                 // build permission, else BookViewScreen's wide Done.
                 if lectern.is_some() && self.may_build() {
                     widgets::with_native_action(6, || {
-                        button(batch, w / 2.0 - 100.0, 98.0, &tr("gui.done", "Done"), true);
+                        button(batch, w / 2.0 - 100.0, 98.0, &tr("gui.done", "完成"), true);
                     });
                     widgets::with_native_action(7, || {
                         button(

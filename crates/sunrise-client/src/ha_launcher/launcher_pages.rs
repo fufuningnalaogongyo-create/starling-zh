@@ -2741,12 +2741,12 @@ impl Launcher {
         let paste_label = if clip_count > 0 {
             format!("Paste ({clip_count})")
         } else {
-            "Paste".into()
+            "粘贴".into()
         };
         let del_label = if sel_count > 0 {
             format!("Delete ({sel_count})")
         } else {
-            "Delete".into()
+            "删除".into()
         };
         let tools: [(&str, Action, bool); 8] = [
             ("All", Action::FmSelectAll, false),

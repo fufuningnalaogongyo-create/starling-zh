@@ -608,7 +608,7 @@ impl Login {
                 ui,
                 targets,
                 [after + add_w + 8.0, footer_y, rest - add_w - 8.0, 38.0],
-                "Done",
+                "完成",
                 Action::CloseLogin,
                 true,
             );
