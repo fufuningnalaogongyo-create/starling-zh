@@ -24,6 +24,9 @@ pub mod fonts {
     pub const GEIST_MEDIUM: &[u8] = include_bytes!("../fonts/Geist-Medium.ttf");
     pub const GEIST_SEMIBOLD: &[u8] = include_bytes!("../fonts/Geist-SemiBold.ttf");
     pub const GEIST_MONO: &[u8] = include_bytes!("../fonts/GeistMono-Regular.ttf");
+    /// 简体中文界面字形（GB2312 常用字加本项目用到的全部字符，源自 Droid Sans Fallback，
+    /// Apache-2.0）。游戏内的中文由它渲染，不再落到 Unifont 的 16 像素点阵上。
+    pub const CJK: &[u8] = include_bytes!("../fonts/StarlingCJK.ttf");
 }
 
 /// The glass look's icons: Hugeicons' free set (MIT, `icons/glass/LICENSE-hugeicons.txt`), the

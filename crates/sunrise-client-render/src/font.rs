@@ -520,9 +520,6 @@ fn load_true_type(source: &ResourceSource, p: &serde_json::Value) -> Option<True
         log::warn!("font file {file} is not in TTF format");
         return None;
     }
-    let font = ab_glyph::FontVec::try_from_vec(data)
-        .map_err(|e| log::warn!("font file {file}: {e}"))
-        .ok()?;
     let size = p["size"].as_f64().unwrap_or(11.0) as f32;
     let oversample = p["oversample"].as_f64().unwrap_or(1.0) as f32;
     let shift = p["shift"].as_array().map_or((0.0, 0.0), |s| {
@@ -538,6 +535,20 @@ fn load_true_type(source: &ResourceSource, p: &serde_json::Value) -> Option<True
             .collect(),
         _ => Vec::new(),
     };
+    true_type(data, size, oversample, shift, &skip).inspect_err(|e| {
+        log::warn!("font file {file}: {e}");
+    }).ok()
+}
+
+/// A TrueType provider from font bytes: `size * oversample` pixels to the em.
+fn true_type(
+    data: Vec<u8>,
+    size: f32,
+    oversample: f32,
+    shift: (f32, f32),
+    skip: &[char],
+) -> Result<TrueType, ab_glyph::InvalidFont> {
+    let font = ab_glyph::FontVec::try_from_vec(data)?;
     let ids = font
         .codepoint_ids()
         .filter(|(id, c)| id.0 != 0 && !skip.contains(c))
@@ -547,13 +558,27 @@ fn load_true_type(source: &ResourceSource, p: &serde_json::Value) -> Option<True
     // ab_glyph scales by the font's height; FreeType by its em.
     let units = font.units_per_em().unwrap_or(1000.0);
     let scale = ab_glyph::PxScale::from(pixels_per_em * font.height_unscaled() / units);
-    Some(TrueType {
+    Ok(TrueType {
         font,
         ids,
         scale,
         oversample,
         shift: (shift.0 * oversample, shift.1 * oversample),
     })
+}
+/// The bundled Chinese face as a provider: 8 pixels to the em over 2x, the height of the game's
+/// GUI text (the same size the packs' own `ttf` providers use).
+fn builtin_cjk() -> Option<Provider> {
+    let ttf = true_type(sunrise_theme::fonts::CJK.to_vec(), 8.0, 2.0, (0.0, 0.0), &[])
+        .inspect_err(|e| log::warn!("the bundled Chinese font: {e}"))
+        .ok()?;
+    Some(Provider::TrueType(
+        Filter {
+            uniform: None,
+            jp: None,
+        },
+        Arc::new(ttf),
+    ))
 }
 impl TrueType {
     /// The advance in GUI pixels: hinted FreeType advances are whole
@@ -935,7 +960,21 @@ impl Font {
                 )),
                 _ => None,
             })
-            .collect();
+            .collect::<Vec<_>>();
+        // Starling: the game's Chinese draws from the bundled face, not from Unifont's 16-pixel
+        // hex cells. A hex line that did not parse left its character blank, and Unifont's cells
+        // are twice the GUI text's height, so a Chinese screen filled the glyph region far sooner.
+        // Before the first `unihex` provider, so it wins for the characters it has.
+        let mut providers = providers;
+        if id == DEFAULT
+            && let Some(cjk) = builtin_cjk()
+        {
+            let at = providers
+                .iter()
+                .position(|p| matches!(p, Provider::Unihex(..)))
+                .unwrap_or(providers.len());
+            providers.insert(at, cjk);
+        }
         FontSet {
             providers,
             glyphs: Default::default(),
@@ -1055,18 +1094,6 @@ impl Font {
         let overflowed = std::mem::replace(&mut region.full, was_full);
         region.full |= overflowed;
         if overflowed {
-            // Which way a screen loses text: the reserved glyph rows ran out (`region`), or the
-            // patch never reached the texture (`HudRenderer::upload_patches` logs that one).
-            static FULL: std::sync::Once = std::sync::Once::new();
-            FULL.call_once(|| {
-                log::warn!(
-                    "font: the {}x{} glyph region is full (atlas {}x{}), characters stay blank",
-                    self.atlas.0,
-                    self.region.1,
-                    self.atlas.0,
-                    self.atlas.1
-                );
-            });
             return self.missing;
         }
         let glyph = found.unwrap_or(self.missing);
@@ -1312,15 +1339,17 @@ impl Font {
         }
         None
     }
-    /// Atlas pixels rasterized since the last drain.
-    ///
-    /// Drains at once, as 0.9.0 did: deferring them to a draw scope's outermost commit let a
-    /// scope that never reached its commit drop the pixels while the glyphs stayed cached, which
-    /// draws those characters blank for the rest of the atlas's life. Uploading pixels for text
-    /// a later rollback discards only wastes atlas cells.
+    /// Atlas pixels rasterized since the last drain. Inside a draw scope, records a flush for
+    /// the outermost commit and leaves the pending pixels in place until then.
     #[sunrise_mod_api_macros::replaceable]
     pub fn take_patches(&self) -> Vec<Patch> {
-        std::mem::take(&mut self.cache.borrow_mut().region.pending)
+        let mut cache = self.cache.borrow_mut();
+        if cache.draw.depth != 0 {
+            cache.draw.flush = true;
+            Vec::new()
+        } else {
+            std::mem::take(&mut cache.region.pending)
+        }
     }
     pub fn advance(&self, c: char, style: &Style) -> f32 {
         self.advance_with_default(c, style, DEFAULT)
