@@ -1055,6 +1055,18 @@ impl Font {
         let overflowed = std::mem::replace(&mut region.full, was_full);
         region.full |= overflowed;
         if overflowed {
+            // Which way a screen loses text: the reserved glyph rows ran out (`region`), or the
+            // patch never reached the texture (`HudRenderer::upload_patches` logs that one).
+            static FULL: std::sync::Once = std::sync::Once::new();
+            FULL.call_once(|| {
+                log::warn!(
+                    "font: the {}x{} glyph region is full (atlas {}x{}), characters stay blank",
+                    self.atlas.0,
+                    self.region.1,
+                    self.atlas.0,
+                    self.atlas.1
+                );
+            });
             return self.missing;
         }
         let glyph = found.unwrap_or(self.missing);
@@ -1300,17 +1312,15 @@ impl Font {
         }
         None
     }
-    /// Atlas pixels rasterized since the last drain. Inside a draw scope, records a flush for
-    /// the outermost commit and leaves the pending pixels in place until then.
+    /// Atlas pixels rasterized since the last drain.
+    ///
+    /// Drains at once, as 0.9.0 did: deferring them to a draw scope's outermost commit let a
+    /// scope that never reached its commit drop the pixels while the glyphs stayed cached, which
+    /// draws those characters blank for the rest of the atlas's life. Uploading pixels for text
+    /// a later rollback discards only wastes atlas cells.
     #[sunrise_mod_api_macros::replaceable]
     pub fn take_patches(&self) -> Vec<Patch> {
-        let mut cache = self.cache.borrow_mut();
-        if cache.draw.depth != 0 {
-            cache.draw.flush = true;
-            Vec::new()
-        } else {
-            std::mem::take(&mut cache.region.pending)
-        }
+        std::mem::take(&mut self.cache.borrow_mut().region.pending)
     }
     pub fn advance(&self, c: char, style: &Style) -> f32 {
         self.advance_with_default(c, style, DEFAULT)

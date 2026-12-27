@@ -126,10 +126,8 @@ pub(crate) struct RegisteredAtlasPage {
     pub(crate) animation_placements: Vec<AnimatedPlacement>,
 }
 
-/// Atlas rows reserved for glyphs rasterized at run time. Doubled from vanilla's
-/// 512: a CJK UI rasterizes far more distinct glyphs than Latin, and running out
-/// leaves characters blank for a frame and flickering afterwards.
-pub const GLYPH_ROWS: u32 = 1024;
+/// Atlas rows reserved for glyphs rasterized at run time.
+pub const GLYPH_ROWS: u32 = 512;
 /// The largest atlas side: the 2D texture limit of the GPUs Sunrise runs on
 /// (Apple silicon, RADV and Intel allow 16384; NVIDIA 32768).
 pub use sunrise_level::pack_image::MAX_ATLAS_SIZE;

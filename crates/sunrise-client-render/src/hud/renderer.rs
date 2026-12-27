@@ -574,6 +574,19 @@ impl HudRenderer {
                         p.height,
                         &p.rgba,
                     );
+                } else {
+                    static PAST: std::sync::Once = std::sync::Once::new();
+                    PAST.call_once(|| {
+                        log::warn!(
+                            "HUD atlas: a {}x{} patch at {},{} is past the {}x{} texture",
+                            p.width,
+                            p.height,
+                            p.x,
+                            p.y,
+                            texture.width(),
+                            texture.height()
+                        );
+                    });
                 }
             }
         }
