@@ -524,7 +524,7 @@ fn ping_tooltip(
         ),
         Some(Ping::Incompatible { .. }) => Text::literal(crate::lang::get_or(
             "multiplayer.status.incompatible",
-            "版本不兼容！",
+            "Incompatible version!",
         )),
         Some(Ping::Failed(_)) => Text::literal(crate::lang::get_or(
             "multiplayer.status.no_connection",
@@ -647,7 +647,7 @@ impl Screen {
                         x,
                         h - 52.0,
                         100.0,
-                        &label("selectServer.select", "加入服务器"),
+                        &label("selectServer.select", "Join Server"),
                         selected.is_some(),
                         40,
                     ),
@@ -655,7 +655,7 @@ impl Screen {
                         x + 104.0,
                         h - 52.0,
                         100.0,
-                        &label("selectServer.direct", "直接连接"),
+                        &label("selectServer.direct", "Direct Connection"),
                         true,
                         41,
                     ),
@@ -663,7 +663,7 @@ impl Screen {
                         x + 208.0,
                         h - 52.0,
                         100.0,
-                        &label("selectServer.add", "添加服务器"),
+                        &label("selectServer.add", "Add Server"),
                         true,
                         42,
                     ),
@@ -671,7 +671,7 @@ impl Screen {
                         x,
                         h - 28.0,
                         74.0,
-                        &label("selectServer.edit", "编辑"),
+                        &label("selectServer.edit", "Edit"),
                         saved,
                         43,
                     ),
@@ -679,7 +679,7 @@ impl Screen {
                         x + 78.0,
                         h - 28.0,
                         74.0,
-                        &label("selectServer.delete", "删除"),
+                        &label("selectServer.delete", "Delete"),
                         saved,
                         44,
                     ),
@@ -687,7 +687,7 @@ impl Screen {
                         x + 156.0,
                         h - 28.0,
                         74.0,
-                        &label("selectServer.refresh", "刷新"),
+                        &label("selectServer.refresh", "Refresh"),
                         true,
                         45,
                     ),
@@ -695,7 +695,7 @@ impl Screen {
                         x + 234.0,
                         h - 28.0,
                         74.0,
-                        &label("gui.back", "返回"),
+                        &label("gui.back", "Back"),
                         true,
                         46,
                     ),
@@ -805,7 +805,7 @@ impl Screen {
                         200.0,
                         &crate::lang::get_or(
                             "sunrise.multiplayer.cancel_reconnecting",
-                            "取消重连",
+                            "Cancel Reconnecting",
                         ),
                         true,
                         55,
@@ -884,7 +884,7 @@ impl Screen {
                     join(&[
                         &get(
                             "selectServer.deleteQuestion",
-                            "确定要移除这个服务器吗？",
+                            "Are you sure you want to remove this server?",
                         ),
                         &warning.plain(),
                     ]),
@@ -1035,7 +1035,7 @@ impl Screen {
                             }
                             Row::LanHeader => crate::lang::get_or(
                                 "lanServer.scanning",
-                                "正在扫描本地网络中的游戏",
+                                "Scanning for games on your local network",
                             ),
                             Row::Lan(k) => crate::screen_narrator::translate(
                                 "narrator.select",
@@ -1212,7 +1212,7 @@ impl Screen {
                             // the dots on its last line, both centred.
                             let label = crate::lang::get_or(
                                 "lanServer.scanning",
-                                "正在扫描本地网络中的游戏",
+                                "Scanning for games on your local network",
                             );
                             let middle = cx + ((ROW_WIDTH - 4.0) / 2.0).floor();
                             let lw = HudBatch::text_width(atlas, &label).ceil();
@@ -1343,7 +1343,7 @@ impl Screen {
                     batch,
                     &crate::lang::get_or(
                         "selectServer.deleteQuestion",
-                        "确定要移除这个服务器吗？",
+                        "Are you sure you want to remove this server?",
                     ),
                     top,
                     u32::MAX,
@@ -2208,7 +2208,7 @@ mod tests {
         crate::lang::scoped(crate::lang::Language::load(&[&Vanilla], "en_us"), || {
             let entry = ServerEntry::new("Vanilla Legacy", "127.0.0.1:25565");
             let ping = Ping::Incompatible {
-                motd: Text::literal("一个服务器"),
+                motd: Text::literal("A Server"),
                 players: None,
                 player_list: Vec::new(),
                 version: Text::literal("1.12.2"),
@@ -2905,7 +2905,7 @@ mod tests {
                 "Connexion perdue. Expulsé par le mod"
             );
             let plain = Screen::Disconnected {
-                reason: Text::literal("你已被踢出"),
+                reason: Text::literal("You were kicked"),
                 retry: None,
                 lines: std::cell::Cell::new(1),
             };

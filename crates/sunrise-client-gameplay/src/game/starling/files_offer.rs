@@ -57,7 +57,7 @@ pub(super) struct FilesOffer {
 pub(super) fn restart_moving_files() {
     crate::android::restart_app_saying(&sunrise_client::lang::get_or(
         "starling.restart.files",
-        "正在把文件移入 Starling 文件夹…",
+        "Moving your files into the Starling folder…",
     ));
 }
 
@@ -70,25 +70,25 @@ pub(super) fn declined() -> PathBuf {
 pub(super) fn texts(stage: Stage) -> [&'static str; 4] {
     match stage {
         Stage::Ask => [
-            "把文件放到你能找得到的地方",
+            "Keep your files where you can reach them",
             "Starling can keep your worlds, packs, mods and screenshots in a Starling folder on \
              your phone's storage, which any file manager (and a computer over USB) opens. \
              Android will ask you to allow access to files for that.",
-            "去设置",
-            "暂不",
+            "Set up",
+            "Not now",
         ],
         Stage::Waiting => [
-            "允许访问文件",
+            "Allow access to files",
             "Turn on the switch for Starling in the screen that opened, then come back here.",
-            "再次打开",
-            "暂不",
+            "Open it again",
+            "Not now",
         ],
         Stage::Restart => [
-            "全部就绪",
+            "All set",
             "Restart Starling to move your worlds, packs and settings into the Starling folder. \
              It copies them first: nothing is lost.",
-            "立即重启",
-            "稍后",
+            "Restart now",
+            "Later",
         ],
     }
 }
@@ -97,19 +97,19 @@ fn card_texts(card: Card) -> [&'static str; 4] {
     match card {
         Card::Folder(stage) => texts(stage),
         Card::Sunrise(false) => [
-            "从 Horizon Android 转过来？",
+            "Coming from Horizon Android?",
             "Horizon Android is part of Starling now: bring your worlds and resource packs over. \
              Close Horizon Android first, then, in the folder that opens, tap Use this folder and \
              Allow. They are copied: Horizon Android keeps its own.",
-            "把它们迁移过来",
-            "暂不",
+            "Bring them over",
+            "Not now",
         ],
         Card::Sunrise(true) => [
-            "从 Horizon Android 转过来？",
+            "Coming from Horizon Android?",
             "Your worlds and resource packs are on their way: the note at the top says what each \
              one added. Tap Done when they are in.",
-            "完成",
-            "重新选择文件夹",
+            "Done",
+            "Pick the folder again",
         ],
     }
 }
@@ -264,7 +264,7 @@ impl crate::game::ClientGame<'_> {
                 } else {
                     self.client
                         .imports
-                        .say_failed("没有打开文件夹选择器".into());
+                        .say_failed("No folder picker opened".into());
                 }
             }
             (Card::Sunrise(true), _) => {

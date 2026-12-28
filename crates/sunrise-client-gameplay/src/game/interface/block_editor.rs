@@ -267,7 +267,7 @@ impl crate::game::ClientGame<'_> {
                         x: 100.0,
                         y: 100.0,
                         w: 80.0,
-                        label: Text::literal("透明"),
+                        label: Text::literal("Alpha"),
                         active: true,
                     },
                     Item::Button {
@@ -275,7 +275,7 @@ impl crate::game::ClientGame<'_> {
                         x: 100.0,
                         y: 100.0,
                         w: 80.0,
-                        label: Text::literal("测试版"),
+                        label: Text::literal("Beta"),
                         active: true,
                     },
                     Item::Slider {
@@ -950,7 +950,7 @@ mod tests {
                 4 => Some(Text::literal(
                     "A long explanation of the selection priority that must wrap without losing any of its words.",
                 )),
-                5 => Some(Text::literal("放置优先级")),
+                5 => Some(Text::literal("Placement priority")),
                 _ => None,
             }
         }

@@ -606,9 +606,9 @@ impl Opt {
             Opt::TouchCircleSize => Some(format!("{} px", s.touch.circle_size.round())),
             Opt::TouchAttackSide => Some(
                 if s.touch.attack_indicator_left {
-                    "左"
+                    "Left"
                 } else {
-                    "右"
+                    "Right"
                 }
                 .into(),
             ),
@@ -616,7 +616,7 @@ impl Opt {
                 Some(format!("{:.1}%", s.touch.horizontal_margin * 100.0))
             }
             Opt::TouchVerticalMargin => Some(format!("{:.1}%", s.touch.vertical_margin * 100.0)),
-            Opt::AndroidGyroscope => Some(if s.touch.gyroscope { "开" } else { "关" }.into()),
+            Opt::AndroidGyroscope => Some(if s.touch.gyroscope { "ON" } else { "OFF" }.into()),
             Opt::AndroidGyroSensitivity => {
                 Some(format!("{:.0}%", s.touch.gyro_sensitivity * 100.0))
             }
@@ -629,21 +629,21 @@ impl Opt {
             }
             Opt::TouchMouseButton => Some(
                 if s.touch.virtual_mouse_enabled {
-                    "开"
+                    "On"
                 } else {
-                    "关"
+                    "Off"
                 }
                 .into(),
             ),
             Opt::TouchKeyboardButton => {
-                Some(if s.touch.keyboard_button { "开" } else { "关" }.into())
+                Some(if s.touch.keyboard_button { "On" } else { "Off" }.into())
             }
-            Opt::TouchOffhand => Some(if s.touch.offhand_button { "开" } else { "关" }.into()),
+            Opt::TouchOffhand => Some(if s.touch.offhand_button { "On" } else { "Off" }.into()),
             Opt::TouchShield => Some(
                 if s.touch.shield_button {
-                    "按钮"
+                    "Button"
                 } else {
-                    "潜行"
+                    "Sneak"
                 }
                 .into(),
             ),
@@ -652,74 +652,74 @@ impl Opt {
             }
             Opt::TouchAttackButtonLook => Some(
                 if s.touch.attack_button_look {
-                    "开"
+                    "ON"
                 } else {
-                    "关"
+                    "OFF"
                 }
                 .into(),
             ),
             Opt::TouchControlHub => Some(
                 if s.touch.show_control_hub {
-                    "开"
+                    "ON"
                 } else {
-                    "关"
+                    "OFF"
                 }
                 .into(),
             ),
-            Opt::TouchUiVibration => Some(if s.touch.ui_vibrate { "开" } else { "关" }.into()),
-            Opt::TouchGameVibration => Some(if s.touch.vibrate { "开" } else { "关" }.into()),
+            Opt::TouchUiVibration => Some(if s.touch.ui_vibrate { "ON" } else { "OFF" }.into()),
+            Opt::TouchGameVibration => Some(if s.touch.vibrate { "ON" } else { "OFF" }.into()),
             Opt::TouchCrosshairGestures => Some(
                 if s.touch.crosshair_gestures {
-                    "开"
+                    "ON"
                 } else {
-                    "关"
+                    "OFF"
                 }
                 .into(),
             ),
             Opt::TouchButtonScale => Some(format!("{:.0}%", s.touch.button_scale * 100.0)),
-            Opt::TouchAnalog => Some(if s.touch.analog_movement { "开" } else { "关" }.into()),
+            Opt::TouchAnalog => Some(if s.touch.analog_movement { "ON" } else { "OFF" }.into()),
             Opt::TouchInteract => Some(
                 if s.touch.contextual_interact {
-                    "开"
+                    "ON"
                 } else {
-                    "关"
+                    "OFF"
                 }
                 .into(),
             ),
-            Opt::TouchLeftHand => Some(if s.touch.left_handed { "开" } else { "关" }.into()),
-            Opt::TouchSprintButton => Some(if s.touch.sprint_button { "开" } else { "关" }.into()),
-            Opt::TouchSprintToggle => Some(if s.touch.sprint_toggle { "开" } else { "关" }.into()),
+            Opt::TouchLeftHand => Some(if s.touch.left_handed { "ON" } else { "OFF" }.into()),
+            Opt::TouchSprintButton => Some(if s.touch.sprint_button { "ON" } else { "OFF" }.into()),
+            Opt::TouchSprintToggle => Some(if s.touch.sprint_toggle { "ON" } else { "OFF" }.into()),
             Opt::TouchInventoryControls => Some(
                 if s.touch.inventory_controls {
-                    "开"
+                    "ON"
                 } else {
-                    "关"
+                    "OFF"
                 }
                 .into(),
             ),
             Opt::TouchDynamicJoystick => Some(
                 if s.touch.dynamic_joystick {
-                    "开"
+                    "ON"
                 } else {
-                    "关"
+                    "OFF"
                 }
                 .into(),
             ),
             Opt::TouchDynamicAreaX => Some(format!("{:.0}%", s.touch.dynamic_area_x * 100.0)),
             Opt::TouchDynamicAreaY => Some(format!("{:.0}%", s.touch.dynamic_area_y * 100.0)),
             Opt::TouchSwapJumpSneak => {
-                Some(if s.touch.swap_jump_sneak { "开" } else { "关" }.into())
+                Some(if s.touch.swap_jump_sneak { "ON" } else { "OFF" }.into())
             }
             Opt::AndroidInputSelection => Some(s.touch.input_selection.label().into()),
             Opt::TouchAutoSprint => Some(
                 if s.touch.sprint_with_joystick {
-                    "开"
+                    "ON"
                 } else {
-                    "关"
+                    "OFF"
                 }
                 .into(),
             ),
-            Opt::TouchAvoidCutout => Some(if s.touch.avoid_cutout { "开" } else { "关" }.into()),
+            Opt::TouchAvoidCutout => Some(if s.touch.avoid_cutout { "ON" } else { "OFF" }.into()),
             _ => None,
         };
         if let Some(value) = touch_value {
@@ -2442,7 +2442,7 @@ fn key_pick_rows() -> Vec<Row> {
                 0.0,
                 0.0,
                 310.0,
-                Text::literal("取消绑定"),
+                Text::literal("Unbind"),
                 Act::PickKey("key.keyboard.unknown"),
             ),
             None,
@@ -3462,7 +3462,7 @@ impl OptionsUi {
                     Some(model),
                 ));
                 let elyby = |width: f32| {
-                    let on = if page.elyby { "开" } else { "关" };
+                    let on = if page.elyby { "ON" } else { "OFF" };
                     button(
                         0.0,
                         0.0,
@@ -3703,7 +3703,7 @@ impl OptionsUi {
                         0.,
                         0.,
                         150.,
-                        Text::literal("基岩版物品栏：")
+                        Text::literal("Bedrock Inventory: ")
                             .append(on_off(s.extras.bedrock_inventory())),
                         Act::BedrockInventory,
                     ),
@@ -3830,13 +3830,13 @@ impl OptionsUi {
                             0.0,
                             0.0,
                             150.0,
-                            Text::literal("删除"),
+                            Text::literal("Delete"),
                             Act::CustomDelete(b.id),
                         )),
                     ));
                 }
                 rows.push(Row::Buttons(
-                    button(0.0, 0.0, 310.0, Text::literal("添加按钮"), Act::CustomAdd),
+                    button(0.0, 0.0, 310.0, Text::literal("Add Button"), Act::CustomAdd),
                     None,
                 ));
                 rows
@@ -3899,9 +3899,9 @@ impl OptionsUi {
                             0.0,
                             150.0,
                             Text::literal(if b.is_some_and(|b| b.toggle) {
-                                "类型：开关"
+                                "Type: Toggle"
                             } else {
-                                "类型：按住"
+                                "Type: Hold"
                             }),
                             Act::CustomToggle(id),
                         ),
@@ -3910,7 +3910,7 @@ impl OptionsUi {
                             0.0,
                             150.0,
                             Text::literal(if b.is_some_and(|b| b.pressed) {
-                                "按下图片：你的"
+                                "Pressed Image: Yours"
                             } else {
                                 "Pressed Image..."
                             }),
@@ -8897,16 +8897,16 @@ mod tests {
         );
         lang::scoped(lang::Language::load(&[&root], "en_us"), || {
             let mut s = Settings::default();
-            assert_eq!(Opt::ExclusiveMode.label(&s).plain(), "此设置不可用");
+            assert_eq!(Opt::ExclusiveMode.label(&s).plain(), "Setting unavailable");
             s.video_modes = vec![mode(1280, 60.0), mode(1920, 144.0), mode(2560, 59.94)];
             assert_eq!(
                 Opt::ExclusiveMode.label(&s).plain(),
-                "独占全屏模式：当前"
+                "Exclusive Fullscreen Mode: Current"
             );
             Opt::ExclusiveMode.set_slider(&mut s, 2.0 / 3.0);
             assert_eq!(
                 Opt::ExclusiveMode.label(&s).plain(),
-                "独占全屏模式：1920x1080@144（24 位）"
+                "Exclusive Fullscreen Mode: 1920x1080@144 (24bit)"
             );
             Opt::ExclusiveMode.set_slider(&mut s, 1.0);
             assert_eq!(
@@ -8916,7 +8916,7 @@ mod tests {
             s.sunrise.api = GraphicsApi::Vulkan;
             assert_eq!(
                 Opt::GraphicsBackend.label(&s).plain(),
-                "图形接口：优先 Vulkan（实验）"
+                "Graphics API: Prefer Vulkan (Experimental)"
             );
             assert!(
                 graphics_api_tooltip(&s)
@@ -8935,11 +8935,11 @@ mod tests {
                 .set("textureFiltering", crate::options_file::V::Int(2));
             assert_eq!(
                 Opt::MaxAnisotropy.label(&s).plain(),
-                "各向异性过滤：4x"
+                "Anisotropic Filtering: 4x"
             );
             assert_eq!(
                 Opt::TextureFiltering.label(&s).plain(),
-                "纹理过滤：各向异性"
+                "Texture Filtering: Anisotropic"
             );
         });
     }
@@ -8976,7 +8976,7 @@ mod tests {
                 "Notification: 1.125x"
             );
             assert_eq!(Opt::ChatDelay.label(&s).plain(), "1.3 s");
-            assert_eq!(Opt::Gamma.label(&s).plain(), "亮度：70");
+            assert_eq!(Opt::Gamma.label(&s).plain(), "Brightness: 70");
             Opt::Gamma.set_slider(&mut s, 0.0);
             // A click seven pixels along a ten-pixel run, via the classic slider path.
             let mut events = Vec::new();
@@ -8986,7 +8986,7 @@ mod tests {
                 ui::slider_value(0.0, 18.0, 11.0),
                 &mut events,
             );
-            assert_eq!(Opt::Gamma.label(&s).plain(), "亮度：70");
+            assert_eq!(Opt::Gamma.label(&s).plain(), "Brightness: 70");
             // A real wheel slider position selecting step 17. Temurin 25: 10^0.17 → 1.48.
             set_slider(Opt::WheelSensitivity, &mut s, 217.5 / 301.0);
             assert_eq!(Opt::WheelSensitivity.label(&s).plain(), "Wheel: 1.48");

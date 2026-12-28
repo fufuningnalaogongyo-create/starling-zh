@@ -1313,12 +1313,12 @@ mod tests {
     #[test]
     fn levels_stay_inside_the_window_and_nest_beside_their_row() {
         let mut m = menu(vec![
-            ContextMenuEntry::action(mod_api::Text::literal("复制"), noop()),
+            ContextMenuEntry::action(mod_api::Text::literal("Copy"), noop()),
             ContextMenuEntry::separator(),
             ContextMenuEntry::submenu(
-                mod_api::Text::literal("更多"),
+                mod_api::Text::literal("More"),
                 vec![ContextMenuEntry::action(
-                    mod_api::Text::literal("粘贴"),
+                    mod_api::Text::literal("Paste"),
                     noop(),
                 )],
             ),
@@ -1380,7 +1380,7 @@ mod tests {
                 )],
             )
             .enabled(false),
-            ContextMenuEntry::submenu(mod_api::Text::literal("空"), Vec::new()),
+            ContextMenuEntry::submenu(mod_api::Text::literal("Empty"), Vec::new()),
             ContextMenuEntry::submenu(
                 mod_api::Text::literal("On"),
                 vec![ContextMenuEntry::action(
@@ -1506,9 +1506,9 @@ mod tests {
     #[test]
     fn submenu_reopens_on_pointer_entry_and_preserves_live_child_selection() {
         let mut m = menu(vec![
-            ContextMenuEntry::action(mod_api::Text::literal("顶部"), noop()),
+            ContextMenuEntry::action(mod_api::Text::literal("Top"), noop()),
             ContextMenuEntry::submenu(
-                mod_api::Text::literal("更多"),
+                mod_api::Text::literal("More"),
                 vec![
                     ContextMenuEntry::action(mod_api::Text::literal("SubA"), noop()),
                     ContextMenuEntry::action(mod_api::Text::literal("SubB"), noop()),
@@ -1549,7 +1549,7 @@ mod tests {
                     ContextMenuEntry::submenu(
                         mod_api::Text::literal("Sub"),
                         vec![ContextMenuEntry::action(
-                            mod_api::Text::literal("子级"),
+                            mod_api::Text::literal("Child"),
                             noop(),
                         )],
                     )

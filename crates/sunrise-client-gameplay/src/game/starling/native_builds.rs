@@ -2327,7 +2327,7 @@ impl crate::game::ClientGame<'_> {
                 ),
             ),
             Stage::Chosen(name) => {
-                acts.push(("立即重启".into(), Act::Restart));
+                acts.push(("Restart now".into(), Act::Restart));
                 danger = came_from(name).map(|host| {
                     format!("This build came from {host}, not from Starling's server.")
                 });
@@ -2355,7 +2355,7 @@ impl crate::game::ClientGame<'_> {
                 )
             }
             Stage::Failed(e) => {
-                acts.push(("重试".into(), Act::Retry));
+                acts.push(("Try again".into(), Act::Retry));
                 if self.client.native_builds.compile_failed && custom_host.is_none() {
                     acts.push((USE_GITHUB.into(), Act::CompileOnGithub));
                 }

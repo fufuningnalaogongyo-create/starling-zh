@@ -411,7 +411,7 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
         }
         #[cfg(target_os = "android")]
         Step::Sunrise(false) => (
-            "从 Horizon Android 转过来？",
+            "Coming from Horizon Android?",
             "Horizon Android is part of Starling now: bring your worlds and resource packs over. \
              Close Horizon Android first, then, in the folder that opens, tap Use this folder and \
              Allow."
@@ -420,7 +420,7 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
         ),
         #[cfg(target_os = "android")]
         Step::Sunrise(true) => (
-            "从 Horizon Android 转过来？",
+            "Coming from Horizon Android?",
             "Your worlds and resource packs are on their way: the note at the top says what each \
              one added. Tap Next when they are in."
                 .into(),
@@ -957,7 +957,7 @@ impl Loading {
                 rect[0] + rect[2] / 2.0,
                 rect[1] + 9.0,
                 color::text(),
-                "返回",
+                "Back",
             );
             drawn[0] = Some((rect, Action::Back));
         }

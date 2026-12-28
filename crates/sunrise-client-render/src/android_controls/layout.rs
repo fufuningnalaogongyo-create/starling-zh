@@ -17,16 +17,16 @@ impl Mode {
     pub const ALL: [Self; 3] = [Self::Crosshair, Self::Tap, Self::Dpad];
     pub fn label(self) -> &'static str {
         match self {
-            Self::Crosshair => "摇杆 + 瞄准准星",
-            Self::Tap => "摇杆 + 点按交互",
-            Self::Dpad => "方向键 + 点按交互",
+            Self::Crosshair => "Joystick & aim crosshair",
+            Self::Tap => "Joystick & tap to interact",
+            Self::Dpad => "D-Pad & tap to interact",
         }
     }
     pub const SCHEMES: [(Self, bool, &str); 4] = [
-        (Self::Crosshair, false, "摇杆 + 瞄准准星"),
-        (Self::Tap, false, "摇杆 + 点按交互"),
-        (Self::Dpad, false, "方向键 + 点按交互"),
-        (Self::Dpad, true, "方向键 + 瞄准准星"),
+        (Self::Crosshair, false, "Joystick & aim crosshair"),
+        (Self::Tap, false, "Joystick & tap to interact"),
+        (Self::Dpad, false, "D-Pad & tap to interact"),
+        (Self::Dpad, true, "D-Pad & aim crosshair"),
     ];
     pub fn index(self) -> usize {
         match self {
@@ -72,20 +72,20 @@ impl Control {
     ];
     pub fn name(self) -> &'static str {
         match self {
-            Self::Move => "移动",
-            Self::Sprint => "疾跑",
-            Self::Jump => "跳跃 / 上升",
-            Self::Sneak => "潜行 / 下降",
-            Self::Attack => "攻击 / 挖掘",
-            Self::Use => "使用 / 放置",
-            Self::Chat => "聊天",
-            Self::Pause => "暂停",
-            Self::Settings => "触控设置",
-            Self::Inventory => "背包",
-            Self::Debug => "调试信息（F3）",
-            Self::Perspective => "视角切换（F5）",
-            Self::Offhand => "交换副手",
-            Self::Shield => "举盾",
+            Self::Move => "Movement",
+            Self::Sprint => "Sprint",
+            Self::Jump => "Jump / fly up",
+            Self::Sneak => "Sneak / fly down",
+            Self::Attack => "Attack / mine",
+            Self::Use => "Use / place",
+            Self::Chat => "Chat",
+            Self::Pause => "Pause",
+            Self::Settings => "Touch settings",
+            Self::Inventory => "Inventory",
+            Self::Debug => "Debug overlay (F3)",
+            Self::Perspective => "Camera perspective (F5)",
+            Self::Offhand => "Swap hands",
+            Self::Shield => "Raise shield",
         }
     }
 }
@@ -101,20 +101,20 @@ pub enum ControlStyle {
 impl ControlStyle {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Mcpe => "MCPE（默认）",
+            Self::Mcpe => "MCPE (Default)",
             Self::GoyControl => "GoyControl",
         }
     }
     pub fn subtitle(self) -> &'static str {
         match self {
-            Self::Mcpe => "原版触控",
-            Self::GoyControl => "自定义布局（选项更多）",
+            Self::Mcpe => "Vanilla touch controls",
+            Self::GoyControl => "Custom layout with more options",
         }
     }
     pub fn section_title(self) -> &'static str {
         match self {
-            Self::Mcpe => "MCPE 控制",
-            Self::GoyControl => "GoyControl 控制",
+            Self::Mcpe => "MCPE Controls",
+            Self::GoyControl => "GoyControl Controls",
         }
     }
     pub fn storage_subdir(self) -> &'static str {
@@ -156,10 +156,10 @@ impl JoystickMoveArea {
     ];
     pub fn label(self) -> &'static str {
         match self {
-            Self::MidBottomLeft => "左下中间（任意位置）",
-            Self::RightSideAnywhere => "右侧（忽略按钮）",
-            Self::AbsoluteFixed => "摇杆固定位置",
-            Self::FollowFinger => "跟随手指（浮动）",
+            Self::MidBottomLeft => "Mid-Bottom Left (Anywhere)",
+            Self::RightSideAnywhere => "Right Side (Ignores Buttons)",
+            Self::AbsoluteFixed => "Joystick in Absolute Place",
+            Self::FollowFinger => "Follow Finger (Floating)",
         }
     }
     pub fn next(self) -> Self {
@@ -469,10 +469,10 @@ pub enum InputSelection {
 impl InputSelection {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Auto => "自动",
-            Self::Touch => "触控",
-            Self::KeyboardMouse => "键盘与鼠标",
-            Self::Controller => "手柄",
+            Self::Auto => "Auto",
+            Self::Touch => "Touch",
+            Self::KeyboardMouse => "Keyboard & Mouse",
+            Self::Controller => "Controller",
         }
     }
     pub fn cycle(&mut self, back: bool) {
@@ -606,10 +606,10 @@ fn default_preset_display_name() -> String {
     "Default".into()
 }
 fn default_mcpe_preset_desc() -> String {
-    "原版触控".into()
+    "Vanilla touch controls".into()
 }
 fn default_goy_preset_desc() -> String {
-    "自定义布局（选项更多）".into()
+    "Custom layout with more options".into()
 }
 fn default_feedback_enabled() -> bool {
     true
@@ -1112,7 +1112,7 @@ impl Settings {
                         parsed.preset_name = stem.to_owned();
                     }
                     if parsed.preset_description.trim().is_empty() {
-                        parsed.preset_description = format!("已保存预设 {}", style.label());
+                        parsed.preset_description = format!("Saved {} preset", style.label());
                     }
                     parsed.sanitize();
                     let _ = parsed.save_to(&target);
@@ -1291,14 +1291,14 @@ impl Settings {
         if clean == "default" {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::PermissionDenied,
-                "默认预设受保护，不能修改",
+                "The Default preset is protected and cannot be modified",
             ));
         }
         let target = Self::system_dir(game_home, style).join(format!("{clean}.json"));
         if !target.is_file() {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::NotFound,
-                "找不到预设",
+                "Preset not found",
             ));
         }
         let mut preset = Self::load_from(&target);
@@ -1339,7 +1339,7 @@ impl Settings {
         if clean == "default" {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::PermissionDenied,
-                "默认预设受保护，不能删除",
+                "The Default preset is protected and cannot be deleted",
             ));
         }
         std::fs::remove_file(Self::system_dir(game_home, style).join(format!("{clean}.json")))?;
@@ -1476,7 +1476,7 @@ impl Settings {
         if self.is_default_preset() {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::PermissionDenied,
-                "默认预设不能替换，请新建一个预设。",
+                "The Default preset cannot be replaced. Create a new preset instead.",
             ));
         }
         Self::ensure_system_storage(game_home, self.control_style);
@@ -1505,13 +1505,13 @@ impl Settings {
         if trimmed_name.is_empty() {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidInput,
-                "预设名称不能为空",
+                "Preset name cannot be empty",
             ));
         }
         if trimmed_name.eq_ignore_ascii_case("default") {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::PermissionDenied,
-                "预设不能命名为 Default",
+                "Cannot name a preset Default",
             ));
         }
         let style = self.control_style;
@@ -1519,7 +1519,7 @@ impl Settings {
         let shown: String = trimmed_name.chars().take(44).collect();
         let display_name = Self::unique_preset_name(game_home, style, &shown);
         let display_desc: String = if description.trim().is_empty() {
-            format!("自定义 {} 预设", style.label())
+            format!("Custom {} preset", style.label())
         } else {
             description.trim().chars().take(120).collect()
         };
@@ -1587,7 +1587,7 @@ impl Settings {
     pub const PRESETS: [(&'static str, &'static str, &'static str); 1] = [(
         "default",
         "Default",
-        "当前控制系统的受保护默认布局",
+        "Protected default layout for the active control system",
     )];
 
     /// Builds the super-optimized default GoyControl button layout (static buttons, no icons,

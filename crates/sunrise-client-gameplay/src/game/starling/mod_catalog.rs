@@ -320,9 +320,9 @@ fn draw_confirm(ui: &mut Ui<'_>, title: &str, drawn: &mut Vec<([f32; 4], Act)>) 
         10.0,
         color::DANGER,
     );
-    label(ui, remove, color::text(), "移除");
+    label(ui, remove, color::text(), "Remove");
     drawn.push((remove, Act::ConfirmRemove));
-    plate(ui, cancel, "取消", false);
+    plate(ui, cancel, "Cancel", false);
     drawn.push((cancel, Act::CancelRemove));
 }
 
@@ -396,7 +396,7 @@ fn draw_list(
             ROW_BUTTON_H,
         ];
         if shared.installing.as_deref() == Some(project.title.as_str()) {
-            label(ui, rect, color::MUTED, "安装中");
+            label(ui, rect, color::MUTED, "Installing");
         } else if card.installed.contains(&project.id) {
             let (state, remove) = installed_parts(rect);
             if shared.updates.contains(&project.id) {
@@ -405,7 +405,7 @@ fn draw_list(
                     drawn.push((part, Act::Update(i)));
                 }
             } else {
-                label(ui, state, color::MUTED, "已安装");
+                label(ui, state, color::MUTED, "Installed");
             }
             ui.rounded(
                 remove[0],
@@ -415,12 +415,12 @@ fn draw_list(
                 10.0,
                 color::hover(),
             );
-            label(ui, remove, color::text(), "移除");
+            label(ui, remove, color::text(), "Remove");
             if let Some(part) = list::shown_part(remove, top, bottom) {
                 drawn.push((part, Act::Remove(i)));
             }
         } else {
-            plate(ui, rect, "安装", true);
+            plate(ui, rect, "Install", true);
             if let Some(part) = list::shown_part(rect, top, bottom) {
                 drawn.push((part, Act::Install(i)));
             }
@@ -451,7 +451,7 @@ fn draw_list(
             ROW_BUTTON_W,
             ROW_BUTTON_H,
         ];
-        plate(ui, rect, "重试", false);
+        plate(ui, rect, "Try again", false);
         if let Some(part) = list::shown_part(rect, top, bottom) {
             drawn.push((part, Act::Retry));
         }
@@ -544,7 +544,7 @@ fn draw_head(ui: &mut Ui<'_>, card: &Catalog, edge: f32, drawn: &mut Vec<([f32; 
             CLEAR_W,
             search[3],
         ];
-        label(ui, clear, color::MUTED, "清除");
+        label(ui, clear, color::MUTED, "Clear");
         drawn.push((clear, Act::Clear));
     }
     drawn.push((search, Act::Search));

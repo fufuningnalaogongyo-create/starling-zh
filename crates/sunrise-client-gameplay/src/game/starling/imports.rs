@@ -236,7 +236,7 @@ impl Imports {
         match event {
             Event::Receiving { name, bytes } => self.show(
                 now,
-                "正在接收文件",
+                "Receiving a file",
                 format!("{} · {:.0} MB", shown(&name), bytes as f64 / 1e6),
                 State::Working,
             ),
@@ -453,7 +453,7 @@ fn shown(name: &str) -> &str {
 /// The banner's title for what an import added.
 fn done_title(kind: Kind) -> &'static str {
     match kind {
-        Kind::World => "世界已导入",
+        Kind::World => "World imported",
         Kind::ResourcePack => "Resource pack imported",
         Kind::DataPack => "Data pack imported",
         Kind::ShaderPack => "Shader pack imported",
@@ -461,7 +461,7 @@ fn done_title(kind: Kind) -> &'static str {
         Kind::GpuDriver => "GPU driver imported",
         Kind::Skin => "Skin imported",
         Kind::Controls => "Touch controls imported",
-        Kind::Resources => "Minecraft 资源已导入",
+        Kind::Resources => "Minecraft resources imported",
         Kind::Bedrock | Kind::Unknown => "Imported",
     }
 }
@@ -662,7 +662,7 @@ impl crate::game::ClientGame<'_> {
                 .poll(&self.common.ui.vanilla_root.clone())
             {
                 Some(Kind::Resources) => self.client.imports.say(
-                    "Minecraft 资源已导入",
+                    "Minecraft resources imported",
                     "Restart the game to use them".into(),
                 ),
                 Some(Kind::ResourcePack) => self.refresh_pack_lists(),
@@ -762,7 +762,7 @@ mod tests {
         let t2 = t0 + Duration::from_secs(1);
         imports.show(
             t2,
-            "世界已导入",
+            "World imported",
             "b".into(),
             State::Done(Some(Kind::World)),
         );
@@ -786,13 +786,13 @@ mod tests {
         let t0 = Instant::now();
         imports.show(
             t0,
-            "世界已导入",
+            "World imported",
             "a".into(),
             State::Done(Some(Kind::World)),
         );
         imports.show(
             t0 + Duration::from_millis(200),
-            "世界已导入",
+            "World imported",
             "b".into(),
             State::Done(None),
         );
@@ -800,7 +800,7 @@ mod tests {
         imports.show(t0 + AGAIN, "Could not import", "c".into(), State::Failed);
         imports.show(
             t0 + AGAIN * 2,
-            "世界已导入",
+            "World imported",
             "d".into(),
             State::Done(None),
         );
@@ -811,7 +811,7 @@ mod tests {
     fn its_lines_start_with_a_capital_and_zips_go_by_their_names() {
         assert_eq!(
             sentence("the game does not know".into()),
-            "游戏不认识"
+            "The game does not know"
         );
         assert_eq!(sentence("World \"a\" added".into()), "World \"a\" added");
         assert_eq!(sentence(String::new()), "");

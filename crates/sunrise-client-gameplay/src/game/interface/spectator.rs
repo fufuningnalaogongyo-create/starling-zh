@@ -225,7 +225,7 @@ mod tests {
         let mut infos = HashMap::from([(PLAYER, (old_skin.to_owned(), true))]);
         let player = member(PLAYER, "Player");
         let team = Team {
-            name: Text::literal("队伍"),
+            name: Text::literal("Team"),
             color: None,
             players: vec![player.clone()],
             icon: PLAYER,
@@ -287,7 +287,7 @@ mod tests {
         let skin = "entity/player/wide/steve";
         let mut infos = HashMap::from([(PLAYER, (skin.to_owned(), true))]);
         let team = Team {
-            name: Text::literal("队伍"),
+            name: Text::literal("Team"),
             color: None,
             players: vec![member(PLAYER, "Player")],
             icon: PLAYER,

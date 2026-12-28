@@ -123,7 +123,7 @@ impl CustomButton {
         }
         let tokens = self.active_tokens();
         if tokens.is_empty() {
-            return "按钮".into();
+            return "Button".into();
         }
         let parts: Vec<String> = tokens.iter().map(|t| friendly_token_name(t)).collect();
         parts.join("+")
@@ -132,43 +132,43 @@ impl CustomButton {
 
 pub fn friendly_token_name(token: &str) -> String {
     match token {
-        "" | "key.keyboard.unknown" => "未分配".into(),
-        "key.mouse.left" => "左键（攻击）".into(),
-        "key.mouse.right" => "右键（使用）".into(),
-        "key.mouse.middle" => "中键（选取）".into(),
-        "key.mouse.4" => "鼠标 4".into(),
-        "key.mouse.5" => "鼠标 5".into(),
-        "mouse.scroll.up" => "滚轮上".into(),
-        "mouse.scroll.down" => "滚轮下".into(),
-        "mouse.virtual.toggle" => "虚拟鼠标".into(),
-        "mouse.look" => "鼠标视角".into(),
-        "mouse.keyboard" => "键盘".into(),
+        "" | "key.keyboard.unknown" => "Unassigned".into(),
+        "key.mouse.left" => "LMB (Attack)".into(),
+        "key.mouse.right" => "RMB (Use)".into(),
+        "key.mouse.middle" => "MMB (Pick)".into(),
+        "key.mouse.4" => "Mouse 4".into(),
+        "key.mouse.5" => "Mouse 5".into(),
+        "mouse.scroll.up" => "Wheel Up".into(),
+        "mouse.scroll.down" => "Wheel Down".into(),
+        "mouse.virtual.toggle" => "Virtual Mouse".into(),
+        "mouse.look" => "Mouse Look".into(),
+        "mouse.keyboard" => "Keyboard".into(),
         _ => {
             if let Some(name) = token.strip_prefix("action:") {
                 let tr = crate::text::Text::translate(name, &[]).plain();
                 if tr == name || tr.starts_with("key.") {
                     match name {
-                        "key.attack" => "攻击 / 挖掘".into(),
-                        "key.use" => "使用 / 放置".into(),
-                        "key.forward" => "前进".into(),
-                        "key.left" => "左移".into(),
-                        "key.back" => "后退".into(),
-                        "key.right" => "右移".into(),
-                        "key.jump" => "跳跃".into(),
-                        "key.sneak" => "潜行".into(),
-                        "key.sprint" => "疾跑".into(),
-                        "key.drop" => "丢弃物品".into(),
-                        "key.inventory" => "背包".into(),
-                        "key.chat" => "打开聊天".into(),
-                        "key.playerlist" => "玩家列表".into(),
-                        "key.pickItem" => "选取方块".into(),
-                        "key.command" => "命令 /".into(),
-                        "key.toggleGui" => "隐藏界面（F1）".into(),
-                        "key.screenshot" => "截图（F2）".into(),
-                        "key.togglePerspective" => "视角切换（F5）".into(),
-                        "key.swapOffhand" => "交换副手（F）".into(),
-                        "key.advancements" => "进度（L）".into(),
-                        "key.debug.overlay" => "调试信息（F3）".into(),
+                        "key.attack" => "Attack / Mine".into(),
+                        "key.use" => "Use / Place".into(),
+                        "key.forward" => "Walk Forward".into(),
+                        "key.left" => "Strafe Left".into(),
+                        "key.back" => "Walk Back".into(),
+                        "key.right" => "Strafe Right".into(),
+                        "key.jump" => "Jump".into(),
+                        "key.sneak" => "Sneak".into(),
+                        "key.sprint" => "Sprint".into(),
+                        "key.drop" => "Drop Item".into(),
+                        "key.inventory" => "Inventory".into(),
+                        "key.chat" => "Open Chat".into(),
+                        "key.playerlist" => "Player List".into(),
+                        "key.pickItem" => "Pick Block".into(),
+                        "key.command" => "Command /".into(),
+                        "key.toggleGui" => "Hide HUD (F1)".into(),
+                        "key.screenshot" => "Screenshot (F2)".into(),
+                        "key.togglePerspective" => "Perspective (F5)".into(),
+                        "key.swapOffhand" => "Swap Hands (F)".into(),
+                        "key.advancements" => "Advancements (L)".into(),
+                        "key.debug.overlay" => "Debug Info (F3)".into(),
                         other => other.trim_start_matches("key.").into(),
                     }
                 } else {

@@ -520,6 +520,9 @@ fn load_true_type(source: &ResourceSource, p: &serde_json::Value) -> Option<True
         log::warn!("font file {file} is not in TTF format");
         return None;
     }
+    let font = ab_glyph::FontVec::try_from_vec(data)
+        .map_err(|e| log::warn!("font file {file}: {e}"))
+        .ok()?;
     let size = p["size"].as_f64().unwrap_or(11.0) as f32;
     let oversample = p["oversample"].as_f64().unwrap_or(1.0) as f32;
     let shift = p["shift"].as_array().map_or((0.0, 0.0), |s| {
@@ -535,20 +538,6 @@ fn load_true_type(source: &ResourceSource, p: &serde_json::Value) -> Option<True
             .collect(),
         _ => Vec::new(),
     };
-    true_type(data, size, oversample, shift, &skip).inspect_err(|e| {
-        log::warn!("font file {file}: {e}");
-    }).ok()
-}
-
-/// A TrueType provider from font bytes: `size * oversample` pixels to the em.
-fn true_type(
-    data: Vec<u8>,
-    size: f32,
-    oversample: f32,
-    shift: (f32, f32),
-    skip: &[char],
-) -> Result<TrueType, ab_glyph::InvalidFont> {
-    let font = ab_glyph::FontVec::try_from_vec(data)?;
     let ids = font
         .codepoint_ids()
         .filter(|(id, c)| id.0 != 0 && !skip.contains(c))
@@ -558,30 +547,13 @@ fn true_type(
     // ab_glyph scales by the font's height; FreeType by its em.
     let units = font.units_per_em().unwrap_or(1000.0);
     let scale = ab_glyph::PxScale::from(pixels_per_em * font.height_unscaled() / units);
-    Ok(TrueType {
+    Some(TrueType {
         font,
         ids,
         scale,
         oversample,
         shift: (shift.0 * oversample, shift.1 * oversample),
     })
-}
-/// The bundled Chinese face (`crates/sunrise-theme/fonts/StarlingCJK.ttf`): GB2312's common
-/// characters plus every character this project's text uses, from Droid Sans Fallback.
-const CJK_FONT: &[u8] = include_bytes!("../../sunrise-theme/fonts/StarlingCJK.ttf");
-/// The bundled Chinese face as a provider: 8 pixels to the em over 2x, the height of the game's
-/// GUI text (the same size the packs' own `ttf` providers use).
-fn builtin_cjk() -> Option<Provider> {
-    let ttf = true_type(CJK_FONT.to_vec(), 8.0, 2.0, (0.0, 0.0), &[])
-        .inspect_err(|e| log::warn!("the bundled Chinese font: {e}"))
-        .ok()?;
-    Some(Provider::TrueType(
-        Filter {
-            uniform: None,
-            jp: None,
-        },
-        Arc::new(ttf),
-    ))
 }
 impl TrueType {
     /// The advance in GUI pixels: hinted FreeType advances are whole
@@ -963,21 +935,7 @@ impl Font {
                 )),
                 _ => None,
             })
-            .collect::<Vec<_>>();
-        // Starling: the game's Chinese draws from the bundled face, not from Unifont's 16-pixel
-        // hex cells. A hex line that did not parse left its character blank, and Unifont's cells
-        // are twice the GUI text's height, so a Chinese screen filled the glyph region far sooner.
-        // Before the first `unihex` provider, so it wins for the characters it has.
-        let mut providers = providers;
-        if id == DEFAULT
-            && let Some(cjk) = builtin_cjk()
-        {
-            let at = providers
-                .iter()
-                .position(|p| matches!(p, Provider::Unihex(..)))
-                .unwrap_or(providers.len());
-            providers.insert(at, cjk);
-        }
+            .collect();
         FontSet {
             providers,
             glyphs: Default::default(),
