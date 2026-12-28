@@ -200,11 +200,11 @@ impl Orientation {
     ];
     pub fn label(self) -> &'static str {
         match self {
-            Self::Landscape => "Landscape (sensor)",
-            Self::Portrait => "Portrait (sensor)",
-            Self::ReverseLandscape => "Landscape (reversed)",
-            Self::ReversePortrait => "Portrait (reversed)",
-            Self::Auto => "Automatic rotation",
+            Self::Landscape => "横屏（传感器）",
+            Self::Portrait => "竖屏（传感器）",
+            Self::ReverseLandscape => "横屏（反向）",
+            Self::ReversePortrait => "竖屏（反向）",
+            Self::Auto => "自动旋转",
         }
     }
     pub fn android_value(self) -> i32 {
@@ -327,7 +327,7 @@ impl Config {
         let d = doy - (153 * mp + 2) / 5 + 1;
         let m = if mp < 10 { mp + 3 } else { mp - 9 };
         let year = if m <= 2 { y + 1 } else { y };
-        self.last_name_changed = format!("{year:04}-{m:02}-{d:02} at {hh:02}:{mm:02} UTC");
+        self.last_name_changed = format!("{year:04}-{m:02}-{d:02} {hh:02}:{mm:02} UTC");
     }
     pub fn ui_scale_label(&self) -> &'static str {
         match self.ui_scale_percent {
@@ -550,7 +550,7 @@ impl TransferTracker {
         }
         let s = self.speed_mib_s.max(0.0);
         if s < 0.05 {
-            "Calculating...".into()
+            "计算中…".into()
         } else if s < 1.0 {
             format!("{:.0} KiB/s", s * 1024.0)
         } else {
@@ -563,17 +563,17 @@ impl TransferTracker {
         }
         let rem = (total_mib - done_mib).max(0.0);
         if rem <= 0.05 {
-            return "ETA <1s".into();
+            return "剩余 <1s".into();
         }
         let speed = self.speed_mib_s;
         if speed <= 0.05 {
-            return "ETA --".into();
+            return "剩余 --".into();
         }
         let secs = (rem / speed).ceil() as u64;
         if secs >= 60 {
-            format!("ETA {}m {:02}s", secs / 60, secs % 60)
+            format!("剩余 {}m {:02}s", secs / 60, secs % 60)
         } else {
-            format!("ETA {secs}s")
+            format!("剩余 {secs}s")
         }
     }
 }
@@ -1046,7 +1046,7 @@ impl Catalog {
                         enabled: true,
                         size_bytes: 0,
                         badge: "MOD",
-                        subtitle: format!("Built-in Sunrise Mod  •  {b_desc}  •  {b_id}"),
+                        subtitle: format!("内置 Sunrise 模组  •  {b_desc}  •  {b_id}"),
                         mod_id: b_id.to_owned(),
                     });
                 }
@@ -1153,14 +1153,14 @@ impl Catalog {
 
     pub fn fm_copy_or_cut(&mut self, home: &Path, is_cut: bool) {
         if self.fm_selected.is_empty() {
-            self.status = "Select one or more files or folders first.".into();
+            self.status = "请先选择一个或多个文件或文件夹。".into();
             return;
         }
         let game = self.config.game_home(home);
         let mut paths = Vec::new();
         for rel in &self.fm_selected {
             if is_cut && crate::ha_launcher::document_store::is_protected_root_folder(rel) {
-                self.status = format!("Built-in root folder '{rel}' cannot be moved.");
+                self.status = format!("内置根目录「{rel}」无法移动。");
                 return;
             }
             match crate::ha_launcher::document_store::resolve_fm_path(home, &game, rel) {
@@ -1174,14 +1174,14 @@ impl Catalog {
         let count = paths.len();
         self.fm_clipboard = Some((paths, is_cut));
         self.status = format!(
-            "{} {count} item(s) to clipboard. Open destination folder and tap Paste.",
-            if is_cut { "Cut" } else { "Copied" }
+            "{} {count} 项已放入剪贴板。打开目标文件夹并点击粘贴。",
+            if is_cut { "剪切" } else { "已复制" }
         );
     }
 
     pub fn fm_paste_here(&mut self, home: &Path) {
         let Some((sources, is_cut)) = self.fm_clipboard.clone() else {
-            self.status = "Clipboard is empty.".into();
+            self.status = "剪贴板是空的。".into();
             return;
         };
         let game = self.config.game_home(home);
@@ -1198,8 +1198,8 @@ impl Catalog {
                 }
                 self.fm_selected.clear();
                 self.status = format!(
-                    "{} {count} item(s) into '/{}'.",
-                    if is_cut { "Moved" } else { "Pasted" },
+                    "{} {count} 项到「/{}」。",
+                    if is_cut { "已移动" } else { "已粘贴" },
                     self.fm_current_dir
                 );
                 self.refresh(home);
@@ -1218,7 +1218,7 @@ impl Catalog {
         match crate::ha_launcher::document_store::fm_delete(home, &game, &paths) {
             Ok(count) => {
                 self.fm_selected.clear();
-                self.status = format!("Deleted {count} item(s).");
+                self.status = format!("已删除 {count} 项。");
                 self.refresh(home);
             }
             Err(e) => {
@@ -1239,7 +1239,7 @@ impl Catalog {
                 self.editing = None;
                 self.fm_selected.clear();
                 crate::ha_launcher::platform::hide();
-                self.status = format!("Renamed to '{new_name}'.");
+                self.status = format!("已重命名为「{new_name}」。");
                 self.refresh(home);
             }
             Err(e) => {
@@ -1264,7 +1264,7 @@ impl Catalog {
                 self.fm_modal = None;
                 self.editing = None;
                 crate::ha_launcher::platform::hide();
-                self.status = format!("Created folder '{folder_name}'.");
+                self.status = format!("已创建文件夹「{folder_name}」。");
                 self.refresh(home);
             }
             Err(e) => {
@@ -1299,7 +1299,7 @@ impl Catalog {
         self.worker = None;
         self.downloading = None;
         self.downloading_title.clear();
-        self.status = "Download cancelled.".into();
+        self.status = "已取消下载。".into();
     }
     pub fn download_label(&self, project: &Project) -> Option<String> {
         if native_unsupported(project) {
@@ -1433,7 +1433,7 @@ impl Catalog {
         }
         let reply = self.worker.as_ref().and_then(|rx| match rx.try_recv() {
             Ok(v) => Some(v),
-            Err(mpsc::TryRecvError::Disconnected) => Some(Err("Launcher worker stopped".into())),
+            Err(mpsc::TryRecvError::Disconnected) => Some(Err("启动器工作线程已停止".into())),
             Err(_) => None,
         });
         if let Some(reply) = reply {
@@ -1460,7 +1460,7 @@ impl Catalog {
             .as_ref()
             .and_then(|rx| match rx.try_recv() {
                 Ok(v) => Some(v),
-                Err(mpsc::TryRecvError::Disconnected) => Some(Err("Search worker stopped".into())),
+                Err(mpsc::TryRecvError::Disconnected) => Some(Err("搜索线程已停止".into())),
                 Err(_) => None,
             });
         if let Some(result) = result {
@@ -1694,7 +1694,7 @@ impl Catalog {
                     && let Ok((w, h, rgba)) = crate::ha_launcher::client::hud::decode(&path)
                 {
                     let label = if img.title.trim().is_empty() {
-                        format!("Screenshot {}", idx + 1)
+                        format!("截图 {}", idx + 1)
                     } else {
                         img.title
                     };
@@ -1723,7 +1723,7 @@ impl Catalog {
                 self.import_native(home);
             } else {
                 self.results.clear();
-                self.status = "Press Import .smod to download this HTTPS link".into();
+                self.status = "点击「导入 .smod」下载此 HTTPS 链接".into();
             }
             return;
         }
@@ -1742,7 +1742,7 @@ impl Catalog {
             self.fetch_icons(home);
         } else {
             self.results.clear();
-            self.status = "Searching... You can switch tabs while results load.".into();
+            self.status = "搜索中…结果加载时可以切换标签页。".into();
         }
         self.start_search();
     }
@@ -1751,7 +1751,7 @@ impl Catalog {
             && items.is_empty()
             && self.config.shader_source == crate::ha_launcher::shader_catalog::Origin::Sunrise
         {
-            "No Sunrise shader packs match this search. Try another query or import a .sshader."
+            "没有匹配此搜索的 Sunrise 光影包。换个关键词，或导入 .sshader。"
                 .into()
         } else if self.page == Page::Mods {
             format!(
@@ -1759,7 +1759,7 @@ impl Catalog {
                 items.len()
             )
         } else {
-            format!("{} results - select Install to download", items.len())
+            format!("找到 {} 个结果 — 点击「安装」开始下载", items.len())
         };
         self.results = items;
     }
@@ -1815,13 +1815,13 @@ impl Catalog {
         let url = self.query.trim().to_owned();
         let game = self.config.game_home(home);
         self.downloading = Some((browser::SourceId::Sunrise, "https-import".into()));
-        self.downloading_title = "Custom .smod Package".into();
+        self.downloading_title = "自定义 .smod 包".into();
         self.downloading_size_mib = 2.4;
         self.paused.store(false, Ordering::Relaxed);
         self.cancelled.store(false, Ordering::Relaxed);
         *self.progress.lock().unwrap_or_else(|e| e.into_inner()) = 0.15;
         let progress = self.progress.clone();
-        self.job("Downloading sandboxed .smod over HTTPS...", move || {
+        self.job("正在通过 HTTPS 下载沙盒化 .smod…", move || {
             use std::io::Read;
             let mut bytes = Vec::new();
             ureq::AgentBuilder::new()
@@ -1908,10 +1908,10 @@ impl Catalog {
         let paused = self.paused.clone();
         let cancelled = self.cancelled.clone();
         let status = match (project.kind, project.source) {
-            (Kind::Shader, browser::SourceId::Modrinth) => "Downloading shader pack ZIP...",
-            (Kind::Mod, browser::SourceId::Modrinth) => "Downloading and porting Modrinth mod...",
-            (Kind::Mod, _) => "Downloading Sunrise mod package...",
-            _ => "Checking compatibility and downloading...",
+            (Kind::Shader, browser::SourceId::Modrinth) => "正在下载光影包 ZIP…",
+            (Kind::Mod, browser::SourceId::Modrinth) => "正在下载并移植 Modrinth 模组…",
+            (Kind::Mod, _) => "正在下载 Sunrise 模组包…",
+            _ => "正在检查兼容性并下载…",
         };
         self.job(status, move || {
             std::fs::create_dir_all(&game).map_err(|e| e.to_string())?;
@@ -1926,7 +1926,7 @@ impl Catalog {
                     *progress.lock().unwrap_or_else(|e| e.into_inner()) = p.clamp(0.0, 1.0);
                 }
             };
-            let source = browser::source(project.source).ok_or("Unsupported download source")?;
+            let source = browser::source(project.source).ok_or("不支持的下载源")?;
             // A native mod waits in `sunrise-native-mods/` for the game's Compile.
             let mut native = false;
             let count = if project.kind == Kind::Shader
@@ -1968,7 +1968,7 @@ impl Catalog {
                          the native mod."
                     )
                 } else {
-                    format!("Installed {count} item(s). Open Play to load this profile.")
+                    format!("已安装 {count} 项。回到「开始游戏」即可加载此配置。")
                 },
                 match project.kind {
                     Kind::Mod => crate::ha_launcher::client::content_files::Kind::Mods,
@@ -1988,7 +1988,7 @@ impl Catalog {
         match item.kind {
             crate::ha_launcher::client::content_files::Kind::Mods => {
                 if !cfg!(target_pointer_width = "64") {
-                    self.status = "Sandboxed code mods require a 64-bit APK".into();
+                    self.status = "沙盒化代码模组需要 64 位 APK".into();
                     return;
                 }
                 let mut on = crate::ha_launcher::client::mod_list::ModList::load(&game);
@@ -2002,7 +2002,7 @@ impl Catalog {
                     }
                     self.status = match on.save(&game) {
                         Ok(()) => "选择已保存，下次启动游戏时生效".into(),
-                        Err(e) => format!("Could not save the selection: {e}"),
+                        Err(e) => format!("无法保存选择：{e}"),
                     };
                     self.refresh(home);
                     return;
@@ -2017,7 +2017,7 @@ impl Catalog {
                     on.enabled.insert(id.to_owned());
                 }
                 if let Err(e) = on.save(&game) {
-                    self.status = format!("Could not save the selection: {e}");
+                    self.status = format!("无法保存选择：{e}");
                     return;
                 }
             }
@@ -2061,7 +2061,7 @@ impl Catalog {
                 let target = game.join(&item.file);
                 let meta = std::fs::symlink_metadata(&target).map_err(|e| e.to_string())?;
                 if meta.file_type().is_symlink() {
-                    return Err("Refusing a redirected content path".into());
+                    return Err("拒绝被重定向的内容路径".into());
                 }
                 if meta.is_dir() {
                     std::fs::remove_dir_all(&target).map_err(|e| e.to_string())?;
@@ -2087,7 +2087,7 @@ impl Catalog {
                 return Ok(());
             }
             if !crate::ha_launcher::client::content_files::plain_name(&item.file) {
-                return Err("Invalid content filename".into());
+                return Err("无效的内容文件名".into());
             }
             let dir = game.join(item.kind.folder());
             if std::fs::symlink_metadata(&dir)
@@ -2095,13 +2095,13 @@ impl Catalog {
                 .file_type()
                 .is_symlink()
             {
-                return Err("Refusing a redirected content directory".into());
+                return Err("拒绝被重定向的内容目录".into());
             }
             let target = dir.join(&item.file);
             let meta = std::fs::symlink_metadata(&target).map_err(|e| e.to_string())?;
             if !meta.is_file() || meta.file_type().is_symlink() {
                 return Err(
-                    "Only an explicitly selected regular add-on file can be removed".into(),
+                    "只能移除明确选中的普通附加内容文件".into(),
                 );
             }
             std::fs::remove_file(target).map_err(|e| e.to_string())?;
@@ -2232,7 +2232,7 @@ impl Catalog {
                         let _ = self.config.save(home);
                         crate::ha_launcher::platform::show(&self.config.custom_profile_desc);
                         self.status =
-                            "Step 2/2: Edit preset description and press Enter to save.".into();
+                            "第 2/2 步：编辑预设描述，按回车保存。".into();
                         return;
                     }
                     let game_home = self.config.game_home(home);
@@ -2246,7 +2246,7 @@ impl Catalog {
                     touch.active_profile = clean.clone();
                     let _ = touch.save_profile(&game_home, &clean);
                     self.status =
-                        format!("Saved controls as '{clean}' in controlmap/{clean}.json.");
+                        format!("已将触控设置保存为 controlmap/{clean}.json 中的「{clean}」。");
                 } else if self.editing == Some("profile_desc") {
                     let game_home = self.config.game_home(home);
                     let mut touch = crate::ha_launcher::client::touch::Settings::load_from(
@@ -2287,7 +2287,7 @@ impl Catalog {
                     crate::ha_launcher::client::ui_theme::set_active_theme(
                         self.config.theme.resolve(),
                     );
-                    self.status = "Custom theme color applied and saved.".into();
+                    self.status = "已应用并保存自定义主题色。".into();
                 } else {
                     crate::ha_launcher::client::ui_theme::set_active_theme(
                         self.config.theme.resolve(),

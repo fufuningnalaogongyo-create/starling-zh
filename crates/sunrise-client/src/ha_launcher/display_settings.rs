@@ -21,16 +21,16 @@ pub(super) fn rows<'a>(
     let mut rows = Vec::new();
     for (option, label) in D::ALL.into_iter().zip(values) {
         let section = match option {
-            D::SafeHorizontal => Some("HUD Safe Zone"),
-            D::ButtonsHorizontal => Some("Button Safe Zone"),
-            D::InterfaceHorizontal => Some("Interface Safe Zone"),
+            D::SafeHorizontal => Some("HUD 安全区"),
+            D::ButtonsHorizontal => Some("按钮安全区"),
+            D::InterfaceHorizontal => Some("界面安全区"),
             _ => None,
         };
         if let Some(title) = section {
             rows.push((
                 title,
                 "游戏边距（相对当前窗口边缘）",
-                SettingControl::SectionHeader("Display", Icon::Monitor),
+                SettingControl::SectionHeader("显示", Icon::Monitor),
             ));
         }
         let control = if option.margin_preview().is_some() {

@@ -518,7 +518,7 @@ fn toggle(
         x,
         y + (h - 20.0) * 0.5,
         if on { my3_accent() } else { my3_muted() },
-        if on { "Enabled" } else { "Off" },
+        if on { "已启用" } else { "关" },
     );
     let track_x = x + w - 52.0;
     let track_y = y + (h - 26.0) * 0.5;
@@ -927,7 +927,7 @@ fn draw_my3_progress_view(
     let metrics_line = format!("{speed_label}  •  {eta_label}");
     let metrics_w = ui.measure(Face::Medium, 13.0, &metrics_line);
     let stage_line = if paused {
-        format!("Paused • {stage_text}")
+        format!("已暂停 • {stage_text}")
     } else {
         stage_text.to_owned()
     };
@@ -1315,9 +1315,9 @@ impl Launcher {
             let total_mib = f64::from(self.catalog.downloading_size_mib.max(1.0));
             let done_mib = (total_mib * f64::from(frac)).clamp(0.0, total_mib);
             let title = if self.catalog.downloading_title.is_empty() {
-                "Downloading add-on...".to_owned()
+                "正在下载附加内容…".to_owned()
             } else {
-                format!("Installing {}", self.catalog.downloading_title)
+                format!("正在安装 {}", self.catalog.downloading_title)
             };
             let sub_left = format!(
                 "Minecraft 26.3 • {} • 配置 {}",
@@ -1347,7 +1347,7 @@ impl Launcher {
                 &self.catalog.transfer.speed_label(),
                 &self.catalog.transfer.eta_label(done_mib, total_mib),
                 step_idx,
-                &["Resolve", "Download", "Verify", "Install"],
+                &["解析", "下载", "校验", "安装"],
                 smooth_frac,
                 self.anim.shimmer_phase,
                 &stage,
@@ -1396,7 +1396,7 @@ impl Launcher {
                     overall * 100.0
                 );
                 let stage_text = match progress.stage {
-                    InstallStage::Download => "Downloading Java Edition 26.3 client.jar",
+                    InstallStage::Download => "正在下载 Java 版 26.3 client.jar",
                     other => other.label(),
                 };
                 draw_my3_progress_view(
@@ -1505,7 +1505,7 @@ impl Launcher {
                         &mut ui,
                         &mut self.targets,
                         [content_x + play_w + 12.0, btn_y, 134.0, 46.0],
-                        &format!("Profile {} v", self.catalog.config.profile + 1),
+                        &format!("配置 {} v", self.catalog.config.profile + 1),
                         Action::Profile,
                         false,
                     );
@@ -1764,7 +1764,7 @@ impl Launcher {
                     &mut ui,
                     &mut self.targets,
                     btn_rect,
-                    if enabled { "Installed" } else { "Install" },
+                    if enabled { "已安装" } else { "安装" },
                     Action::ToggleBundled(id),
                     !enabled,
                 );
@@ -2065,7 +2065,7 @@ impl Launcher {
             );
             let bw = (width - 64.0) / 3.0;
             for (index, (label, action, primary)) in [
-                ("Cancel", Action::Dismiss, false),
+                ("取消", Action::Dismiss, false),
                 (
                     "启动器",
                     Action::ChooseSetupDestination(false),
@@ -2316,7 +2316,7 @@ impl Launcher {
                     .filter(|item| filter.matches(item.kind))
                     .count();
                 let lbl = if compact && filter == InstalledFilter::Packs {
-                    format!("Packs ({count})")
+                    format!("资源包 ({count})")
                 } else {
                     format!("{} ({count})", filter.label())
                 };
@@ -2507,7 +2507,7 @@ impl Launcher {
                 );
 
                 // Status badge pill ("ACTIVE" vs "OFF")
-                let status_str = if item.enabled { "ACTIVE" } else { "OFF" };
+                let status_str = if item.enabled { "已启用" } else { "已关闭" };
                 let status_w = if item.enabled { 48.0 } else { 34.0 };
                 let text_x = content_x + 64.0;
                 let max_title_w = (content_w - 280.0 - status_w).max(60.0);
@@ -2739,23 +2739,23 @@ impl Launcher {
             .as_ref()
             .map_or(0, |(v, _)| v.len());
         let paste_label = if clip_count > 0 {
-            format!("Paste ({clip_count})")
+            format!("粘贴 ({clip_count})")
         } else {
             "粘贴".into()
         };
         let del_label = if sel_count > 0 {
-            format!("Delete ({sel_count})")
+            format!("删除 ({sel_count})")
         } else {
             "删除".into()
         };
         let tools: [(&str, Action, bool); 8] = [
-            ("All", Action::FmSelectAll, false),
-            ("Clear", Action::FmClearSelection, false),
-            ("Copy", Action::FmCopy, sel_count > 0),
-            ("Cut", Action::FmCut, sel_count > 0),
+            ("全选", Action::FmSelectAll, false),
+            ("取消选择", Action::FmClearSelection, false),
+            ("复制", Action::FmCopy, sel_count > 0),
+            ("剪切", Action::FmCut, sel_count > 0),
             (&paste_label, Action::FmPaste, clip_count > 0),
-            ("Rename", Action::FmOpenRenameSelected, sel_count == 1),
-            ("Export", Action::FmExportSelected, sel_count > 0),
+            ("重命名", Action::FmOpenRenameSelected, sel_count == 1),
+            ("导出", Action::FmExportSelected, sel_count > 0),
             (&del_label, Action::FmRequestDeleteSelected, sel_count > 0),
         ];
         let t_gap = 4.0;
@@ -2916,7 +2916,7 @@ impl Launcher {
                 &entry.name,
             );
             let meta_line = if entry.is_dir {
-                format!("Folder  •  {} item(s)  •  Tap to open", entry.size_bytes)
+                format!("文件夹  •  {} 项  •  点击打开", entry.size_bytes)
             } else {
                 format!(
                     "{}  •  {}  •  {}",
@@ -2999,9 +2999,9 @@ impl Launcher {
                 ui.border(mx, my, mw, mh, 20.0, my3_border());
                 ui.icon(Icon::Trash, mx + 20.0, my + 20.0, 22.0, my3_accent());
                 let title = if paths.len() == 1 {
-                    "Delete selected item?".to_owned()
+                    "删除所选项目？".to_owned()
                 } else {
-                    format!("Delete {} selected items?", paths.len())
+                    format!("删除所选的 {} 项？", paths.len())
                 };
                 ui.text(
                     Face::SemiBold,
@@ -3068,7 +3068,7 @@ impl Launcher {
                     mx + 20.0,
                     my + 42.0,
                     mw - 40.0,
-                    &format!("Target: /{target_rel} (Slashes and '..' are rejected)"),
+                    &format!("目标：/{target_rel}（不允许斜杠和 '..'）"),
                     my3_muted(),
                 );
                 let field_r = ui.text_field(
@@ -3127,7 +3127,7 @@ impl Launcher {
                     mx + 20.0,
                     my + 42.0,
                     mw - 40.0,
-                    &format!("Location: {loc}"),
+                    &format!("位置：{loc}"),
                     my3_muted(),
                 );
                 let field_r = ui.text_field(
@@ -3273,19 +3273,19 @@ impl Launcher {
             let version = modal
                 .versions
                 .get(modal.selected_version)
-                .map_or_else(|| "Latest".to_owned(), |v| v.number.clone());
+                .map_or_else(|| "最新".to_owned(), |v| v.number.clone());
             if let Some(bundled) = modal.bundled_id {
                 if self.catalog.bundled_enabled.contains(bundled) {
-                    "Installed (Tap to Disable)".to_owned()
+                    "已安装（点击停用）".to_owned()
                 } else {
-                    format!("Enable Built-in ({version})")
+                    format!("启用内置版 ({version})")
                 }
             } else if crate::ha_launcher::catalog::native_unsupported(&modal.project) {
-                "Native .hnmod temporarily unsupported on Android".to_owned()
+                "安卓暂不支持原生 .hnmod".to_owned()
             } else if let Some(state) = self.catalog.download_label(&modal.project) {
                 state
             } else {
-                format!("Download {} ({version})", modal.project.kind.label())
+                format!("下载 {} ({version})", modal.project.kind.label())
             }
         }) else {
             return;
@@ -3660,9 +3660,9 @@ impl Launcher {
         );
         let perf_txt = format!(
             "超级性能：{} • 快速上传：{} • GPU 配置：{}",
-            if c.super_perf_mode { "ON" } else { "OFF" },
-            if c.fast_chunk_upload { "ON" } else { "OFF" },
-            if c.device.gpu_profile { "ON" } else { "OFF" }
+            if c.super_perf_mode { "开" } else { "关" },
+            if c.fast_chunk_upload { "开" } else { "关" },
+            if c.device.gpu_profile { "开" } else { "关" }
         );
 
         for (r_idx, (title, val, x_off, y_pos)) in [
@@ -3978,7 +3978,7 @@ impl Launcher {
                     format!("{} FPS ›", opts.max_fps)
                 };
                 let clouds_str = match opts.clouds.as_str() {
-                    "false" => "Off ›",
+                    "false" => "关 ›",
                     "fast" => "Fast ›",
                     _ => "Fancy ›",
                 };
@@ -4122,7 +4122,7 @@ impl Launcher {
 
                 let theme_str = format!("{} ›", c.theme.preset.label());
                 let ui_scale_str = format!("{} v", c.ui_scale_label());
-                let profile_str = format!("Profile {} v", c.profile + 1);
+                let profile_str = format!("配置 {} v", c.profile + 1);
                 let input_str = format!("{} v", c.input_host.label());
                 let worker_str = if c.worker_limit == 0 {
                     "Auto (Big.LITTLE Safe) v".to_owned()
@@ -4793,7 +4793,7 @@ impl Launcher {
                     }
                 };
                 let preset_row_title = format!("{} Preset Selector", sys_name);
-                let copy_title = format!("Copy {} Preset ('{}')", sys_name, touch_cfg.preset_name);
+                let copy_title = format!("复制 {} 预设 ('{}')", sys_name, touch_cfg.preset_name);
                 let copy_btn_label = if self.catalog.editing == Some("profile_name")
                     && self.catalog.config.preset_edit_mode == "copy"
                 {
@@ -4898,7 +4898,7 @@ impl Launcher {
                     (
                         "导出当前控制预设",
                         "把当前布局 JSON 导出到 Sunrise 报告与控制文件夹",
-                        SettingControl::Button("Export JSON", Action::ExportControlProfile, false),
+                        SettingControl::Button("导出 JSON", Action::ExportControlProfile, false),
                     ),
                     (
                         "视角与瞄准灵敏度",
@@ -5304,7 +5304,7 @@ impl Launcher {
                     (
                         "导出诊断报告（.zip）",
                         "把日志与设备信息打包成本地 ZIP 用于排查",
-                        SettingControl::Button("Export ZIP", Action::ExportDiagnostics, false),
+                        SettingControl::Button("导出 ZIP", Action::ExportDiagnostics, false),
                     ),
                     (
                         "帧数据与世界存储",
@@ -5319,7 +5319,7 @@ impl Launcher {
                     (
                         "导出原始性能数据（.jsonl）",
                         "在安卓文件中分享或查看记录的帧数据",
-                        SettingControl::Button("Export JSONL", Action::ExportPerformance, false),
+                        SettingControl::Button("导出 JSONL", Action::ExportPerformance, false),
                     ),
                     (
                         "世界备份与文件管理",
@@ -6958,6 +6958,8 @@ impl Launcher {
                     t.phase == TouchPhase::Started,
                     ended,
                 );
+                // This batch only routes the touch: glyphs the editor drew stay queued for the frame.
+                gui.atlas.font.return_patches(std::mem::take(&mut b.patches));
                 if let Some(ed) = &mut tc.editor
                     && std::mem::take(&mut ed.keyboard_request)
                 {

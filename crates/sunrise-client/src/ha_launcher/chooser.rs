@@ -47,7 +47,7 @@ impl Launcher {
                 let current = option.value(&c.game_settings(&self.home));
                 (
                     option.name(),
-                    "Saved for the selected game instance.",
+                    "已为所选游戏实例保存。",
                     (0..=option.max())
                         .map(|value| (
                             option.choice_name(value).into(),
@@ -60,7 +60,7 @@ impl Launcher {
             }
             Kind::WorkerLimit => (
                 "区块线程上限",
-                "Ceiling for generation and meshing workers, not all app threads. Lower values can reduce CPU contention but slow loading. Applies on next Play.",
+                "区块生成与网格构建线程的上限，不是整个应用的线程数。数值越低 CPU 争用越少，但加载会变慢。下次点击开始游戏时生效。",
                 (0..=64u32)
                     .map(|limit| {
                         (
@@ -96,20 +96,20 @@ impl Launcher {
                     })
                     .collect();
                 choices.push((
-                    "Custom percentage...".into(),
+                    "自定义百分比…".into(),
                     "请输入 25 到 200 之间的数值".into(),
                     Action::Field("render_scale"),
                     false,
                 ));
                 (
                     "客户端分辨率",
-                    "Small screens retain a usable menu size.",
+                    "小屏幕上仍保持可用的菜单尺寸。",
                     choices,
                 )
             }
             Kind::InputHost => (
                 "输入模式",
-                "Mouse mode uses a physical keyboard. Touch mode keeps the Android keyboard.",
+                "鼠标模式使用外接键盘；触控模式保留安卓键盘。",
                 crate::ha_launcher::catalog::InputHost::ALL
                     .into_iter()
                     .map(|mode| {
@@ -124,23 +124,23 @@ impl Launcher {
             ),
             Kind::Renderer => (
                 "渲染模式",
-                "Uses the system GPU driver. Applies on the next game launch.",
+                "使用系统 GPU 驱动。下次启动游戏时生效。",
                 vec![
                     (
-                        "OpenGL ES / experimental".into(),
-                        "For older GPUs. Requires ES 3.0+ and sufficient driver limits.".into(),
+                        "OpenGL ES / 实验性".into(),
+                        "适用于较旧的 GPU。需要 ES 3.0+ 及足够的驱动限制。".into(),
                         Action::ChooseRenderer(RendererMode::OpenGl),
                         c.renderer == RendererMode::OpenGl,
                     ),
                     (
-                        "Vulkan / GPU batching".into(),
-                        "Optimized Vulkan pipeline with per-page draw batching and high-throughput chunk streaming.".into(),
+                        "Vulkan / GPU 批处理".into(),
+                        "优化版 Vulkan 管线：分页绘制批处理与高吞吐区块流式加载。".into(),
                         Action::ChooseRenderer(RendererMode::Vulkan),
                         c.renderer == RendererMode::Vulkan,
                     ),
                     (
-                        "Vulkan / compatibility".into(),
-                        "Standard Vulkan rendering path with direct per-section draws."
+                        "Vulkan / 兼容性".into(),
+                        "标准 Vulkan 渲染路径：逐区段直接绘制。"
                             .into(),
                         Action::ChooseRenderer(RendererMode::VulkanCompatibility),
                         c.renderer == RendererMode::VulkanCompatibility,
@@ -176,7 +176,7 @@ impl Launcher {
                     .map(|id| {
                         (
                             // As the Play page counts them: Profile 1 is the game folder (0).
-                            format!("Profile {}", id + 1),
+                            format!("配置 {}", id + 1),
                             if id == 0 {
                                 "默认配置".into()
                             } else {
@@ -190,7 +190,7 @@ impl Launcher {
                 if let Some(id) = next {
                     choices.push((
                         "新建配置".into(),
-                        format!("Create Profile {}", id + 1),
+                        format!("新建配置 {}", id + 1),
                         Action::ChooseProfile(id),
                         false,
                     ));
@@ -203,16 +203,16 @@ impl Launcher {
             }
             Kind::UiScale => (
                 "启动器界面缩放",
-                "Adapts the launcher to your phone's DPI. Increase or decrease if touch controls and text feel too small or too large.",
+                "让启动器适配手机的 DPI。触控按钮或文字太大、太小时可手动调高或调低。",
                 [
                     (
                         0u32,
                         "自动（手机 DPI）",
                         "自动匹配屏幕的 DPI 密度",
                     ),
-                    (85, "85% (Compact)", "Fits more rows on screen"),
-                    (100, "100% (Default DPI)", "Standard phone DPI scaling"),
-                    (115, "115% (Large)", "Larger buttons, cards and text"),
+                    (85, "85%（紧凑）", "屏幕上能显示更多行"),
+                    (100, "100%（默认 DPI）", "标准手机 DPI 缩放"),
+                    (115, "115%（大）", "更大的按钮、卡片与文字"),
                     (
                         130,
                         "130%（特大）",
@@ -244,7 +244,7 @@ impl Launcher {
                         let active = touch.preset_id.eq_ignore_ascii_case(&meta.id);
                         let mut title = meta.name.clone();
                         if meta.is_default {
-                            title.push_str("  [Protected Default]");
+                            title.push_str("  [受保护的默认]");
                         }
                         let sub = format!(
                             "{}  •  controls/{}/{}.json",
@@ -257,17 +257,17 @@ impl Launcher {
                     .collect();
                 (
                     match style {
-                        crate::ha_launcher::client::touch::ControlStyle::Mcpe => "MCPE Control Presets",
+                        crate::ha_launcher::client::touch::ControlStyle::Mcpe => "MCPE 触控预设",
                         crate::ha_launcher::client::touch::ControlStyle::GoyControl => {
                             "GoyControl 控制预设"
                         }
                     },
                     match style {
                         crate::ha_launcher::client::touch::ControlStyle::Mcpe => {
-                            "Independent MCPE presets stored in controls/mcpe/. Default is protected."
+                            "独立的 MCPE 预设，保存在 controls/mcpe/。默认预设受保护。"
                         }
                         crate::ha_launcher::client::touch::ControlStyle::GoyControl => {
-                            "Independent GoyControl presets stored in controls/goycontrol/. Default is protected."
+                            "独立的 GoyControl 预设，保存在 controls/goycontrol/。默认预设受保护。"
                         }
                     },
                     choices,
@@ -287,8 +287,8 @@ impl Launcher {
 impl Chooser {
     pub(super) fn confirm_delete(name: String) -> Self {
         Self {
-            title: "Remove add-on?",
-            help: "Deletes only the selected file from this profile. This cannot be undone.",
+            title: "移除附加内容？",
+            help: "只从当前配置中删除所选文件，无法撤销。",
             device: Some(name),
             choices: vec![
                 (
@@ -307,13 +307,13 @@ impl Chooser {
     /// Cancel goes back to the profiles.
     pub(super) fn confirm_delete_profile(id: u32) -> Self {
         Self {
-            title: "Delete profile?",
-            help: "Deletes its worlds, mods, packs and settings. This cannot be undone.",
-            device: Some(format!("Profile {}", id + 1)),
+            title: "删除配置？",
+            help: "将删除该配置的存档、模组、资源包和设置，无法撤销。",
+            device: Some(format!("配置 {}", id + 1)),
             choices: vec![
                 (
                     "删除".into(),
-                    format!("Delete Profile {} for good", id + 1),
+                    format!("彻底删除配置 {}", id + 1),
                     Action::ConfirmDeleteProfile(id),
                     false,
                 ),
@@ -454,7 +454,7 @@ impl Chooser {
                 let r = [w - 48.0 - 96.0, y + 17.0, 96.0, 40.0];
                 ui.rounded(r[0], r[1], r[2], r[3], 10.0, with_alpha(theme.danger, 0.16));
                 ui.border(r[0], r[1], r[2], r[3], 10.0, theme.danger);
-                ui.centered_fit(Face::Medium, 14.0, r, theme.danger, "Delete");
+                ui.centered_fit(Face::Medium, 14.0, r, theme.danger, "删除");
                 if let Some(c) = ui.clip_rect(r) {
                     targets.push((c, delete));
                 }

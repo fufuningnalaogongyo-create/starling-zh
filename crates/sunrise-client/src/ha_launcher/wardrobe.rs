@@ -132,7 +132,7 @@ impl Wardrobe {
                 if format!("{:x}", Sha256::digest(&bytes))
                     != "4c7b0468044bfecacc43d00a3a69335a834b73937688292c20d3988cae58248d"
                 {
-                    return Err("Official default skin checksum mismatch".into());
+                    return Err("官方默认皮肤校验和不匹配".into());
                 }
                 Ok(bytes)
             })();
@@ -231,7 +231,7 @@ impl Wardrobe {
                     }
                     self.cache = cache;
                     self.note =
-                        "Cloud profile synchronized. Local overrides are kept separate.".into();
+                        "云端档案已同步，本地覆盖保持独立。".into();
                     self.preview();
                 }
                 Err(error) => self.note = error,
@@ -256,7 +256,7 @@ impl Wardrobe {
                 .library
                 .select(&self.root, &self.key, &entry.id, entry.kind)
             {
-                Ok(()) => "Applied locally. The account's cloud profile is unchanged.".into(),
+                Ok(()) => "已在本地应用，账号的云端档案没有改动。".into(),
                 Err(error) => error,
             };
             self.selection_changed_at = Some(std::time::Instant::now());
@@ -269,7 +269,7 @@ impl Wardrobe {
         }
         self.note =
             match crate::ha_launcher::documents::begin_appearance(self.root.clone(), self.kind()) {
-                Ok(()) => "Choose a PNG image in Android Files.".into(),
+                Ok(()) => "在安卓文件选择器中选择一张 PNG 图片。".into(),
                 Err(error) => error,
             };
     }
@@ -285,9 +285,9 @@ impl Wardrobe {
             selection.skin = None;
         }
         self.note = if self.provider.is_some() {
-            "Using the account's cloud appearance. No cloud changes were made."
+            "正在使用账号的云端外观，云端没有任何改动。"
         } else {
-            "Local override cleared. Using the default appearance."
+            "已清除本地覆盖，改用默认外观。"
         }
         .into();
         self.save();
@@ -317,12 +317,12 @@ impl Wardrobe {
             return;
         }
         let Some(provider) = self.provider else {
-            self.note = "Offline appearance is local to this installation.".into();
+            self.note = "离线外观只保存在本机安装中。".into();
             return;
         };
         if provider == Provider::Ely && action.is_some() {
             self.note =
-                "Ely.by cloud skins are managed at ely.by. Custom capes can be applied locally."
+                "Ely.by 云端皮肤需在 ely.by 管理，自定义披风可以在本地应用。"
                     .into();
             if let Err(error) = crate::ha_launcher::platform::open_login_url("https://ely.by/skins")
             {
@@ -346,7 +346,7 @@ impl Wardrobe {
             _ => None,
         };
         if matches!(action, Some(CloudAction::Upload)) && selection.skin.is_none() {
-            self.note = "Select a local skin before uploading to your Microsoft profile.".into();
+            self.note = "请先选择一个本地皮肤，再上传到微软档案。".into();
             return;
         }
         if matches!(action, Some(CloudAction::Cape(_))) && cape.is_none() {
@@ -354,19 +354,19 @@ impl Wardrobe {
         }
         let (sender, receiver) = mpsc::channel();
         self.worker = Some(receiver);
-        self.note = "Contacting account service...".into();
+        self.note = "正在连接账号服务…".into();
         std::thread::spawn(move || {
             let result = (|| {
                 let (account, secrets) = Login::session(&id)?
-                    .ok_or("Sign in before synchronizing your cloud appearance.")?;
+                    .ok_or("请先登录，再同步云端外观。")?;
                 if account.key() != key {
-                    return Err("The selected account changed. Open the gallery again.".into());
+                    return Err("选中的账号已变化，请重新打开画廊。".into());
                 }
                 match action {
                     Some(CloudAction::Upload) => {
                         let path = Library::image(
                             &root,
-                            selection.skin.as_deref().ok_or("Select a skin first.")?,
+                            selection.skin.as_deref().ok_or("请先选择一个皮肤。")?,
                         )?;
                         cloud::upload_skin(
                             &account,
@@ -610,9 +610,9 @@ impl Wardrobe {
             Face::Regular,
             11.5,
             if self.capes {
-                "Preview 3D capes, manage local cape overrides, or activate cloud account capes."
+                "预览 3D 披风、管理本地披风覆盖，或启用账号云端披风。"
             } else {
-                "Inspect your 3D character model, switch arm styles, and manage local or cloud skins."
+                "查看 3D 角色模型、切换手臂样式，并管理本地或云端皮肤。"
             },
             w,
         );
@@ -648,8 +648,8 @@ impl Wardrobe {
         ui.border(x, tabs_y, w, 38.0, 12.0, theme.border);
         let tw = (w - 8.0) * 0.5;
         for (i, (lbl, is_cape, active)) in [
-            (format!("Skins ({skin_count})"), false, !self.capes),
-            (format!("Capes ({cape_count})"), true, self.capes),
+            (format!("皮肤 ({skin_count})"), false, !self.capes),
+            (format!("披风 ({cape_count})"), true, self.capes),
         ]
         .into_iter()
         .enumerate()
@@ -787,7 +787,7 @@ impl Wardrobe {
                 ],
                 theme.text_muted,
                 if self.default_worker.is_some() {
-                    "Loading default skin..."
+                    "正在加载默认皮肤…"
                 } else {
                     "离线状态下无法使用默认皮肤"
                 },
@@ -848,9 +848,9 @@ impl Wardrobe {
                 targets,
                 [px, primary_toggle_y, preview_w, 34.0],
                 if model == Model::Slim {
-                    "Arm Model: Alex / Slim (3px)"
+                    "手臂模型：Alex / 纤细 (3px)"
                 } else {
-                    "Arm Model: Steve / Classic (4px)"
+                    "手臂模型：Steve / 经典 (4px)"
                 },
                 Action::WardrobeModel,
                 false,
@@ -872,22 +872,22 @@ impl Wardrobe {
                 .entries
                 .iter()
                 .find(|e| e.id == id && e.kind == self.kind())
-                .map(|e| format!("Active Local: {}", e.title))
-                .unwrap_or_else(|| "Active Local Override".into())
+                .map(|e| format!("当前本地：{}", e.title))
+                .unwrap_or_else(|| "当前本地覆盖".into())
         } else if self.capes {
             if selection.hide_cape {
-                "Cape Hidden Locally".into()
+                "披风本地已隐藏".into()
             } else if let Some(c) = self.cache.snapshot.capes.iter().find(|c| c.active) {
-                format!("Active Cloud Cape: {}", c.title)
+                format!("当前云端披风：{}", c.title)
             } else if self.provider.is_some() {
-                "Account Cloud Cape".into()
+                "账号云端披风".into()
             } else {
-                "No Cape Equipped".into()
+                "未装备披风".into()
             }
         } else if self.provider.is_some() {
-            format!("Cloud Profile ({})", self.name)
+            format!("云端档案 ({})", self.name)
         } else {
-            "Default Appearance (Steve / Classic)".into()
+            "默认外观（Steve / 经典）".into()
         };
 
         let detail_h = 46.0;
@@ -905,9 +905,9 @@ impl Wardrobe {
             &fitted_active,
         );
         let detail_sub = if self.worker.is_some() {
-            "Synchronizing with account service..."
+            "正在与账号服务同步…"
         } else if crate::ha_launcher::documents::busy() {
-            "Waiting for Android file picker..."
+            "正在等待安卓文件选择器…"
         } else if self.capes {
             "导入 64×32 的 PNG 披风，或在下方选择"
         } else {
@@ -1026,7 +1026,7 @@ impl Wardrobe {
                 badge,
             );
 
-            let pill_txt = if is_selected { "Active" } else { "Apply" };
+            let pill_txt = if is_selected { "当前使用" } else { "应用" };
             let pill_w = 64.0;
             let pr = [r[0] + lw - pill_w - 10.0, r[1] + 8.0, pill_w, 26.0];
             ui.rounded(
@@ -1132,9 +1132,9 @@ impl Wardrobe {
                     Face::Regular,
                     10.0,
                     if self.capes {
-                        "Tap '+ Import Cape PNG' above to add a 64×32 cape texture from your device."
+                        "点击上方的「+ 导入披风 PNG」，从设备添加 64×32 的披风贴图。"
                     } else {
-                        "Tap '+ Import Skin PNG' above to add a 64×64 skin texture from your device."
+                        "点击上方的「+ 导入皮肤 PNG」，从设备添加 64×64 的皮肤贴图。"
                     },
                     lw - 28.0,
                 );
@@ -1183,7 +1183,7 @@ impl Wardrobe {
                     targets,
                     [lx + half_w + 8.0, row, half_w, 34.0],
                     if self.worker.is_some() {
-                        "Syncing Cloud..."
+                        "正在同步云端…"
                     } else {
                         "刷新云端档案"
                     },
@@ -1201,7 +1201,7 @@ impl Wardrobe {
                         if self.provider == Some(Provider::Microsoft) {
                             "把所选皮肤上传到微软档案"
                         } else {
-                            "Manage Ely.by Cloud Skin on Website"
+                            "在网页上管理 Ely.by 云端皮肤"
                         },
                         Action::WardrobeUpload,
                         false,

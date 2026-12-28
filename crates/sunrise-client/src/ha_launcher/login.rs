@@ -94,12 +94,12 @@ impl Login {
     pub fn status(&self, offline_name: &str) -> String {
         match (&self.profile, self.signed_in) {
             (Some(name), true) => {
-                format!("Already signed in as {name} · {}", self.provider_name())
+                format!("已登录为 {name} · {}", self.provider_name())
             }
-            (Some(name), false) => format!("Sign-in required for {name}"),
-            _ if self.pending() => "Signing in...".into(),
-            _ if !offline_name.trim().is_empty() => format!("Offline: {offline_name}"),
-            _ => "Offline / Sign in".into(),
+            (Some(name), false) => format!("使用 {name} 需要登录"),
+            _ if self.pending() => "正在登录…".into(),
+            _ if !offline_name.trim().is_empty() => format!("离线：{offline_name}"),
+            _ => "离线 / 登录".into(),
         }
     }
 
@@ -158,7 +158,7 @@ impl Login {
             self.state = Some(task.state());
             if let Some(SignInState::Done(result)) = &self.state {
                 self.message = match result {
-                    Ok(a) => format!("Signed in as {}", a.name),
+                    Ok(a) => format!("已登录为 {}", a.name),
                     Err(e) => e.clone(),
                 };
                 self.task = None;
@@ -225,7 +225,7 @@ impl Login {
                 .remove_when_idle(account::store(), &a.key())
                 .and_then(|_| accounts.save())
             {
-                Ok(()) => "Signed out. Offline play is available.".into(),
+                Ok(()) => "已退出登录，可以离线游玩。".into(),
                 Err(e) => e,
             };
         }
@@ -234,9 +234,9 @@ impl Login {
     pub fn copy_code(&mut self) {
         if let Some(SignInState::Code(code)) = &self.state {
             self.message = if crate::ha_launcher::platform::copy_login_code(&code.user_code) {
-                "Code copied. Paste it on the Microsoft page.".into()
+                "代码已复制，请粘贴到微软页面。".into()
             } else {
-                "Could not copy the code. Try again.".into()
+                "复制代码失败，请重试。".into()
             };
         }
     }
@@ -293,7 +293,7 @@ impl Login {
         let fitted = ui.fit_text(Face::SemiBold, 14.0, name, (w - avatar - 56.0).max(60.0));
         ui.text(Face::SemiBold, 14.0, tx, y + 7.0, login_text(), &fitted);
         let detail = if current {
-            format!("{detail} · Current")
+            format!("{detail} · 当前")
         } else {
             detail.to_owned()
         };
@@ -364,39 +364,39 @@ impl Login {
         ui.border(x, y, w, h, 26.0, login_border());
 
         let (title, subtitle): (&str, String) = if self.providers {
-            ("Accounts", "Choose how you want to play".into())
+            ("账号", "选择游玩方式".into())
         } else if self.choosing {
             let line = if let Some(name) = &self.profile {
                 if self.signed_in {
-                    format!("Signed in as {name} with {}", self.provider_name())
+                    format!("已通过 {} 登录为 {name}", self.provider_name())
                 } else {
-                    format!("Sign in required for {name}")
+                    format!("使用 {name} 需要登录")
                 }
             } else {
-                "Choose an account or play offline".into()
+                "选择账号，或离线游玩".into()
             };
-            ("Your accounts", line)
+            ("你的账号", line)
         } else if self.ely {
             (
-                "Ely.by account",
-                "Credentials go only to authserver.ely.by".into(),
+                "Ely.by 账号",
+                "凭据只会发送到 authserver.ely.by".into(),
             )
         } else if self.offline {
             (
                 "离线档案",
-                "A local name for single-player and LAN".into(),
+                "用于单人及局域网的本地名字".into(),
             )
         } else {
             let line = if let Some(name) = &self.profile {
                 if self.signed_in {
-                    format!("Already signed in as {name}")
+                    format!("已登录为 {name}")
                 } else {
-                    format!("Sign in to use {name}")
+                    format!("登录后使用 {name}")
                 }
             } else {
-                "Xbox and Minecraft profile".into()
+                "Xbox 与 Minecraft 档案".into()
             };
-            ("Microsoft account", line)
+            ("微软账号", line)
         };
         if !self.providers {
             let back = [x + 16.0, y + 16.0, 38.0, 38.0];
@@ -469,7 +469,7 @@ impl Login {
                     Action::MicrosoftAccount,
                     "M",
                 ),
-                ("Ely.by", "Alternative auth", Action::ElySignIn, "E"),
+                ("Ely.by", "其他登录方式", Action::ElySignIn, "E"),
                 (
                     "离线",
                     "不登录直接游玩",
@@ -527,7 +527,7 @@ impl Login {
                 ui,
                 targets,
                 [x + 20.0, footer_y, w - 40.0, 42.0],
-                "Close",
+                "关闭",
                 Action::CloseLogin,
                 false,
             );
@@ -689,9 +689,9 @@ impl Login {
                 targets,
                 [x + 20.0, footer_y, w - 40.0, 42.0],
                 if self.pending() {
-                    "Signing in..."
+                    "正在登录…"
                 } else {
-                    "Sign in to Ely.by"
+                    "登录 Ely.by"
                 },
                 Action::SubmitEly,
                 true,
@@ -733,7 +733,7 @@ impl Login {
                 x + 20.0,
                 content_y + 88.0,
                 w - 40.0,
-                "This name is local; it is not an online identity.",
+                "这个名字仅限本地，不是在线身份。",
                 login_muted(),
             );
             if focused {
@@ -859,21 +859,21 @@ impl Login {
             row_y += 46.0;
         } else {
             let text = if self.signed_in {
-                "Your account is saved on this device. Sessions renew automatically."
+                "你的账号保存在本机，会话会自动续期。"
             } else {
-                "You sign in inside Microsoft's browser; this app never sees your password."
+                "你在微软的浏览器页面中登录，本应用看不到你的密码。"
             };
             row_y = paragraph(ui, x + 20.0, row_y, w - 40.0, text, login_muted(), 2) + 8.0;
         }
         let message = if matches!(&self.state, Some(SignInState::Starting)) {
-            "Requesting a sign-in code..."
+            "正在请求登录代码…"
         } else {
             self.message.as_str()
         };
         if !message.is_empty() {
             row_y = paragraph(ui, x + 20.0, row_y, w - 40.0, message, login_text(), 2) + 4.0;
         }
-        if self.message.contains("not approved by Mojang") && row_y + 30.0 < footer_y - 54.0 {
+        if self.message.contains("未获 Mojang 批准") && row_y + 30.0 < footer_y - 54.0 {
             button(
                 ui,
                 targets,
@@ -884,11 +884,11 @@ impl Login {
             );
         }
         let (label, action) = if matches!(&self.state, Some(SignInState::Code(_))) {
-            ("Copy code and open browser", Action::LoginLink)
+            ("复制代码并打开浏览器", Action::LoginLink)
         } else if self.pending() {
-            ("Restart browser sign-in", Action::SignIn)
+            ("重新开始浏览器登录", Action::SignIn)
         } else if self.signed_in {
-            ("Switch Microsoft account", Action::SignIn)
+            ("切换微软账号", Action::SignIn)
         } else {
             ("Sign in with browser", Action::SignIn)
         };

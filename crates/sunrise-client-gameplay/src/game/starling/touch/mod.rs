@@ -481,7 +481,7 @@ pub(super) fn draw_editor(
         };
         circle(ui, c, r, fill);
         let text = match action {
-            EditorAction::Done => "Done",
+            EditorAction::Done => "完成",
             EditorAction::Reset => "Reset",
             EditorAction::Add => "Add",
             // The movement control picked (a press switches it): auto is the D-pad where the

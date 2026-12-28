@@ -168,12 +168,12 @@ pub mod client {
             ];
             pub fn label(self) -> &'static str {
                 match self {
-                    Self::Metadata => "Checking Minecraft version",
-                    Self::Download => "Downloading game resources and sound",
-                    Self::Extract => "Unpacking verified files",
-                    Self::WorldData => "Preparing worlds and registries",
-                    Self::Controls => "Downloading touch controls",
-                    Self::Finalize => "Finishing installation",
+                    Self::Metadata => "检查 Minecraft 版本",
+                    Self::Download => "下载游戏资源与音效",
+                    Self::Extract => "解压已校验的文件",
+                    Self::WorldData => "准备存档与注册表",
+                    Self::Controls => "下载触控布局",
+                    Self::Finalize => "完成安装",
                 }
             }
         }
@@ -317,15 +317,15 @@ pub fn acknowledge_play(private: &Path) {
 pub fn play(installed: bool) -> Result<(), String> {
     let marker = sunrise_client::logging::private_home().join(PLAY);
     std::fs::write(&marker, b"")
-        .map_err(|error| format!("Could not save the launch request. {error}"))?;
+        .map_err(|error| format!("无法保存启动请求：{error}"))?;
     let message = if installed {
-        sunrise_client::lang::get_or("starling.restart.play", "Starting Starling…")
+        sunrise_client::lang::get_or("starling.restart.play", "正在启动 Starling…")
     } else {
-        sunrise_client::lang::get_or("starling.restart.setup", "Opening setup…")
+        sunrise_client::lang::get_or("starling.restart.setup", "正在打开设置向导…")
     };
     if !crate::android::call_restart(&message) {
         let _ = std::fs::remove_file(marker);
-        return Err("Android could not start Starling. Try again.".into());
+        return Err("安卓无法启动 Starling，请重试。".into());
     }
     Ok(())
 }
