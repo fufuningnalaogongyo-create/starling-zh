@@ -7,13 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Submit smod to Compile service
+      - name: Submit smods to Compile service
         run: |
-          set -x
-          curl -sS -m 180 -X POST --data-binary @claimguard.smod "https://starling-compile.starling-client.workers.dev/v2/mod?build=e8f7d1528fd3384287110e52b62f770e0bae0df6&abi=arm64-v8a" -D headers.txt -o answer.txt -w "HTTP %{http_code}\n" || true
-          cat headers.txt || true
-          echo "----BODY----"
-          cat answer.txt || true
-          echo
-          echo "----SHA----"
-          sha256sum claimguard.smod || true
+          for f in claimguard.smod smoothzoom.smod; do
+            echo "=== $f ==="
+            curl -sS -m 180 -X POST --data-binary @"$f" "https://starling-compile.starling-client.workers.dev/v2/mod?build=e8f7d1528fd3384287110e52b62f770e0bae0df6&abi=arm64-v8a" -w "\nHTTP %{http_code}\n" || true
+            echo
+          done
+          sha256sum claimguard.smod smoothzoom.smod
