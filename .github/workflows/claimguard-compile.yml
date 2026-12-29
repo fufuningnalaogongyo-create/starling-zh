@@ -1,0 +1,31 @@
+name: claimguard-compile
+on:
+  push:
+    branches: [claimguard-compile]
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submit .smod to the Compile service
+        run: |
+          set -x
+          curl -sS -m 180 -X POST --data-binary @claimguard.smod \
+            "https://starling-compile.starling-client.workers.dev/v2/mod?build=e8f7d1528fd3384287110e52b62f770e0bae0df6&abi=arm64-v8a" \
+            -D headers.txt -o answer.txt -w "HTTP %{http_code}\n" || true
+          cat headers.txt || true
+          echo "----BODY----"
+          cat answer.txt || true
+          echo
+          echo "----JOB----"
+          python3 - <<'PY'
+import hashlib, json
+h = hashlib.sha256(open('claimguard.smod','rb').read()).hexdigest()
+print('sha256', h)
+print('job24', h[:24])
+try:
+    d = json.load(open('answer.txt'))
+    print('json', json.dumps(d))
+except Exception as e:
+    print('not json', e)
+PY
